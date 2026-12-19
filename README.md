@@ -18,7 +18,7 @@ Mở http://localhost:5173. Thêm `?debug=1` để bật phím thử nghiệm.
 - **Thời gian chờ** (chỉ nhân vật chính): băng gạc 3 giây, thuốc 6 giây, sửa rào 3 giây, mỗi thứ một đồng hồ riêng; chỉnh ở `src/systems/Cooldown.js`
 - **Esc / P**: tạm dừng · **X** (thành phố): mở balo, bỏ bớt đồ · **V**: bật/tắt bảng số lượng vật phẩm · **Tab**: bật/tắt bản đồ · **F** (cổng nhà, ban ngày): cất đồ vào kho rồi đi tiếp, mất 30/45/60 phút tùy mức độ
 
-Debug (`?debug=1`): N kết thúc ngày/đêm · G +100 vàng · H hồi máu · K nhảy tới ngày 10 (Sinh tồn: thêm 10 ngày) · L +5 mọi vật phẩm · T tua giờ (thành phố) · B gọi cây săn mồi (thành phố) / boss (ban đêm) · Y đổi thời tiết đêm (mưa → sương → giông → quang) · U bật/tắt trăng rằm (chơi lại đêm) · J đủ đồng đội + rào thép · O lên 1 cấp và +5 Lõi cây (màn Nhà, Sinh tồn)
+Debug (`?debug=1`): N kết thúc ngày/đêm · G +100 vàng · H hồi máu · K nhảy tới ngày 10 (Sinh tồn: thêm 10 ngày) · L +5 mọi vật phẩm · T tua giờ (thành phố) · B gọi cây săn mồi (thành phố) / boss (ban đêm) · Y đổi thời tiết đêm (mưa → sương → giông → quang) · U bật/tắt trăng rằm (chơi lại đêm) · J đủ đồng đội + rào thép · O lên 1 cấp và +5 Lõi cây (màn Nhà, Sinh tồn) · X thả 3 loài quái mới (ban đêm)
 
 ## Lối chơi
 - **Mức độ** Dễ / Thường / Khó, chọn khi bắt đầu ván mới: khác nhau ở máu và sát thương quái, đồ lục được, giá mua, thời gian cất đồ và cấp vũ khí tối đa (3/5/7). Tỉ lệ gặp từng loại vật phẩm cũng khác theo mức (`odds`). Chỉnh ở `src/data/difficulty.js`.
@@ -36,6 +36,7 @@ Debug (`?debug=1`): N kết thúc ngày/đêm · G +100 vàng · H hồi máu ·
 - **Bàn chế tạo** dùng được cả buổi sáng lẫn lúc chuẩn bị đêm.
 - **Trạm tiếp tế** (Đại lộ): chỉ mở 4 ngày mỗi ván khi có đoàn xe (lịch báo trước ở nhà và trên bản đồ, chỉnh ở `src/systems/Schedule.js`); hàng có số lượng mỗi ngày, siêu thị cũng vậy. quầy hậu cần (đạn, vũ khí), lều quân y (chữa tại chỗ, thuốc), nhà khoa học (mua nhựa cây, bán linh kiện); lính gác và người tị nạn cho gợi ý.
 - **Nâng cấp dài hạn ở Sinh tồn**: học gần hết kỹ năng thì lên cấp chọn **Bản lĩnh** (không giới hạn cấp, tăng chậm dần); cấp 8/16/24 chọn **chuyên môn** 1 trong 2 (`src/systems/Growth.js`). Hạ MẸ CÂY được 1 **Lõi cây**, gắn vào vũ khí ở bàn chế tạo: Băng, Độc, Hút Máu, Sét, mỗi loại 5 bậc (`src/systems/Cores.js`). Mỗi 30 đêm là một **chặng**: đêm cuối MẸ CÂY trâu gấp rưỡi, qua được thì nhận thưởng rồi chơi tiếp (`src/systems/Stages.js`).
+- **Quái riêng của Sinh tồn** (`DEBUTS`, `PUFF`, `MATRON`, `ELITES` trong `src/data/enemies.js`): ngày 12 **Nấm nổ** (chạm rào hoặc người thì nổ, bắn từ xa để nổ giữa bầy), ngày 16 **Hạt dù** (bay qua rào và bẫy), ngày 20 **Hoa mẹ** (hồi máu cho bầy), từ ngày 25 **quái tinh nhuệ** (giáp, nhanh hoặc tự hồi máu; rơi thêm vàng và nhựa cây).
 - **Kinh nghiệm & kỹ năng**: hạ quái (KN = số vàng của quái), lục đồ (+1), sống qua đêm (+10). Lên cấp thì sáng hôm sau chọn 1 trong 3 kỹ năng thuộc 3 nhánh Chiến đấu / Sinh tồn / Kỹ thuật (chỉnh ở `src/systems/Perks.js`).
 - Số sát thương hiện trên đầu quái (đỏ to: chí mạng) (trắng: bạn, cam: lửa, xanh: đồng đội, nâu: bẫy); HUD hiện ST / tốc độ đánh / DPS của vũ khí đang cầm.
 

@@ -320,3 +320,11 @@ Mỗi đợt đều build bằng `npx vite build` (không lỗi) và chạy th�
 - **Đã thử**: các bảng chọn, gắn và đổi lõi, 4 lõi đo trong màn đêm, hệ số Bản lĩnh và chuyên môn, boss đêm 30, thưởng chặng sang ngày 31, Độc ở thành phố, mức Thường không đổi. **Chưa thử**: chơi trọn ván dài nên độ cân bằng chưa được kiểm chứng.
 - **Lưu ý khi thử**: khung trình duyệt của app đang ẩn thì game không chạy khung hình nào; đẩy bằng `__game.step(time, delta)`.
 - **Đợt sau**: 2) quái mới (Nấm nổ, Hạt dù, Hoa mẹ, tinh nhuệ); 3) boss luân phiên và boss riêng của chặng; 4) khu mới và xe đạp.
+
+## Vòng 20 — Sinh tồn, Đợt 2: quái mới (20/12/2026)
+- **Tham khảo** (chỉ học ý tưởng, không chép code; cả hai là GPL-3): [Mindustry](https://github.com/Anuken/Mindustry) `SuicideAI` (bị công trình chắn thì nổ tại chỗ), `RepairFieldAbility` (chỉ hồi khi có con bị thương, giới hạn số con), `FlyingAI` (bỏ qua vật cản mặt đất); [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) `ChampionEnemy` (giữ nguyên quái, gắn thêm bộ hệ số và hào quang).
+- **Nấm nổ** (ngày 12): châm ngòi 0,75 giây, ngắt được bằng choáng hoặc súng nước. Bị hạ trước thì nổ nửa sức, vẫn làm quái bên cạnh dính. Không cắn (`noBite`).
+- **Hạt dù** (ngày 16): `e.flying` bỏ qua rào, bẫy và va chạm với quái khác; qua rào 30px thì đáp xuống.
+- **Hoa mẹ** (ngày 20): đứng ở x = 280, mỗi 3 giây hồi 10% máu cho tối đa 5 con trong 90px, trừ MẸ CÂY. Còn một mình thì tự tiến lên.
+- **Tinh nhuệ** (ngày 25): tỉ lệ 8% tăng dần tới 25%. `e.taken` là phần sát thương phải nhận, đòn kết liễu của rìu đã tính tới nó.
+- **Đã thử**: từng loài và từng loại tinh nhuệ đo trong màn đêm, trọn đêm 26 với người chơi bất tử, tỉ lệ các loài đêm 10–40 (đêm 10 không có quái mới). **Chưa thử**: người chơi thật đánh các đêm này, nên độ khó chưa được kiểm chứng.

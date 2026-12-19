@@ -3,10 +3,35 @@ export const ENEMIES = {
   vine: { name: 'Dây leo bò', tex: 'e_vine', hp: 22, speed: 42, dmg: 6, dps: 7, gold: 3, r: 6, aggro: 60 },
   spitter: { name: 'Hoa nhả độc', tex: 'e_spitter', hp: 30, speed: 22, dmg: 5, dps: 4, gold: 6, r: 6, aggro: 150, range: 110, shootRate: 2300 },
   brute: { name: 'Gốc cây khổng lồ', tex: 'e_brute', hp: 130, speed: 16, dmg: 15, dps: 14, gold: 15, r: 10, aggro: 50, heavy: true },
-  root: { name: 'Rễ ngầm', tex: 'e_root', hp: 26, speed: 30, dmg: 7, dps: 9, gold: 5, r: 6, aggro: 70 },
+  root: { name: 'Rễ ngầm', tex: 'e_root', hp: 26, speed: 30, dmg: 7, dps: 9, gold: 5, r: 6, aggro: 70, noBite: true },
   mother: { name: 'MẸ CÂY', tex: 'e_mother', hp: 1000, speed: 9, dmg: 20, dps: 30, gold: 150, r: 22, aggro: 0, heavy: true, boss: true },
   bud: { name: 'Nụ cây ngủ', tex: 'e_bud', hp: 30, speed: 0, dmg: 8, dps: 0, gold: 4, r: 6, aggro: 18 },
+  // chỉ gặp ở Sinh tồn (từ ngày 12 trở đi), cách hoạt động ở systems/NightEnemies.js
+  puff: { name: 'Nấm nổ', tex: 'e_puff', hp: 34, speed: 38, dmg: 14, dps: 0, gold: 8, r: 6, aggro: 70, noBite: true },
+  glider: { name: 'Hạt dù', tex: 'e_glider', hp: 18, speed: 36, dmg: 6, dps: 8, gold: 6, r: 5, aggro: 40 },
+  matron: { name: 'Hoa mẹ', tex: 'e_matron', hp: 75, speed: 24, dmg: 8, dps: 8, gold: 18, r: 7, aggro: 40 },
 };
+
+/** Quái mới của Sinh tồn: ngày ra mắt và tỉ lệ trong đợt (so với Dây leo bò = 5). */
+export const DEBUTS = {
+  puff: { day: 12, weight: 2, text: 'Nấm nổ xuất hiện, lao vào rào rồi PHÁT NỔ: hãy bắn từ xa, nổ giữa bầy thì quái cũng dính' },
+  glider: { day: 16, weight: 2.2, text: 'Hạt dù xuất hiện, BAY QUA hàng rào và bẫy rồi đáp xuống sát nhà' },
+  matron: { day: 20, weight: 0.8, text: 'Hoa mẹ xuất hiện, đứng phía sau HỒI MÁU cho cả bầy: hạ nó trước' },
+};
+/** Nấm nổ: bán kính, sát thương lên công trình và lên quái khác. Bị hạ trước khi kịp nổ thì chỉ nổ `weak` phần. */
+export const PUFF = { r: 34, siege: 60, plants: 60, weak: 0.5 };
+/** Hoa mẹ: tầm, nhịp hồi (ms), phần máu hồi mỗi nhịp, số con tối đa, chỗ đứng. */
+export const MATRON = { range: 90, every: 3000, heal: 0.1, max: 5, x: 280 };
+
+/** Quái tinh nhuệ (Sinh tồn, từ ngày 25): quái thường cộng thêm một hệ số. taken: phần sát thương phải nhận; regen: phần máu tự hồi mỗi giây. */
+export const ELITE_DAY = 25;
+export const ELITES = {
+  armor: { name: 'Giáp vỏ', color: 0x6ab8ff, hp: 1.3, taken: 0.6 },
+  swift: { name: 'Thần tốc', color: 0xffd84a, hp: 1.3, speed: 1.5 },
+  regen: { name: 'Tái sinh', color: 0x7aff6a, hp: 1.5, regen: 0.04 },
+};
+export const ELITE_GOLD = 2.5;
+export const eliteChance = (day) => (day < ELITE_DAY ? 0 : Math.min(0.25, 0.08 + 0.006 * (day - ELITE_DAY)));
 
 // Kỹ năng riêng của từng loài, mở khóa dần theo ngày. evo: từ bậc này cây đổi hình dạng (texture thêm số 2).
 export const SKILLS = {
@@ -32,7 +57,9 @@ export function skillTier(type, day) {
 }
 /** Kỹ năng mới mở đúng trong ngày này. */
 export function evolvedOn(day) {
-  return Object.values(SKILLS).flatMap((k) => k.tiers.filter((t) => t.day === day).map((t) => t.text));
+  const out = [...Object.values(SKILLS).flatMap((k) => k.tiers), ...Object.values(DEBUTS)].filter((t) => t.day === day).map((t) => t.text);
+  if (day === ELITE_DAY) out.push('Quái TINH NHUỆ xuất hiện: xanh dương có giáp, vàng chạy nhanh, xanh lá tự hồi máu (đốt hoặc đánh liên tục để chặn)');
+  return out;
 }
 
 /** Mấy đêm đầu tăng chậm, càng về sau càng dốc (đêm 10: máu ×3.4, sát thương ×2.3). */
@@ -65,6 +92,7 @@ export function nightWaveFor(day) {
   if (day >= 2) weights.push(['spitter', 2 + mix * 0.4]);
   if (day >= 3) weights.push(['root', 2]);
   if (day >= 4) weights.push(['brute', 1 + (mix - 4) * 0.5]);
+  for (const [type, d] of Object.entries(DEBUTS)) if (day >= d.day) weights.push([type, d.weight]);
   const list = [];
   const sum = weights.reduce((s, w) => s + w[1], 0);
   for (let i = 0; i < total; i++) {
@@ -74,6 +102,8 @@ export function nightWaveFor(day) {
       if (r <= 0) { list.push(t); break; }
     }
   }
+  // đêm ra mắt phải có ít nhất một con
+  for (const [type, d] of Object.entries(DEBUTS)) if (d.day === day && !list.includes(type)) list[list.length >> 1] = type;
   // từ đêm 3: một nửa số quái dồn thành các đợt tấn công cùng lúc
   const surges = day >= 3 ? Math.min(4, 1 + Math.floor(day / 3)) : 0;
   return { list, boss: isBossNight(day), surges };

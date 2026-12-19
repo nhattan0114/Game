@@ -65,6 +65,7 @@ export class NightTeam {
 
   /** Giữ quái ở ngoài rào kể cả khi bị xô đẩy hay lấy đà lao tới. */
   hold(e) {
+    if (e.flying) { e.outside = false; return; } // Hạt dù đang bay: rào không chắn được
     if (e.outside == null) e.outside = e.x > FENCE_X;
     if (e.x < FENCE_X - 4) e.outside = false;
     else if (e.x > FENCE_X + 30) e.outside = true;
@@ -388,7 +389,7 @@ export class NightTeam {
       if (e.dying || e.emerging) continue;
       this.hold(e);
       // quái lọt vào trong cắn thợ xây
-      if (this.exposed() && e.kind !== 'root' && time - (e.lastMateHit || 0) > 900 && dist(e.x, e.y, this.bSpr.x, this.bSpr.y) < e.def.r + 8) {
+      if (this.exposed() && !e.def.noBite && time - (e.lastMateHit || 0) > 900 && dist(e.x, e.y, this.bSpr.x, this.bSpr.y) < e.def.r + 8) {
         e.lastMateHit = time;
         this.hurtBuilder(e.def.dmg * e.dmgMul * 0.6);
       }

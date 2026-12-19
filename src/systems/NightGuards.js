@@ -64,7 +64,7 @@ export class NightGuards {
     const scene = this.scene;
     for (const g of this.standing()) {
       for (const e of scene.enemies.getChildren()) {
-        if (e.dying || e.emerging || e.kind === 'root' || time - (e.lastGuardHit || 0) < 900) continue;
+        if (e.dying || e.emerging || e.def.noBite || time - (e.lastGuardHit || 0) < 900) continue;
         if (Phaser.Math.Distance.Between(e.x, e.y, g.x, g.y) > e.def.r + 9) continue;
         e.lastGuardHit = time;
         this.hurt(g, e.def.dmg * e.dmgMul * 0.6);

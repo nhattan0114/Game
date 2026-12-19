@@ -138,7 +138,8 @@ export class NightScene extends Phaser.Scene {
     this.physics.add.collider(this.player.spr, this.layer);
     this.physics.add.collider(this.enemies, this.layer);
     this.physics.add.collider(this.enemies, this.barricades);
-    this.physics.add.collider(this.enemies, this.enemies);
+    const grounded = (a, b) => !a.flying && !b.flying; // Hạt dù bay trên đầu bầy quái
+    this.physics.add.collider(this.enemies, this.enemies, null, grounded);
     this.physics.add.collider(this.dog.spr, this.layer);
     this.physics.add.collider(this.dog.spr, this.barricades);
     this.physics.add.collider(this.player.spr, this.enemies);
@@ -179,6 +180,7 @@ export class NightScene extends Phaser.Scene {
       kb.on('keydown-H', () => Object.assign(s.player, { hp: s.player.maxHp, sick: false, bleeding: false, hungry: 0, thirsty: 0 }));
       kb.on('keydown-K', () => { s.day = isEndless() ? s.day + 10 : MAX_DAYS; toast(this, `DEBUG: ngày ${s.day}`); });
       kb.on('keydown-B', () => this.foes.spawn('mother'));
+      kb.on('keydown-X', () => ['puff', 'glider', 'matron'].forEach((t) => this.foes.spawn(t)));
       kb.on('keydown-J', () => { debugTeam(); this.scene.restart(); });
       kb.on('keydown-U', () => { s.forceMoon = s.forceMoon === s.day ? 0 : s.day; this.scene.restart(); });
       kb.on('keydown-Y', () => {
@@ -273,6 +275,10 @@ export class NightScene extends Phaser.Scene {
       const n = e.def.boss ? 8 : 1;
       s.inv.sap += n;
       floatText(this, e.x, e.y + 2, `+${n} nhựa cây`, '#a7f070');
+    }
+    if (e.elite) {
+      s.inv.sap++;
+      floatText(this, e.x, e.y + 18, `${e.elite.name}: +1 nhựa cây`, '#73eff7');
     }
     if (e.kind === 'brute') {
       s.inv.wood++;
@@ -457,7 +463,7 @@ export class NightScene extends Phaser.Scene {
       if (tr.kind === 'spike') {
         if (time < tr.next) continue;
         for (const e of this.enemies.getChildren()) {
-          if (e.dying || e.emerging || e.def.boss) continue;
+          if (e.dying || e.emerging || e.def.boss || e.flying) continue;
           if (Phaser.Math.Distance.Between(e.x, e.y, tr.spr.x, tr.spr.y) < 10) {
             tr.next = time + 400;
             this.damageEnemy(e, 8 * trapMul(), 0, 0, 'trap');
@@ -470,7 +476,7 @@ export class NightScene extends Phaser.Scene {
           }
         }
       } else if (tr.kind === 'gas' && tr.armed) {
-        const e = this.nearestEnemyTo(tr.spr.x, tr.spr.y, 18);
+        const e = this.nearestEnemyTo(tr.spr.x, tr.spr.y, 18, (o) => !o.flying);
         if (e) {
           tr.armed = false;
           this.tweens.add({ targets: tr.spr, scale: 1.4, duration: 100, yoyo: true, repeat: 1 });

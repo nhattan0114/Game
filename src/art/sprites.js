@@ -232,6 +232,63 @@ const E_BUD = [
   '.....KKKKK......',
 ];
 
+// quái của chế độ Sinh tồn
+const E_PUFF = [
+  '................',
+  '.....KKKKKK.....',
+  '...KKRRRRRRKK...',
+  '..KRRWWRRRRRRK..',
+  '.KRRRWWRRRWWRRK.',
+  '.KRRRRRRRRWWRRK.',
+  'KRWRRRRYYRRRRRRK',
+  'KRRRRRRYYRRRRWRK',
+  'KrrrrrrrrrrrrrrK',
+  '.KKKKSSSSSSKKKK.',
+  '....KSKSSKSK....',
+  '....KSKSSKSK....',
+  '....KSSSSSSK....',
+  '....KSsKKsSK....',
+  '....KssSSssK....',
+  '.....KKKKKK.....',
+];
+const E_GLIDER = [
+  '..W..W..W..W....',
+  '...W.WW.WW.W....',
+  '.W..WWWWWWW..W..',
+  '..WWwWWWWWwWW...',
+  '.W.WWwWWWwWW.W..',
+  '...WWWwWwWWW....',
+  '....W.WwW.W.....',
+  '.......w........',
+  '.......w........',
+  '.......w........',
+  '......KKK.......',
+  '.....KGGGK......',
+  '.....KRGRK......',
+  '.....KGGGK......',
+  '......KGK.......',
+  '.......K........',
+];
+const E_GLIDER_LAND = E_GLIDER.map((r, i) => (i < 7 ? '................' : i === 7 ? '....W.WwW.W.....' : r));
+const E_MATRON = [
+  '.....KK.KK......',
+  '...KKPPKPPKK....',
+  '..KPPpPPPpPPK...',
+  '.KPPpPKKKPpPPK..',
+  '.KPPKKYYYKKPPK..',
+  'KPPPKYYYYYKPPPK.',
+  'KPpKYKYYYKYKpPK.',
+  'KPPKYYYYYYYKPPK.',
+  '.KPPKYRRRYKPPK..',
+  '.KPPpKKKKKpPPK..',
+  '..KKPPpPpPPKK...',
+  '....KKKGKKK.....',
+  '..KK..KGK..KK...',
+  '.KGGKKKGKKKGGK..',
+  '..KKGGGGGGGKK...',
+  '....KKKKKKK.....',
+];
+
 // ---------- Biểu tượng vật phẩm 8x8 ----------
 export const ICONS = {
   food: ['.KKKKKK.', 'KwwwwwwK', 'KRRRRRRK', 'KRYYYYRK', 'KRYYYYRK', 'KRRRRRRK', 'KwwwwwwK', '.KKKKKK.'],
@@ -604,6 +661,10 @@ export function buildAllTextures(scene) {
   makeTex(scene, 'e_brute', E_BRUTE);
   makeTex(scene, 'e_root', E_ROOT);
   makeTex(scene, 'e_bud', E_BUD);
+  makeTex(scene, 'e_puff', E_PUFF, { R: '#d8482a', r: '#8a2418', W: '#ffe9c0', Y: '#ffcd75', S: '#e8d0a0', s: '#b08a5a' });
+  makeTex(scene, 'e_glider', E_GLIDER, { W: '#f4f4f4', w: '#a8b8c8', G: '#8a6a3a', R: '#ff5a3a' });
+  makeTex(scene, 'e_glider2', E_GLIDER_LAND, { W: '#f4f4f4', w: '#a8b8c8', G: '#8a6a3a', R: '#ff5a3a' });
+  makeTex(scene, 'e_matron', E_MATRON, { P: '#f4d8ea', p: '#e07ab0', Y: '#ffe97a', R: '#b13e53', G: '#38b764' });
   // dạng tiến hóa (khi đã mở kỹ năng bậc cao): xem SKILLS trong data/enemies.js
   makeTex(scene, 'e_vine2', E_VINE, { G: '#9a3a5e', g: '#5a2140', L: '#f08ab8', R: '#ffcd75', Y: '#ffffff' });
   makeTex(scene, 'e_spitter2', E_SPITTER, { p: '#ef8a4a', R: '#7a1a2a', L: '#ffcd75' });

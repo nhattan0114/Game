@@ -26,6 +26,31 @@ export function interruptCast(e) {
   return true;
 }
 
+/**
+ * Nấm nổ — Châm ngòi: phồng lên, vòng đỏ báo trước ~0.75s rồi nổ. Ngắt được bằng choáng hoặc súng nước.
+ * onBlow() gọi lúc nổ.
+ */
+export function puffFuse(scene, e, r, onBlow) {
+  const now = scene.time.now;
+  e.castUntil = now + 800;
+  e.nextSkill = now + 1500;
+  e.setVelocity(0, 0);
+  e.wob?.pause();
+  const warn = scene.add.ellipse(e.x, e.y + 5, r * 2, r * 1.4, 0xff7a3a, 0.2).setStrokeStyle(1, 0xff5a5a, 0.9).setDepth(3).setScale(0.3);
+  scene.tweens.add({ targets: warn, scale: 1, duration: 720 });
+  const swell = scene.tweens.add({ targets: e, scaleX: 1.5, scaleY: 1.4, duration: 740, ease: 'Quad.easeIn' });
+  // quái chết giữa chừng cũng phải dọn vòng báo
+  const done = () => { warn.destroy(); swell.stop(); };
+  const broken = beginCast(e, () => { done(); e.setScale(1); e.wob?.resume(); });
+  e.once('destroy', done);
+  scene.time.delayedCall(750, () => {
+    if (broken()) { warn.destroy(); return; }
+    e.cancelCast = null;
+    done();
+    if (!scene.ending) onBlow();
+  });
+}
+
 export const WHIP_RANGE = 36;
 export const SLAM_R = 34;
 

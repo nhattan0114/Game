@@ -1,7 +1,7 @@
 // Quái cây đột biến (lớp dùng chung cho thành phố và ban đêm).
 import { diff } from '../data/difficulty.js';
 import Phaser from 'phaser';
-import { ENEMIES, SKILLS, bossHp, dayScale, skillTier } from '../data/enemies.js';
+import { ELITES, ELITE_GOLD, ENEMIES, SKILLS, bossHp, dayScale, skillTier } from '../data/enemies.js';
 import { Sfx } from './Sfx.js';
 import { FONT } from '../ui/Panel.js';
 import { fxPlantDeath, fxThorns } from './PixelFx.js';
@@ -11,7 +11,7 @@ export const MOON = { hp: 1.3, dmg: 1.2, speed: 1.2, dash: 3.2, gold: 1.5, tint:
 
 /** Vàng (và KN) nhận được khi hạ một cây. */
 export function goldOf(e) {
-  return Math.round(e.def.gold * (e.moon ? MOON.gold : 1));
+  return Math.round(e.def.gold * (e.moon ? MOON.gold : 1) * (e.elite ? ELITE_GOLD : 1));
 }
 
 // màu số sát thương theo nguồn gây ra
@@ -92,6 +92,9 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
     this.lastShot = 0;
     this.burnUntil = 0;
     this.dying = false;
+    this.elite = null; // một mục trong ELITES, xem makeElite
+    this.taken = 1;
+    this.hurtAt = 0;
     this.wob = scene.tweens.add({
       targets: this, scaleX: 1.08, scaleY: 0.93, yoyo: true, repeat: -1,
       duration: 280 + Math.random() * 220,
@@ -104,8 +107,27 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
     this.chillUntil = until;
   }
 
+  /** Biến thành quái tinh nhuệ: thêm hệ số và hào quang, hành vi giữ nguyên. */
+  makeElite(id) {
+    const el = this.elite = ELITES[id];
+    this.maxHp = this.hp = Math.round(this.hp * el.hp);
+    this.taken = el.taken || 1;
+    const glow = this.scene.add.image(this.x, this.y, 'light').setBlendMode('ADD').setDepth(10001).setTint(el.color);
+    this.eliteGlow = glow;
+    this.once('destroy', () => glow.destroy());
+  }
+
+  /** Mỗi khung hình: hào quang bám theo, loài tái sinh hồi máu nếu không bị cháy, độc hay vừa trúng đòn. */
+  updateElite(time, dtSec) {
+    const { elite, eliteGlow } = this;
+    eliteGlow.setPosition(this.x, this.y).setScale((this.def.r / 6) * (0.36 + Math.sin(time / 160) * 0.03)).setAlpha(0.38 * this.alpha);
+    if (elite.regen && time - this.hurtAt > 1200 && time > this.burnUntil && !this.venom) {
+      this.hp = Math.min(this.maxHp, this.hp + this.maxHp * elite.regen * dtSec);
+    }
+  }
+
   speedMul(time) {
-    let m = 1;
+    let m = this.elite?.speed || 1;
     if (this.moon) m *= MOON.speed;
     if (time < this.dashUntil) m *= MOON.dash;
     if (time < this.chillUntil) m *= this.chillMul;
@@ -118,7 +140,9 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
  */
 export function hitPlant(scene, e, dmg, angle, knock = 0, src = 'player') {
   if (!e.active || e.dying) return false;
+  dmg *= e.taken;
   e.hp -= dmg;
+  e.hurtAt = scene.time.now;
   showDamage(scene, e, dmg, src);
   e.setTintFill(0xffffff);
   scene.time.delayedCall(60, () => e.active && !e.dying && (e.moon ? e.setTint(MOON.tint) : e.clearTint()));
@@ -173,7 +197,11 @@ export function rootStrike(scene, e, tx, ty, onHit) {
 export function killPlant(scene, e, wither = false) {
   e.dying = true;
   e.body.enable = false;
-  if (!wither) e.onDeath?.();
+  if (!wither) {
+    e.onDeath?.();
+    e.burst?.(); // Nấm nổ
+  }
+  e.eliteGlow?.setVisible(false);
   e.wob?.stop();
   if (!wither) {
     Sfx.kill();
@@ -195,10 +223,11 @@ export function killPlant(scene, e, wither = false) {
 export function drawPlantBars(g, group) {
   g.clear();
   for (const e of group.getChildren()) {
-    if (!e.active || e.dying || e.hp >= e.maxHp || e.alpha < 0.5) continue;
+    if (!e.active || e.dying || (e.hp >= e.maxHp && !e.elite) || e.alpha < 0.5) continue;
     const w = e.def.boss ? 40 : e.def.r * 2 + 4;
     const x = e.x - w / 2;
     const y = e.y - e.displayHeight / 2 - 4;
+    if (e.elite) g.fillStyle(e.elite.color, 1).fillRect(x - 1, y - 1, w + 2, 5); // viền theo màu tinh nhuệ
     g.fillStyle(0x1a1c2c, 1).fillRect(x, y, w, 3);
     g.fillStyle(e.def.boss ? 0xe07ab0 : 0xb13e53, 1).fillRect(x + 0.5, y + 0.5, (w - 1) * Math.max(0, e.hp / e.maxHp), 2);
   }

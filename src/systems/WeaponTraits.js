@@ -119,7 +119,7 @@ export function strike(scene, e, dmg, a, src, st) {
   applyCore(scene, e, dmg, st.core);
   if (!tier) return;
   if (id === 'axe') {
-    if (tier >= 3 && alive(e) && !e.def.boss && e.hp < e.maxHp * 0.15) scene.damageEnemy(e, e.hp + 1, a, 0, 'crit');
+    if (tier >= 3 && alive(e) && !e.def.boss && e.hp < e.maxHp * 0.15) scene.damageEnemy(e, (e.hp + 1) / e.taken, a, 0, 'crit');
     if (e.dying) {
       const p = GS.s.player;
       if (tier >= 4 && p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + 2);
