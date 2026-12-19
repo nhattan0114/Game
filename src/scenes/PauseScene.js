@@ -1,5 +1,5 @@
 // Tạm dừng (Esc hoặc P) khi đang ở thành phố hoặc ban đêm.
-import { diff } from '../data/difficulty.js';
+import { diff, modeText } from '../data/difficulty.js';
 import Phaser from 'phaser';
 import { GS } from '../systems/GameState.js';
 import { txt, button, panel } from '../ui/Panel.js';
@@ -49,7 +49,7 @@ export class PauseScene extends Phaser.Scene {
     this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive();
     panel(this, 330, 150, 300, 240);
     txt(this, 480, 168, 'TẠM DỪNG', 26, '#ffcd75').setOrigin(0.5, 0);
-    txt(this, 480, 199, `Mức ${diff().name}`, 12, diff().color).setOrigin(0.5, 0);
+    txt(this, 480, 199, modeText(), 12, diff().color).setOrigin(0.5, 0);
     button(this, 370, 220, 220, 42, 'Chơi tiếp (Esc)', () => this.close(), { size: 16, color: 0x2d6a3a, hover: 0x3d8a4a });
     button(this, 370, 274, 220, 36, 'Về menu', () => {
       this.scene.stop(this.from);

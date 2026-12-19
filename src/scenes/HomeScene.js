@@ -1,5 +1,6 @@
 // Buổi sáng ở nhà: bữa sáng, chăm sóc gia đình, bàn chế tạo, ra phố.
-import { diff } from '../data/difficulty.js';
+import { dayText, isEndless, modeText } from '../data/difficulty.js';
+import { bestNights } from '../systems/Records.js';
 import Phaser from 'phaser';
 import { GS, MAX_DAYS } from '../systems/GameState.js';
 import { morningRoutine, useBandage, useMedicine } from '../systems/Survival.js';
@@ -72,8 +73,10 @@ export class HomeScene extends Phaser.Scene {
     const s = GS.s;
     const add = (o) => { r.add(o); return o; };
 
-    add(txt(this, 20, 14, `BUỔI SÁNG — NGÀY ${s.day}/${MAX_DAYS}`, 20, '#ffcd75'));
-    add(txt(this, 20, 44, `Còn ${MAX_DAYS - s.day + 1} đêm nữa đến khi trực thăng cứu hộ tới.  ·  Mức ${diff().name}`, 14, '#c8d8ff'));
+    add(txt(this, 20, 14, `BUỔI SÁNG — NGÀY ${dayText()}`, 20, '#ffcd75'));
+    add(txt(this, 20, 44, isEndless()
+      ? `Đã trụ ${s.day - 1} đêm, kỷ lục ${bestNights()}  ·  MẸ CÂY tới: ${s.day % 5 ? `${5 - (s.day % 5)} đêm nữa` : 'ĐÊM NAY'}`
+      : `Còn ${MAX_DAYS - s.day + 1} đêm nữa đến khi trực thăng cứu hộ tới.  ·  ${modeText()}`, 14, '#c8d8ff'));
     add(txt(this, 20, 63, convoyText() + (isFullMoon() ? '   ·   Đêm nay TRĂNG RẰM!' : ''), 13, convoyOpen() ? '#a7f070' : '#94b0c2'));
     this.report.slice(0, 6).forEach((l, i) => add(txt(this, 20, 82 + i * 17, '• ' + l.text, 12, l.color)));
     add(button(this, 372, 12, 92, 28, `Đồng đội (${teamSize()}/${Object.keys(MATES).length})`, () => openTeam(this, () => this.refresh()), { size: 12, color: 0x2a5a6a, hover: 0x3a7a8a }));

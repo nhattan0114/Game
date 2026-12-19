@@ -1,5 +1,5 @@
 ﻿// Ban ngày ở thành phố: đi qua các khu lục soát đồ, mua bán, né cây săn mồi, về nhà trước 18:00.
-import { diff, thinLoot } from '../data/difficulty.js';
+import { diff, isEndless, thinLoot } from '../data/difficulty.js';
 import { resetCd } from '../systems/Cooldown.js';
 import Phaser from 'phaser';
 import { GS } from '../systems/GameState.js';
@@ -11,7 +11,8 @@ import { Bag } from '../systems/Inventory.js';
 import { ITEMS, rollLoot } from '../data/items.js';
 import { WEAPONS } from '../data/weapons.js';
 import { Sfx } from '../systems/Sfx.js';
-import { fxBulletHit, fxAcid, fxCampfire, fxCollect } from '../systems/PixelFx.js';
+import { fxAcid, fxCampfire, fxCollect } from '../systems/PixelFx.js';
+import { bulletHit, burnTick } from '../systems/WeaponTraits.js';
 import { vineWhip, bruteSlam, WHIP_RANGE } from '../systems/Skills.js';
 import { MATES, mate, joinMate, debugTeam, teamSize } from '../systems/Team.js';
 import { takeItem, countItem } from '../systems/Inventory.js';
@@ -215,13 +216,7 @@ export class CityScene extends Phaser.Scene {
     this.physics.add.collider(this.bullets, this.layer, (b) => b.destroy());
     this.physics.add.collider(this.bullets, this.solids, (b) => b.destroy());
     this.physics.add.collider(this.sporeShots, this.layer, (b) => { fxAcid(this, b.x, b.y); b.destroy(); });
-    this.physics.add.overlap(this.bullets, this.enemies, (b, e) => {
-      if (!b.active || e.dying || e.emerging) return;
-      const a = Math.atan2(b.body.velocity.y, b.body.velocity.x);
-      if (!b.fire) fxBulletHit(this, b.x, b.y, a, b.crit);
-      b.destroy();
-      this.damageEnemy(e, b.dmg, a, b.fire ? 0 : 40, b.crit ? 'crit' : 'player');
-    });
+    this.physics.add.overlap(this.bullets, this.enemies, (b, e) => bulletHit(this, b, e));
 
     const cam = this.cameras.main;
     cam.setZoom(2).setBounds(0, 0, MW * TS, MH * TS).startFollow(this.player.spr, true, 0.15, 0.15);
@@ -264,7 +259,7 @@ export class CityScene extends Phaser.Scene {
       kb.on('keydown-N', () => this.goHome(false));
       kb.on('keydown-G', () => { GS.addGold(100); });
       kb.on('keydown-H', () => { Object.assign(s.player, { hp: s.player.maxHp, sick: false, bleeding: false, hungry: 0, thirsty: 0 }); });
-      kb.on('keydown-K', () => { s.day = 10; toast(this, 'DEBUG: nhảy tới ngày 10'); });
+      kb.on('keydown-K', () => { s.day = isEndless() ? s.day + 10 : 10; toast(this, `DEBUG: nhảy tới ngày ${s.day}`); });
       kb.on('keydown-L', () => { for (const k of Object.keys(ITEMS)) GS.add(k, 5); toast(this, 'DEBUG: +5 mọi thứ vào kho'); });
       kb.on('keydown-T', () => { this.elapsed += 30000; });
       kb.on('keydown-B', () => this.spawnHunter(true));
@@ -515,7 +510,7 @@ export class CityScene extends Phaser.Scene {
   maxHunters() {
     const h = this.hourNow();
     if (this.Z.danger === 0 && h < 14) return 0;
-    return 2 + this.Z.danger + Math.floor(GS.s.day / 3) + (h >= 16 ? 2 : 0);
+    return 2 + this.Z.danger + Math.floor(Math.min(GS.s.day, 12) / 3) + (h >= 16 ? 2 : 0);
   }
 
   walkable(x, y) {
@@ -930,6 +925,12 @@ export class CityScene extends Phaser.Scene {
       this.nextHunt = time + this.huntInterval() * (0.7 + Math.random() * 0.6);
       const alive = this.enemies.getChildren().filter((e) => e.hunter && !e.dying).length;
       if (alive < this.maxHunters()) this.spawnHunter(false);
+    }
+
+    // cháy (ban ngày chỉ có từ mốc đặc biệt của vũ khí ở chế độ Sinh tồn)
+    for (const e of this.enemies.getChildren().slice()) {
+      const burn = e.dying ? 0 : burnTick(e, time);
+      if (burn) this.damageEnemy(e, burn, 0, 0, 'fire');
     }
 
     if (time > this.flowAt) { this.flowAt = time + 400; this.buildFlow(); }

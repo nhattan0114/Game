@@ -301,3 +301,12 @@ Mỗi đợt đều build bằng `npx vite build` (không lỗi) và chạy th�
 ## Vòng 17 — Đổi tên thành The Last Hedge (20/12/2026)
 - Người chơi chốt tên tiếng Anh **The Last Hedge**; "10 Đêm Xanh" còn là dòng phụ ở màn hình chính. Tìm trên web (20/12/2026) chưa thấy game nào trùng tên, chưa tra nhãn hiệu.
 - Đổi ở màn hình chính, tiêu đề tab, README, `package.json`. Giữ `SAVE_KEY` cũ để không mất ván lưu, giữ tên thư mục `GameForFun`.
+
+## Vòng 18 — Chế độ Sinh tồn (19/12/2026)
+- **Tham khảo** (chỉ học ý tưởng, không chép code):
+  - Đợt quái vô hạn: [Mindustry](https://github.com/Anuken/Mindustry) `SpawnGroup`/`Waves` (số quái tăng tuyến tính có trần, độ trâu tăng riêng, boss theo chu kỳ; GPL-3), [chokepoint](https://github.com/vectorviolet/chokepoint) `wave_manager.py` (giữ đợt cuối rồi cộng dần; MIT), [poke-survivors](https://github.com/giovanneluna/poke-survivors) `SpawnSystem.ts` (trần quái cùng lúc; MIT).
+  - Hiệu ứng vũ khí: [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) (móc `proc` khi trúng đòn; GPL-3), poke-survivors (tiến hóa thành vũ khí khác), [VampireSurvivorsClone](https://github.com/matthiasbroske/VampireSurvivorsClone) (chỉ cộng chỉ số; MIT). Chọn: bảng chỉ số + móc khi vung/trúng/chết.
+- **Chế độ** là mục `survival` trong `DIFFS` với `endless: true`; hỏi bằng `isEndless()`. Kỷ lục ở `systems/Records.js`, khóa lưu riêng. Thua vẫn được "Thử lại đêm nay", số lần thử lại hiện ở màn kết thúc.
+- **Mốc vũ khí** 5/10/15/25/40 theo số người chơi đưa. Dễ/Thường/Khó luôn tier 0, kể cả khi vũ khí cấp 5–7.
+- Sau đêm 10, bẫy và đồng đội (trừ vợ, vốn theo cấp súng) mạnh lên theo máu quái (`lateMul`). Học hết kỹ năng thì lên cấp được 60 vàng. Giá Radio sau ngày 10 chỉ tăng 3%/ngày.
+- **Đã thử trong game**: hầu hết mốc của 7 vũ khí (chưa đo riêng mức đẩy lùi của ống thép, gậy, shotgun và choáng của gậy), đêm 40 (tối đa 45 quái), lịch 40 ngày, bình minh sau đêm 10, thua, thử lại, mức Thường vẫn thắng ở đêm 10. **Chưa thử**: chơi trọn một ván dài, nên độ cân bằng sau đêm 10 mới là tính trên công thức.

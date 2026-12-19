@@ -25,6 +25,8 @@ export const PERKS = {
   tinker: { branch: 'tech', name: 'Khéo tay', max: 2, desc: (r) => `Chế tạo & nâng cấp vũ khí bớt ${r} nguyên liệu mỗi loại (tối thiểu 1)` },
 };
 
+const LEVEL_GOLD = 60;
+
 function ensure() {
   const s = GS.s;
   if (s.level == null) s.level = 1;
@@ -50,8 +52,15 @@ export function addXp(scene, n) {
   while (s.xp >= xpNeed(s.level)) {
     s.xp -= xpNeed(s.level);
     s.level++;
-    s.pendingPerks++;
     Sfx.coin();
+    // đã (hoặc sắp) học hết kỹ năng: đổi lượt chọn thành vàng, chỉ gặp ở ván Sinh tồn dài
+    const left = Object.keys(PERKS).reduce((sum, id) => sum + PERKS[id].max - rank(id), 0);
+    if (s.pendingPerks >= left) {
+      GS.addGold(LEVEL_GOLD);
+      if (scene) toast(scene, `★ LÊN CẤP ${s.level}! Đã học hết kỹ năng, nhận ${LEVEL_GOLD} vàng.`, '#ffcd75');
+      continue;
+    }
+    s.pendingPerks++;
     if (scene) toast(scene, `★ LÊN CẤP ${s.level}! Sáng mai ở nhà được chọn kỹ năng mới.`, '#ffcd75');
   }
 }

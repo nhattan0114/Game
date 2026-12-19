@@ -1,7 +1,7 @@
 // Quái cây đột biến (lớp dùng chung cho thành phố và ban đêm).
 import { diff } from '../data/difficulty.js';
 import Phaser from 'phaser';
-import { ENEMIES, SKILLS, dayScale, skillTier } from '../data/enemies.js';
+import { ENEMIES, SKILLS, bossHp, dayScale, skillTier } from '../data/enemies.js';
 import { Sfx } from './Sfx.js';
 import { FONT } from '../ui/Panel.js';
 import { fxPlantDeath, fxThorns } from './PixelFx.js';
@@ -70,7 +70,7 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
     const sc = dayScale(day);
     const df = diff();
     let hp = def.hp * sc.hp;
-    if (type === 'mother') hp = def.hp * (day >= 10 ? 2.4 : 0.8); // lần gặp đầu (đêm 5) nhẹ hơn
+    if (type === 'mother') hp = def.hp * bossHp(day);
     // đêm trăng rằm: cây khỏe, nhanh, đánh đau hơn và biết lao tới vồ (xem NightScene.updateMoon)
     this.moon = !!scene.fullMoon;
     if (this.moon) hp *= MOON.hp;
@@ -80,6 +80,7 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
     this.body.setCircle(def.r, this.width / 2 - def.r, this.height / 2 - def.r);
     this.stunUntil = 0;
     this.wetUntil = 0; // ướt vì súng nước: không bắt lửa
+    this.chillUntil = 0;
     this.castUntil = 0;
     this.nextStrike = 0;
     this.dashUntil = 0;
@@ -97,6 +98,7 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
     let m = 1;
     if (this.moon) m *= MOON.speed;
     if (time < this.dashUntil) m *= MOON.dash;
+    if (time < this.chillUntil) m *= 0.6; // trúng đá làm chậm của súng cao su
     return m;
   }
 }
@@ -161,6 +163,7 @@ export function rootStrike(scene, e, tx, ty, onHit) {
 export function killPlant(scene, e, wither = false) {
   e.dying = true;
   e.body.enable = false;
+  if (!wither) e.onDeath?.();
   e.wob?.stop();
   if (!wither) {
     Sfx.kill();

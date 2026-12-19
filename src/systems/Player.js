@@ -1,7 +1,7 @@
 // Điều khiển nhân vật chính: di chuyển, ngắm bằng chuột, tấn công, nạp đạn, dùng đồ.
 import Phaser from 'phaser';
 import { GS } from './GameState.js';
-import { WEAPON_ORDER, weaponStats } from '../data/weapons.js';
+import { WEAPON_ORDER, WEAPONS } from '../data/weapons.js';
 import { takeItem, countItem } from './Inventory.js';
 import { useBandage, useMedicine, BANDAGE_HEAL, MEDICINE_HEAL } from './Survival.js';
 import { Sfx } from './Sfx.js';
@@ -11,6 +11,7 @@ import { toast, floatText } from '../ui/Panel.js';
 import { sickMul } from './Serum.js';
 import { workMul, paceMul } from './Condition.js';
 import { COOLDOWN, onCd, startCd, tickCd } from './Cooldown.js';
+import { heldStats, windUp, strike, followThrough, loadShot } from './WeaponTraits.js';
 
 export class Player {
   constructor(scene, x, y) {
@@ -71,13 +72,12 @@ export class Player {
     this.pendingReload = false;
     if (!silent) {
       Sfx.click();
-      toast(this.scene, `Cầm: ${weaponStats(id).name}`, '#c8d8ff');
+      toast(this.scene, `Cầm: ${WEAPONS[id].name}`, '#c8d8ff');
     }
   }
 
   stats() {
-    const id = GS.s.current;
-    return weaponStats(id, GS.s.weapons[id].lvl);
+    return heldStats();
   }
 
   reload() {
@@ -216,6 +216,7 @@ export class Player {
     const oy = hand.y + Math.sin(this.aim) * 9;
     if (st.type === 'melee') {
       this.swingStart = time;
+      windUp(this, st);
       Sfx.swing();
       const g = scene.add.graphics().setDepth(this.y + 1);
       g.lineStyle(2, 0xffffff, 0.8);
@@ -223,7 +224,7 @@ export class Player {
       g.arc(hand.x, hand.y, st.range, this.aim - st.arc / 2, this.aim + st.arc / 2);
       g.strokePath();
       scene.tweens.add({ targets: g, alpha: 0, duration: 140, onComplete: () => g.destroy() });
-      for (const e of scene.enemies.getChildren()) {
+      for (const e of scene.enemies.getChildren().slice()) {
         if (!e.active || e.dying) continue;
         const d = Phaser.Math.Distance.Between(this.x, this.y + 3, e.x, e.y);
         if (d > st.range + e.def.r) continue;
@@ -231,8 +232,9 @@ export class Player {
         if (Math.abs(Phaser.Math.Angle.Wrap(a - this.aim)) > st.arc / 2 + 0.3) continue;
         const crit = rollCrit();
         fxMeleeHit(scene, e.x, e.y, a, crit);
-        scene.damageEnemy(e, st.dmg * damageMul(st) * workMul(GS.s.player) * (crit ? 2 : 1), a, st.knock, crit ? 'crit' : 'player');
+        strike(scene, e, st.dmg * st.mul * damageMul(st) * workMul(GS.s.player) * (crit ? 2 : 1), a, crit ? 'crit' : 'player', st);
       }
+      followThrough(scene, this, st);
       return;
     }
     // vũ khí tầm xa
@@ -250,9 +252,10 @@ export class Player {
       b.body.setCircle(2);
       const sp = st.speed * (st.fire ? 0.8 + Math.random() * 0.4 : 1);
       b.setVelocity(Math.cos(a) * sp, Math.sin(a) * sp);
-      b.crit = rollCrit();
+      b.crit = rollCrit() || Math.random() < (st.crit || 0);
       b.dmg = st.dmg * damageMul(st) * workMul(GS.s.player) * (b.crit ? 2 : 1);
       b.fire = !!st.fire;
+      loadShot(b, st);
       b.dieAt = time + st.life * (st.fire ? 0.7 + Math.random() * 0.5 : 1);
       if (st.fire) scene.tweens.add({ targets: b, scale: 2, alpha: 0.3, duration: st.life });
     }

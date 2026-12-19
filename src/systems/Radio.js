@@ -7,8 +7,8 @@ export const GUARD_MAX = 2;
 export const WALL_MAX = 3;
 const WALL_PRICE = [120, 220, 350];
 const REPAIR = 25; // % độ bền nhà mỗi lần gọi thợ
-/** Giá tăng 15% mỗi ngày, vì vàng kiếm được mỗi đêm cũng tăng dần. */
-const byDay = (base) => Math.round((base * diff().price * (1 + 0.15 * (GS.s.day - 1))) / 5) * 5;
+/** Giá tăng 15% mỗi ngày, vì vàng kiếm được mỗi đêm cũng tăng dần. Sau ngày 10 (Sinh tồn) số quái tăng chậm nên giá chỉ thêm 3%. */
+const byDay = (base) => Math.round((base * diff().price * (1 + 0.15 * (Math.min(GS.s.day, 10) - 1) + 0.03 * Math.max(0, GS.s.day - 10))) / 5) * 5;
 
 export const guardsTonight = () => (GS.s.guards?.day === GS.s.day ? GS.s.guards.n : 0);
 /** Phần sát thương mà rào ở các lỗ thủ và nhà còn phải chịu sau khi gia cố tường. */

@@ -4,7 +4,10 @@ import { GS, OPENING_MAX, OPENING_NAMES, MAX_DAYS } from '../systems/GameState.j
 import { T, TS, SOLID_TILES } from '../art/sprites.js';
 import { Player, updateProjectiles } from '../systems/Player.js';
 import { hitPlant, killPlant, drawPlantBars, goldOf } from '../systems/Plant.js';
-import { evolvedOn } from '../data/enemies.js';
+import { evolvedOn, lateMul } from '../data/enemies.js';
+import { isEndless } from '../data/difficulty.js';
+import { recordNights } from '../systems/Records.js';
+import { bulletHit } from '../systems/WeaponTraits.js';
 import { NIGHT_MS, W, H, LANE_TOP, LANE_BOT, HOUSE_X1, OPENINGS } from '../data/night.js';
 import { NightTeam } from '../systems/NightTeam.js';
 import { NightDog } from '../systems/NightDog.js';
@@ -14,7 +17,7 @@ import { NightLamps, FLOOD_DMG } from '../systems/NightLamps.js';
 import { NightEnemies } from '../systems/NightEnemies.js';
 import { matesAfterNight, debugTeam } from '../systems/Team.js';
 import { Sfx } from '../systems/Sfx.js';
-import { fxBulletHit, fxExplosion, fxWeather } from '../systems/PixelFx.js';
+import { fxExplosion, fxWeather } from '../systems/PixelFx.js';
 import { isFullMoon } from '../systems/Schedule.js';
 
 const WEATHER_NAMES = { rain: 'Trời đổ mưa', fog: 'Sương mù giăng kín', storm: 'Mưa giông, sương mù dày đặc' };
@@ -138,14 +141,7 @@ export class NightScene extends Phaser.Scene {
     this.physics.add.collider(this.player.spr, this.enemies);
     this.physics.add.collider(this.bullets, this.layer, (b) => b.destroy());
     // đạn của người chơi bay qua rào chắn (bắn từ trong nhà ra được)
-    const onShot = (src) => (b, e) => {
-      if (!b.active || e.dying || e.emerging) return;
-      const a = Math.atan2(b.body.velocity.y, b.body.velocity.x);
-      if (b.fire && this.time.now > e.wetUntil) e.burnUntil = this.time.now + 1500;
-      if (!b.fire) fxBulletHit(this, b.x, b.y, a, b.crit);
-      b.destroy();
-      this.damageEnemy(e, b.dmg, a, b.fire ? 0 : 40, b.crit ? 'crit' : src, b.owner);
-    };
+    const onShot = (src) => (b, e) => bulletHit(this, b, e, { src, burns: true });
     this.physics.add.overlap(this.bullets, this.enemies, onShot('player'));
     this.physics.add.overlap(this.allyShots, this.enemies, onShot('ally'));
     // bào tử: va chạm xử lý chung ở NightEnemies.sporeHits
@@ -178,7 +174,7 @@ export class NightScene extends Phaser.Scene {
       kb.on('keydown-N', () => { this.elapsed = NIGHT_MS; });
       kb.on('keydown-G', () => GS.addGold(100));
       kb.on('keydown-H', () => Object.assign(s.player, { hp: s.player.maxHp, sick: false, bleeding: false, hungry: 0, thirsty: 0 }));
-      kb.on('keydown-K', () => { s.day = MAX_DAYS; toast(this, 'DEBUG: ngày 10'); });
+      kb.on('keydown-K', () => { s.day = isEndless() ? s.day + 10 : MAX_DAYS; toast(this, `DEBUG: ngày ${s.day}`); });
       kb.on('keydown-B', () => this.foes.spawn('mother'));
       kb.on('keydown-J', () => { debugTeam(); this.scene.restart(); });
       kb.on('keydown-U', () => { s.forceMoon = s.forceMoon === s.day ? 0 : s.day; this.scene.restart(); });
@@ -246,7 +242,8 @@ export class NightScene extends Phaser.Scene {
   }
 
   damageEnemy(e, dmg, angle, knock, src = 'player', owner = null) {
-    if (owner === 'wife') e.wifeHit = true;
+    if (owner === 'wife') e.wifeHit = true; // vợ không nhân thêm: đã mạnh theo cấp súng của bạn
+    else if (src === 'ally' || src === 'trap') dmg *= lateMul(GS.s.day);
     const lit = this.family.inLamp(e);
     if (lit) dmg *= 1 + 0.25 * workMul(GS.s.family.child); // đèn soi lộ điểm yếu
     if (this.lamps.covers(e)) dmg *= FLOOD_DMG;
@@ -363,11 +360,12 @@ export class NightScene extends Phaser.Scene {
     this.time.delayedCall(3500, () => {
       this.cameras.main.fadeOut(800, 255, 230, 180);
       this.cameras.main.once('camerafadeoutcomplete', () => {
+        if (isEndless() && recordNights(s.day) && s.day > 1) lines.push({ text: `Kỷ lục mới: trụ được ${s.day} đêm!`, color: '#73eff7' });
         s.day++;
         s.morningDone = false;
         s.phase = 'morning';
         s.player.hp = Math.max(1, s.player.hp);
-        if (s.day > MAX_DAYS) {
+        if (s.day > MAX_DAYS && !isEndless()) {
           GS.clear();
           this.scene.start('End', { win: true });
         } else {

@@ -1,6 +1,7 @@
 // Chuẩn bị cho đêm: trang bị cho vợ/con/chó, gia cố nhà, đặt bẫy.
 import Phaser from 'phaser';
-import { GS, OPENING_MAX, OPENING_NAMES, MAX_DAYS } from '../systems/GameState.js';
+import { dayText, isEndless } from '../data/difficulty.js';
+import { GS, OPENING_MAX, OPENING_NAMES } from '../systems/GameState.js';
 import { txt, button, panel, drawBar } from '../ui/Panel.js';
 import { Sfx } from '../systems/Sfx.js';
 import { ITEMS, ITEM_ORDER, AMMO_GUN } from '../data/items.js';
@@ -9,7 +10,7 @@ import { WALL_MAX } from '../systems/Radio.js';
 import { openNotice, hoverTip, hideTip, costButton } from '../ui/Popup.js';
 import { openTeam } from '../ui/TeamPanel.js';
 import { MATES, teamSize } from '../systems/Team.js';
-import { evolvedOn } from '../data/enemies.js';
+import { evolvedOn, isBossNight } from '../data/enemies.js';
 import { drawWorkbench } from '../ui/Workbench.js';
 import { isFullMoon, nextConvoy } from '../systems/Schedule.js';
 import { FAM_INFO, famXpText, famLvl, dogTex } from '../systems/Family.js';
@@ -59,7 +60,7 @@ export class NightPrepScene extends Phaser.Scene {
   notices() {
     const { day } = GS.s;
     const out = [];
-    if (day === 5 || day === 10) out.push({ text: 'Đêm nay MẸ CÂY xuất hiện!', color: '#ff7a9a' });
+    if (isBossNight(day)) out.push({ text: 'Đêm nay MẸ CÂY xuất hiện!', color: '#ff7a9a' });
     else if (isFullMoon()) out.push({ text: 'Đêm nay TRĂNG RẰM: cây quái mạnh và hung dữ hơn.', color: '#ffcd75' });
     for (const t of evolvedOn(day)) out.push({ text: `Tiến hóa! ${t}.`, color: '#ff9a6a' });
     out.push(...this.report);
@@ -81,7 +82,7 @@ export class NightPrepScene extends Phaser.Scene {
     const redraw = () => this.refresh();
 
     // ---- tiêu đề & các bảng phụ ----
-    add(txt(this, 16, 12, `CHẠNG VẠNG ${s.day}/${MAX_DAYS}`, 22, '#ffcd75'));
+    add(txt(this, 16, 12, `CHẠNG VẠNG ${dayText()}`, 22, '#ffcd75'));
     const count = this.notices().length;
     [
       [`Thông báo (${count})`, () => this.showNotices(), 0x333c57, 0x4a5578, count > 0],
@@ -225,7 +226,7 @@ export class NightPrepScene extends Phaser.Scene {
     });
 
     // ---- bắt đầu ----
-    const warn = s.day === 5 || s.day === 10 ? ['⚠ MẸ CÂY xuất hiện đêm nay', '#ff7a9a'] : isFullMoon() ? ['● Đêm nay trăng rằm', '#ffcd75'] : null;
+    const warn = isBossNight(s.day) ? ['⚠ MẸ CÂY xuất hiện đêm nay', '#ff7a9a'] : isFullMoon() ? ['● Đêm nay trăng rằm', '#ffcd75'] : null;
     if (warn) add(txt(this, 16, 478, warn[0], 18, warn[1]));
     else add(txt(this, 16, 482, 'Rê chuột lên từng mục để xem chi tiết.', 12, '#566c86'));
     add(button(this, 644, 462, 302, 56, 'BẮT ĐẦU ĐÊM  ☾', () => {
@@ -242,7 +243,7 @@ export class NightPrepScene extends Phaser.Scene {
     const add = (o) => { L.add(o); return o; };
     add(this.add.rectangle(0, 0, 960, 540, 0x000000, 0.75).setOrigin(0).setInteractive());
     const s = GS.s;
-    const have = ['metal', 'parts', 'nails', 'wood', 'fuel'].map((k) => `${ITEMS[k].name}: ${s.inv[k]}`).join('     ');
+    const have = ['metal', 'parts', ...(isEndless() ? ['sap'] : []), 'nails', 'wood', 'fuel'].map((k) => `${ITEMS[k].name}: ${s.inv[k]}`).join('     ');
     add(txt(this, 480, 92, have, 14, '#c8d8ff').setOrigin(0.5, 0));
     drawWorkbench(this, add, 245, 122, () => { this.refresh(); this.openWorkbench(); });
     add(button(this, 400, 404, 160, 34, 'Xong', () => { this.bench.destroy(true); this.bench = null; }, { size: 14, color: 0x2d6a3a, hover: 0x3d8a4a }));

@@ -2,6 +2,7 @@
 import { DIFFS, diff } from '../data/difficulty.js';
 import Phaser from 'phaser';
 import { GS } from '../systems/GameState.js';
+import { bestNights } from '../systems/Records.js';
 import { txt, button, panel } from '../ui/Panel.js';
 import { Sfx } from '../systems/Sfx.js';
 
@@ -12,6 +13,14 @@ const STORY = [
   'Chính phủ hứa sẽ gửi trực thăng giải cứu sau 10 ngày.',
   'Tôi là trụ cột của gia đình. Vợ tôi, đứa con nhỏ và chú chó Mực đều trông cậy vào tôi.',
   'Ban ngày: ra phố tìm thức ăn, nước uống, thuốc men, vũ khí và vật liệu.\nBan đêm: gia cố nhà, trang bị cho cả nhà và chống trả.\n\nPhải sống sót 10 ngày.',
+];
+
+// chế độ Sinh tồn: không ai tới cứu
+const ENDLESS_STORY = [
+  ...STORY.slice(0, 3),
+  'Chính phủ hứa gửi trực thăng sau 10 ngày. Radio vừa báo: sẽ không có chuyến nào cả.',
+  STORY[4],
+  STORY[5].replace('Phải sống sót 10 ngày.', 'Không có ngày kết thúc. Hãy trụ càng lâu càng tốt.'),
 ];
 
 export class MenuScene extends Phaser.Scene {
@@ -77,32 +86,41 @@ export class MenuScene extends Phaser.Scene {
     layer.add(this.add.rectangle(0, 0, 960, 540, 0x05070b, 0.88).setOrigin(0).setInteractive());
     layer.add(txt(this, 480, 50, 'CHỌN MỨC ĐỘ', 30, '#ffcd75').setOrigin(0.5));
     layer.add(txt(this, 480, 84, 'Giữ nguyên tới hết ván, không đổi giữa chừng được. Rê chuột vào nút i để xem chi tiết.', 13, '#94b0c2').setOrigin(0.5));
-    Object.entries(DIFFS).forEach(([id, d], i) => {
+    const start = (id) => { this.input.keyboard.off('keydown-ESC', back); this.showStory(id); };
+    Object.entries(DIFFS).filter(([, d]) => !d.endless).forEach(([id, d], i) => {
       const x = 105 + i * 255;
-      layer.add(panel(this, x, 170, 240, 180));
-      layer.add(txt(this, x + 120, 190, d.name, 28, d.color).setOrigin(0.5, 0));
-      layer.add(txt(this, x + 120, 240, d.note, 14, '#c8d8ff').setOrigin(0.5, 0));
-      layer.add(button(this, x + 20, 290, 200, 40, `Chơi mức ${d.name}`, () => { this.input.keyboard.off('keydown-ESC', back); this.showStory(id); }, { size: 15, color: 0x2d6a3a, hover: 0x3d8a4a }));
-      this.diffInfo(layer, d, x, i === 2 ? x - 255 : x + 255);
+      layer.add(panel(this, x, 112, 240, 170));
+      layer.add(txt(this, x + 120, 130, d.name, 28, d.color).setOrigin(0.5, 0));
+      layer.add(txt(this, x + 120, 178, d.note, 14, '#c8d8ff').setOrigin(0.5, 0));
+      layer.add(button(this, x + 20, 226, 200, 40, `Chơi mức ${d.name}`, () => start(id), { size: 15, color: 0x2d6a3a, hover: 0x3d8a4a }));
+      this.diffInfo(layer, d, x + 218, 134, i === 2 ? x - 255 : x + 255, 112);
     });
+    // chế độ riêng, nằm dưới ba mức độ
+    const d = DIFFS.survival;
+    const best = bestNights();
+    layer.add(panel(this, 105, 300, 750, 124, 0x10222a, 0.96, 0x3a7a8a));
+    layer.add(txt(this, 129, 314, `CHẾ ĐỘ ${d.name.toUpperCase()}`, 24, d.color));
+    layer.add(txt(this, 129, 348, `${d.note}\nMẸ CÂY quay lại mỗi 5 đêm. Vũ khí lên tới cấp ${d.weaponMax}, mở hiệu ứng đặc biệt.\n${best ? `Kỷ lục: ${best} đêm` : 'Chưa có kỷ lục'}`, 14, '#c8d8ff', { lineSpacing: 4 }));
+    layer.add(button(this, 655, 366, 180, 40, 'Chơi Sinh tồn', () => start('survival'), { size: 15, color: 0x2a5a6a, hover: 0x3a7a8a }));
+    this.diffInfo(layer, d, 833, 322, 575, 40);
     const back = () => { this.input.keyboard.off('keydown-ESC', back); layer.destroy(true); };
     layer.add(button(this, 400, 452, 160, 34, 'Quay lại (Esc)', back, { size: 14 }));
     this.input.keyboard.on('keydown-ESC', back);
   }
 
   /** Nút "i" ở góc thẻ: rê chuột vào thì hiện các con số của mức độ ở thẻ bên cạnh. */
-  diffInfo(layer, d, x, tipX) {
+  diffInfo(layer, d, dotX, dotY, tipX, tipY) {
     const pct = (v) => `${Math.round(v * 100)}%`;
     const rows = [['Máu quái', pct(d.hp)], ['Sát thương quái', pct(d.dmg)], ['Đồ lục được', pct(d.loot)], ['Gặp linh kiện', pct(d.odds.parts / DIFFS.easy.odds.parts)], ['Chỗ đã lục có đồ lại', pct(d.restock)], ['Giá mua, Radio', pct(d.price)], ['Cất đồ về nhà', `${d.stashMin} phút`], ['Cấp vũ khí tối đa', String(d.weaponMax)]];
-    const tip = this.add.container(tipX, 125).setVisible(false);
+    const tip = this.add.container(tipX, tipY).setVisible(false);
     tip.add(panel(this, 0, 0, 240, 270, 0x0b0d12, 1, 0xffcd75));
-    tip.add(txt(this, 120, 16, `Chi tiết mức ${d.name}`, 16, d.color).setOrigin(0.5, 0));
+    tip.add(txt(this, 120, 16, `Chi tiết: ${d.name}`, 16, d.color).setOrigin(0.5, 0));
     rows.forEach(([k, v], r) => {
       tip.add(txt(this, 16, 54 + r * 25, k, 13, '#94b0c2'));
       tip.add(txt(this, 224, 54 + r * 25, v, 13).setOrigin(1, 0));
     });
-    const dot = this.add.circle(x + 218, 192, 12, 0x2b3a55).setStrokeStyle(2, 0x94b0c2).setInteractive({ useHandCursor: true });
-    layer.add([dot, txt(this, x + 218, 192, 'i', 15).setOrigin(0.5), tip]);
+    const dot = this.add.circle(dotX, dotY, 12, 0x2b3a55).setStrokeStyle(2, 0x94b0c2).setInteractive({ useHandCursor: true });
+    layer.add([dot, txt(this, dotX, dotY, 'i', 15).setOrigin(0.5), tip]);
     dot.on('pointerover', () => { layer.bringToTop(tip); tip.setVisible(true); dot.setFillStyle(0x3d5480); });
     dot.on('pointerout', () => { tip.setVisible(false); dot.setFillStyle(0x2b3a55); });
   }
@@ -115,9 +133,10 @@ export class MenuScene extends Phaser.Scene {
     const t = txt(this, 480, 250, '', 22, '#ffffff', { wordWrap: { width: 760 }, align: 'center', lineSpacing: 8 }).setOrigin(0.5);
     const hint = txt(this, 480, 480, 'Nhấp chuột để tiếp tục  ·  Esc: bỏ qua', 14, '#94b0c2').setOrigin(0.5);
     layer.add([t, hint]);
+    const story = DIFFS[diffId].endless ? ENDLESS_STORY : STORY;
     let i = 0;
     const show = () => {
-      t.setText(STORY[i]).setAlpha(0);
+      t.setText(story[i]).setAlpha(0);
       this.tweens.add({ targets: t, alpha: 1, duration: 400 });
     };
     show();

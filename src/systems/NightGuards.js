@@ -51,7 +51,7 @@ export class NightGuards {
     const a = Math.atan2(e.y - g.y, e.x - g.x);
     const from = { x: g.x + Math.cos(a) * 14, y: g.y + 3 + Math.sin(a) * 14 };
     g.firedAt = scene.time.now;
-    scene.family.shoot(from, e, 'b_bullet', (10 + GS.s.day) * 0.5, 420, { spread: 0.08 });
+    scene.family.shoot(from, e, 'b_bullet', (10 + Math.min(10, GS.s.day)) * 0.5, 420, { spread: 0.08 });
     fxMuzzle(scene, 'pistol', from.x, from.y, a);
     const len = Math.min(60, Phaser.Math.Distance.Between(from.x, from.y, e.x, e.y));
     const t = scene.add.graphics().setDepth(10002);

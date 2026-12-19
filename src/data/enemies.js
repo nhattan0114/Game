@@ -37,17 +37,30 @@ export function evolvedOn(day) {
 
 /** Mấy đêm đầu tăng chậm, càng về sau càng dốc (đêm 10: máu ×3.4, sát thương ×2.3). */
 export function dayScale(day) {
-  const n = day - 1;
-  return { hp: 1 + 0.16 * n + 0.012 * n * n, dmg: 1 + 0.1 * n + 0.005 * n * n };
+  const n = Math.min(day, 10) - 1;
+  const late = Math.max(0, day - 10); // Sinh tồn: sau đêm 10 chỉ tăng đều, không dốc lên nữa
+  return { hp: 1 + 0.16 * n + 0.012 * n * n + 0.22 * late, dmg: 1 + 0.1 * n + 0.005 * n * n + 0.08 * late };
 }
+/** Quái sau đêm 10 trâu gấp mấy lần đêm 10: bẫy và đồng đội (đã hết cấp để lên) mạnh theo chừng đó để không thành vô dụng. */
+export const lateMul = (day) => dayScale(Math.max(10, day)).hp / dayScale(10).hp;
+
+/** MẸ CÂY tới mỗi 5 đêm. */
+export const isBossNight = (day) => day % 5 === 0;
+/** Hệ số máu MẸ CÂY: đêm 5 nhẹ, đêm 10 nặng, Sinh tồn mỗi lần quay lại thêm 1.2. */
+export const bossHp = (day) => (day < 10 ? 0.8 : 2.4 + 0.24 * (day - 10));
+
+/** Sinh tồn: số quái trên sân cùng lúc, đông hơn thì chờ tới lượt. */
+export const MAX_LIVE = 45;
 
 /** Thành phần đợt quái theo ngày. */
 export function nightWaveFor(day) {
-  const total = 10 + (day - 1) * 8;
+  // đêm 10 có 82 con; Sinh tồn thêm 2 con mỗi đêm, tối đa 120
+  const total = day <= 10 ? 10 + (day - 1) * 8 : Math.min(120, 82 + (day - 10) * 2);
+  const mix = Math.min(day, 14); // tỉ lệ các loài đứng yên từ đêm 14, kẻo về sau toàn gốc cây
   const weights = [['vine', 5]];
-  if (day >= 2) weights.push(['spitter', 2 + day * 0.4]);
+  if (day >= 2) weights.push(['spitter', 2 + mix * 0.4]);
   if (day >= 3) weights.push(['root', 2]);
-  if (day >= 4) weights.push(['brute', 1 + (day - 4) * 0.5]);
+  if (day >= 4) weights.push(['brute', 1 + (mix - 4) * 0.5]);
   const list = [];
   const sum = weights.reduce((s, w) => s + w[1], 0);
   for (let i = 0; i < total; i++) {
@@ -59,5 +72,5 @@ export function nightWaveFor(day) {
   }
   // từ đêm 3: một nửa số quái dồn thành các đợt tấn công cùng lúc
   const surges = day >= 3 ? Math.min(4, 1 + Math.floor(day / 3)) : 0;
-  return { list, boss: day === 5 || day === 10, surges };
+  return { list, boss: isBossNight(day), surges };
 }

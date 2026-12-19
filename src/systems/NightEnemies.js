@@ -3,7 +3,9 @@
 import Phaser from 'phaser';
 import { GS, OPENING_NAMES } from './GameState.js';
 import { Plant, hitPlant, rootStrike, sporeTouches } from './Plant.js';
-import { nightWaveFor, SIEGE } from '../data/enemies.js';
+import { nightWaveFor, MAX_LIVE, SIEGE } from '../data/enemies.js';
+import { isEndless } from '../data/difficulty.js';
+import { burnTick } from './WeaponTraits.js';
 import { NIGHT_MS, W, LANE_TOP, LANE_BOT, HOUSE_X1, OPENINGS } from '../data/night.js';
 import { vineWhip, drawLash, bruteSlam, bruteThrow, WHIP_RANGE } from './Skills.js';
 import { WIFE_POS } from './NightFamily.js';
@@ -41,7 +43,17 @@ export class NightEnemies {
 
   /** Thả những con đã tới giờ xuất hiện. */
   spawnDue() {
-    while (this.queue.length && this.queue[0].at <= this.scene.elapsed && !this.scene.ending) this.spawn(this.queue.shift().type);
+    if (this.scene.ending) return;
+    for (let i = 0; i < this.queue.length && this.queue[i].at <= this.scene.elapsed;) {
+      // sân đã đông: cây thường chờ tới lượt, MẸ CÂY thì cứ tới
+      if (this.queue[i].type !== 'mother' && this.crowded()) i++;
+      else this.spawn(this.queue.splice(i, 1)[0].type);
+    }
+  }
+
+  /** Sinh tồn: sân đã đủ quái, chưa thả thêm. */
+  crowded() {
+    return isEndless() && this.scene.enemies.getChildren().filter((e) => !e.dying).length >= MAX_LIVE;
   }
 
   /** Sân đang trống và đợt kế còn xa: nên tua nhanh. Giữ lại khoảng nghỉ ngắn sau mỗi đợt. */
@@ -275,12 +287,10 @@ export class NightEnemies {
     const def = e.def;
     const dtSec = dt / 1000;
     // cháy
-    if (time < e.burnUntil) {
-      if (time > e.nextBurn) {
-        e.nextBurn = time + 300;
-        this.scene.boomFx.explode(1, e.x, e.y - 4);
-        if (hitPlant(this.scene, e, 2.5, 0, 0, 'fire')) { this.scene.enemyKilled(e); return; }
-      }
+    const burn = burnTick(e, time);
+    if (burn) {
+      this.scene.boomFx.explode(1, e.x, e.y - 4);
+      if (hitPlant(this.scene, e, burn, 0, 0, 'fire')) { this.scene.enemyKilled(e); return; }
     }
     if (time < e.stunUntil) return;
     if (time < e.castUntil) { e.setVelocity(0, 0); return; }
@@ -296,7 +306,7 @@ export class NightEnemies {
       else e.setVelocity(0, 0);
       if (time > e.nextSummon) {
         e.nextSummon = time + 6500;
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 3 && !this.crowded(); i++) {
           const v = this.spawn('vine');
           v.setPosition(e.x + (Math.random() - 0.5) * 50, e.y + (Math.random() - 0.5) * 50);
         }

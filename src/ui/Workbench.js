@@ -1,23 +1,39 @@
 // Bàn chế tạo: nâng cấp vũ khí + công thức. Dùng chung cho buổi sáng ở nhà và lúc chuẩn bị đêm.
-import { diff } from '../data/difficulty.js';
+import { diff, isEndless } from '../data/difficulty.js';
 import { GS, costText } from '../systems/GameState.js';
-import { WEAPON_ORDER, WEAPONS, UPGRADE_COST, RECIPES } from '../data/weapons.js';
+import { WEAPON_ORDER, WEAPONS, UPGRADE_COST, RECIPES, TRAITS, TRAIT_LEVELS, endlessCost, traitTier } from '../data/weapons.js';
 import { craftCost } from '../systems/Perks.js';
 import { Sfx } from '../systems/Sfx.js';
-import { txt, button, panel } from './Panel.js';
+import { txt, button, panel, toast } from './Panel.js';
+import { costButton, hideTip, hoverTip } from './Popup.js';
 
 /** Vẽ vào vị trí (x, y), khung 470×268. add: hàm thêm vào container; refresh: vẽ lại sau khi chế tạo. */
 export function drawWorkbench(scene, add, x, y, refresh) {
   const s = GS.s;
+  const endless = isEndless();
+  hideTip(scene);
   add(panel(scene, x, y, 470, 268));
   add(txt(scene, x + 14, y + 8, 'BÀN CHẾ TẠO — nâng cấp vũ khí', 18, '#ffcd75'));
+  if (endless) add(txt(scene, x + 456, y + 13, 'Rê chuột lên tên: xem mốc', 11, '#94b0c2').setOrigin(1, 0));
   let cy = y + 38;
   for (const id of WEAPON_ORDER) {
     const w = s.weapons[id];
     if (!w) continue;
     add(scene.add.image(x + 24, cy + 10, `w_${id}`).setScale(2).setOrigin(0, 0.5));
-    add(txt(scene, x + 66, cy + 2, `${WEAPONS[id].name}  Lv${w.lvl}/${diff().weaponMax}`, 13));
-    if (w.lvl < diff().weaponMax) {
+    const tier = endless ? traitTier(w.lvl) : 0;
+    const name = add(txt(scene, x + 66, cy + 2, `${WEAPONS[id].name}  Lv${w.lvl}/${diff().weaponMax}`, 13, tier ? '#73eff7' : '#ffffff'));
+    if (endless) hoverTip(scene, name, [`${WEAPONS[id].name}: mốc đặc biệt`, ...TRAITS[id].map((t, i) => `${i < tier ? '✔' : '✖'} Cấp ${TRAIT_LEVELS[i]}: ${t}`)]);
+    if (endless && w.lvl < diff().weaponMax) {
+      const cost = craftCost(endlessCost(w.lvl + 1));
+      add(costButton(scene, x + 240, cy, 220, 22, `Nâng Lv${w.lvl + 1}`, cost, () => {
+        if (!GS.pay(cost)) return;
+        w.lvl++;
+        Sfx.repair();
+        const k = TRAIT_LEVELS.indexOf(w.lvl);
+        if (k >= 0) { Sfx.dawn(); toast(scene, `★ ${WEAPONS[id].name} cấp ${w.lvl}: ${TRAITS[id][k]}`, '#73eff7'); }
+        refresh();
+      }, { size: 12, enabled: GS.has(cost) }));
+    } else if (w.lvl < diff().weaponMax) {
       const cost = craftCost(UPGRADE_COST[w.lvl + 1]);
       add(button(scene, x + 240, cy, 220, 22, `Nâng Lv${w.lvl + 1}: ${costText(cost)}`, () => {
         if (GS.pay(cost)) { w.lvl++; Sfx.repair(); refresh(); }
