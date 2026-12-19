@@ -1,0 +1,4 @@
+.backup-before-pixelfx/
+.claude/
+dist/
+node_modules/

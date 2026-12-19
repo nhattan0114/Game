@@ -1,4 +1,6 @@
-# 10 Đêm Xanh
+# The Last Hedge
+
+_Tên tiếng Việt: 10 Đêm Xanh_
 
 Game sinh tồn 2D pixel (Phaser 3). Thành phố bị thực vật đột biến xâm chiếm sau thí nghiệm phi pháp. Ban ngày ra phố tìm đồ, ban đêm trang bị cho gia đình và giữ nhà. Sống sót 10 ngày để được trực thăng giải cứu.
 
@@ -13,11 +15,13 @@ Mở http://localhost:5173. Thêm `?debug=1` để bật phím thử nghiệm.
 - **WASD / mũi tên**: di chuyển · **Chuột**: ngắm, giữ để đánh/bắn
 - **E**: lục soát, mua bán, về nhà · **F** (ban đêm): sửa rào chắn, hàng rào (1 gỗ)
 - **R**: nạp đạn · **Q**: băng gạc · **Z**: thuốc · **1–7 / lăn chuột**: đổi vũ khí · **M**: tắt tiếng
-- **Esc / P**: tạm dừng · **X** (thành phố): mở balo, bỏ bớt đồ · **F** (cổng nhà, ban ngày): cất đồ vào kho rồi đi tiếp, mất 30 phút
+- **Thời gian chờ** (chỉ nhân vật chính): băng gạc 3 giây, thuốc 6 giây, sửa rào 3 giây, mỗi thứ một đồng hồ riêng; chỉnh ở `src/systems/Cooldown.js`
+- **Esc / P**: tạm dừng · **X** (thành phố): mở balo, bỏ bớt đồ · **V**: bật/tắt bảng số lượng vật phẩm · **Tab**: bật/tắt bản đồ · **F** (cổng nhà, ban ngày): cất đồ vào kho rồi đi tiếp, mất 30/45/60 phút tùy mức độ
 
 Debug (`?debug=1`): N kết thúc ngày/đêm · G +100 vàng · H hồi máu · K nhảy tới ngày 10 · L +5 mọi vật phẩm · T tua giờ (thành phố) · B gọi cây săn mồi (thành phố) / boss (ban đêm) · Y đổi thời tiết đêm (mưa → sương → giông → quang) · U bật/tắt trăng rằm (chơi lại đêm) · J đủ đồng đội + rào thép
 
 ## Lối chơi
+- **Mức độ** Dễ / Thường / Khó, chọn khi bắt đầu ván mới: khác nhau ở máu và sát thương quái, đồ lục được, giá mua, thời gian cất đồ và cấp vũ khí tối đa (3/5/7). Tỉ lệ gặp từng loại vật phẩm cũng khác theo mức (`odds`). Chỉnh ở `src/data/difficulty.js`.
 - **Ban ngày**: thành phố chia thành 8 khu. Ra khỏi nhà là *Phố nhà mình* (đi trái = về nhà). Đi tới mép đường để sang khu bên cạnh; ngã tư và đầu đường có biển mũi tên ghi tên khu. Khu càng xa càng nguy hiểm (★). Cây săn mồi đi lang thang, đông dần sau 14:00; lục soát, nổ súng, còi xe gây **tiếng động** — đầy thanh là cả bầy kéo tới.
 - **Ban đêm**: nhà áp mép trái, lũ cây tràn tới từ bên phải và dàn ra 3 lỗ thủ (cửa sổ trên, cửa chính, cửa sổ dưới). Bạn ra vào nhà qua các lỗ thủ và bắn được từ trong ra. Hạ hết quái của đêm thì trời sáng sớm.
 - **Đêm trăng rằm**: 2 đêm mỗi ván (một trong đêm 3–4, một trong đêm 7–8), báo trước ở nhà. Cây quái phát hào quang tím, mắt đỏ, khỏe/nhanh/đau hơn và biết lao tới vồ, nhưng cho nhiều vàng và nhựa hơn (hệ số `MOON` ở `src/systems/Plant.js`).

@@ -1,0 +1,197 @@
+// Quái cây đột biến (lớp dùng chung cho thành phố và ban đêm).
+import { diff } from '../data/difficulty.js';
+import Phaser from 'phaser';
+import { ENEMIES, SKILLS, dayScale, skillTier } from '../data/enemies.js';
+import { Sfx } from './Sfx.js';
+import { FONT } from '../ui/Panel.js';
+import { fxPlantDeath, fxThorns } from './PixelFx.js';
+
+// hệ số của cây quái trong đêm trăng rằm (gold: thưởng thêm cho xứng)
+export const MOON = { hp: 1.3, dmg: 1.2, speed: 1.2, dash: 3.2, gold: 1.5, tint: 0xd8a0ff };
+
+/** Vàng (và KN) nhận được khi hạ một cây. */
+export function goldOf(e) {
+  return Math.round(e.def.gold * (e.moon ? MOON.gold : 1));
+}
+
+// màu số sát thương theo nguồn gây ra
+const DMG_STYLE = {
+  player: { color: '#ffffff', size: 8 },
+  fire: { color: '#ff9a3c', size: 8 },
+  crit: { color: '#ff5050', size: 10 },
+  ally: { color: '#9ad8ff', size: 7 },
+  trap: { color: '#d8b070', size: 7 },
+};
+
+/**
+ * Hiện số sát thương trên đầu quái. Các đòn liên tiếp (shotgun nhiều viên, súng phun lửa)
+ * trong ~0.35s được cộng dồn vào cùng một con số để dễ so sánh sức mạnh vũ khí.
+ */
+function showDamage(scene, e, dmg, src) {
+  const st = DMG_STYLE[src] || DMG_STYLE.player;
+  const now = scene.time.now;
+  e._dmgTxt = e._dmgTxt || {};
+  let d = e._dmgTxt[src];
+  const top = e.y - e.displayHeight / 2 - 3;
+  if (d && d.t.active && now - d.at < 350) {
+    d.sum += dmg;
+    d.at = now;
+    scene.tweens.killTweensOf(d.t);
+    d.t.setAlpha(1).setPosition(e.x + d.dx, top).setText(String(Math.max(1, Math.round(d.sum))));
+  } else {
+    const dx = (Math.random() - 0.5) * 10 + (src === 'player' ? 0 : 6);
+    const t = scene.add.text(e.x + dx, top, String(Math.max(1, Math.round(dmg))), {
+      fontFamily: FONT, fontSize: `${st.size}px`, color: st.color, stroke: '#0b0d12', strokeThickness: 2, resolution: 4,
+    }).setOrigin(0.5, 1).setDepth(20001);
+    d = { t, sum: dmg, at: now, dx };
+    e._dmgTxt[src] = d;
+  }
+  const big = d.sum >= 30;
+  d.t.setFontSize(big ? st.size + 3 : st.size).setColor(big && src === 'player' ? '#ffcd75' : st.color);
+  scene.tweens.add({
+    targets: d.t, y: top - 14, alpha: 0, delay: 250, duration: 650, ease: 'Cubic.easeOut',
+    onComplete: () => d.t.destroy(),
+  });
+}
+
+export class Plant extends Phaser.Physics.Arcade.Sprite {
+  constructor(scene, x, y, type, day) {
+    const def = ENEMIES[type];
+    const tier = skillTier(type, day);
+    super(scene, x, y, SKILLS[type] && tier >= SKILLS[type].evo ? `${def.tex}2` : def.tex);
+    scene.add.existing(this);
+    scene.physics.add.existing(this);
+    this.def = def;
+    this.kind = type;
+    this.tier = tier; // bậc kỹ năng đã mở theo ngày
+    this.nextSkill = scene.time.now + 500 + Math.random() * 1500;
+    this.nextThrow = scene.time.now + 2000 + Math.random() * 4000;
+    this.shots = 0;
+    const sc = dayScale(day);
+    const df = diff();
+    let hp = def.hp * sc.hp;
+    if (type === 'mother') hp = def.hp * (day >= 10 ? 2.4 : 0.8); // lần gặp đầu (đêm 5) nhẹ hơn
+    // đêm trăng rằm: cây khỏe, nhanh, đánh đau hơn và biết lao tới vồ (xem NightScene.updateMoon)
+    this.moon = !!scene.fullMoon;
+    if (this.moon) hp *= MOON.hp;
+    this.maxHp = this.hp = Math.round(hp * df.hp);
+    this.dmgMul = sc.dmg * df.dmg * (this.moon ? MOON.dmg : 1);
+    if (this.moon) this.setTint(MOON.tint);
+    this.body.setCircle(def.r, this.width / 2 - def.r, this.height / 2 - def.r);
+    this.stunUntil = 0;
+    this.wetUntil = 0; // ướt vì súng nước: không bắt lửa
+    this.castUntil = 0;
+    this.nextStrike = 0;
+    this.dashUntil = 0;
+    this.lastHit = 0;
+    this.lastShot = 0;
+    this.burnUntil = 0;
+    this.dying = false;
+    this.wob = scene.tweens.add({
+      targets: this, scaleX: 1.08, scaleY: 0.93, yoyo: true, repeat: -1,
+      duration: 280 + Math.random() * 220,
+    });
+  }
+
+  speedMul(time) {
+    let m = 1;
+    if (this.moon) m *= MOON.speed;
+    if (time < this.dashUntil) m *= MOON.dash;
+    return m;
+  }
+}
+
+/**
+ * Gây sát thương cho cây. src: player | ally | trap | fire (màu số sát thương). Trả về true nếu cây chết.
+ */
+export function hitPlant(scene, e, dmg, angle, knock = 0, src = 'player') {
+  if (!e.active || e.dying) return false;
+  e.hp -= dmg;
+  showDamage(scene, e, dmg, src);
+  e.setTintFill(0xffffff);
+  scene.time.delayedCall(60, () => e.active && !e.dying && (e.moon ? e.setTint(MOON.tint) : e.clearTint()));
+  if (knock && !e.def.heavy) {
+    e.setVelocity(Math.cos(angle) * knock, Math.sin(angle) * knock);
+    e.stunUntil = scene.time.now + 140;
+  } else if (knock && e.def.heavy && !e.def.boss) {
+    e.setVelocity(Math.cos(angle) * knock * 0.3, Math.sin(angle) * knock * 0.3);
+    e.stunUntil = scene.time.now + 80;
+  }
+  scene.leafFx?.explode(3, e.x, e.y);
+  if (e.hp <= 0) {
+    killPlant(scene, e);
+    return true;
+  }
+  Sfx.hit();
+  return false;
+}
+
+/**
+ * Đòn riêng của Rễ ngầm: đất nứt ở chỗ mục tiêu đứng (báo trước ~0.5s, né được) rồi gai gỗ trồi lên.
+ * onHit(inArea) được gọi lúc gai mọc; inArea(x, y) cho biết một điểm có nằm trong vùng trúng không.
+ */
+export function rootStrike(scene, e, tx, ty, onHit) {
+  const now = scene.time.now;
+  e.castUntil = now + 750;
+  e.nextStrike = now + 2000 + Math.random() * 500;
+  e.setVelocity(0, 0);
+  const dir = tx < e.x ? -1 : 1;
+  scene.dirtFx.explode(6, e.x, e.y + 5);
+  // vết nứt lan rộng dưới chân mục tiêu
+  const g = scene.add.graphics({ x: tx, y: ty }).setDepth(3);
+  g.fillStyle(0x1a0e08, 0.55).fillEllipse(0, 0, 38, 14);
+  g.lineStyle(1, 0xef7d57, 0.9).strokeEllipse(0, 0, 38, 14);
+  g.lineStyle(1, 0x1a0e08, 1);
+  for (const [a, b, c, d] of [[0, 0, -15, -3], [0, 0, 13, 3], [0, 0, 7, -5], [-6, -1, -10, 4]]) g.lineBetween(a, b, c, d);
+  g.setScale(0.3);
+  scene.tweens.add({ targets: g, scale: 1, duration: 420 });
+  for (const t of [150, 320]) scene.time.delayedCall(t, () => scene.dirtFx.explode(3, tx, ty));
+  scene.time.delayedCall(480, () => {
+    scene.tweens.add({ targets: g, alpha: 0, duration: 500, onComplete: () => g.destroy() });
+    if (!e.active || e.dying || scene.ending) return;
+    Sfx.roots();
+    scene.dirtFx.explode(8, tx, ty);
+    fxThorns(scene, tx, ty + 4, dir);
+    scene.time.delayedCall(110, () => {
+      if (!scene.ending) onHit((x, y) => Math.abs(x - tx) < 20 && Math.abs(y - ty) < 12);
+    });
+  });
+}
+
+export function killPlant(scene, e, wither = false) {
+  e.dying = true;
+  e.body.enable = false;
+  e.wob?.stop();
+  if (!wither) {
+    Sfx.kill();
+    scene.leafFx?.explode(e.def.boss ? 40 : 10, e.x, e.y);
+    fxPlantDeath(scene, e);
+  }
+  e.setTint(wither ? 0x5a4a2a : 0x88aa66);
+  scene.tweens.add({
+    targets: e,
+    scaleY: 0.1,
+    scaleX: 1.4,
+    alpha: 0,
+    duration: wither ? 1200 : 300,
+    onComplete: () => e.destroy(),
+  });
+}
+
+/** Vẽ thanh máu cho các cây đang bị thương. */
+export function drawPlantBars(g, group) {
+  g.clear();
+  for (const e of group.getChildren()) {
+    if (!e.active || e.dying || e.hp >= e.maxHp || e.alpha < 0.5) continue;
+    const w = e.def.boss ? 40 : e.def.r * 2 + 4;
+    const x = e.x - w / 2;
+    const y = e.y - e.displayHeight / 2 - 4;
+    g.fillStyle(0x1a1c2c, 1).fillRect(x, y, w, 3);
+    g.fillStyle(e.def.boss ? 0xe07ab0 : 0xb13e53, 1).fillRect(x + 0.5, y + 0.5, (w - 1) * Math.max(0, e.hp / e.maxHp), 2);
+  }
+}
+
+/** Bào tử chạm thân người chơi (cả người 16px, không chỉ bàn chân như khung va chạm vật lý). */
+export function sporeTouches(sp, p) {
+  return Math.abs(sp.x - p.x) < 8 && Math.abs(sp.y - p.y) < 10;
+}

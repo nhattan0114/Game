@@ -1,0 +1,19 @@
+# Thư viện, cài lại bằng npm install
+node_modules/
+
+# Bản build, tạo lại bằng npm run build
+dist/
+
+# Bản sao lưu cũ và dữ liệu do công cụ sinh ra
+.backup-before-pixelfx/
+graphify-out/
+.playwright-mcp/
+
+# Cài đặt và bí mật riêng trên máy
+.claude/settings.local.json
+.env
+.env.*
+
+*.log
+.DS_Store
+Thumbs.db
