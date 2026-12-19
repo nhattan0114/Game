@@ -1,4 +1,4 @@
-// Lõi cây (chế độ Sinh tồn): MẸ CÂY rơi ra, gắn vào vũ khí để có thêm một hiệu ứng.
+// Lõi cây (chế độ Sinh tồn): boss rơi ra, gắn vào vũ khí để có thêm một hiệu ứng.
 // Mỗi vũ khí một loại lõi; gắn thêm cùng loại thì lõi lên bậc, đổi loại thì mất lõi cũ.
 import Phaser from 'phaser';
 import { GS } from './GameState.js';

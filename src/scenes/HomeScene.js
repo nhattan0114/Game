@@ -19,6 +19,7 @@ import { BRANCHES, addXp, perkInfo, perkList, perkOffer, choosePerk, perkSummary
 import { SPECS, chooseSpec, hasSpec, pendingSpec } from '../systems/Growth.js';
 import { addCores } from '../systems/Cores.js';
 import { stageText } from '../systems/Stages.js';
+import { ENEMIES, bossFor, nextBossDay } from '../data/enemies.js';
 
 export class HomeScene extends Phaser.Scene {
   constructor() { super('Home'); }
@@ -82,7 +83,7 @@ export class HomeScene extends Phaser.Scene {
 
     add(txt(this, 20, 14, `BUỔI SÁNG — NGÀY ${dayText()}`, 20, '#ffcd75'));
     add(txt(this, 20, 44, isEndless()
-      ? `${stageText()}  ·  Kỷ lục ${bestNights()}  ·  MẸ CÂY: ${s.day % 5 ? `${5 - (s.day % 5)} đêm nữa` : 'ĐÊM NAY'}`
+      ? `${stageText()}  ·  Kỷ lục ${bestNights()}  ·  ${ENEMIES[bossFor(nextBossDay(s.day))].name}: ${s.day % 5 ? `${5 - (s.day % 5)} đêm nữa` : 'ĐÊM NAY'}`
       : `Còn ${MAX_DAYS - s.day + 1} đêm nữa đến khi trực thăng cứu hộ tới.  ·  ${modeText()}`, 14, '#c8d8ff'));
     add(txt(this, 20, 63, convoyText() + (isFullMoon() ? '   ·   Đêm nay TRĂNG RẰM!' : ''), 13, convoyOpen() ? '#a7f070' : '#94b0c2'));
     this.report.slice(0, 6).forEach((l, i) => add(txt(this, 20, 82 + i * 17, '• ' + l.text, 12, l.color)));

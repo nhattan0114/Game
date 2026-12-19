@@ -1,4 +1,4 @@
-// Chặng của chế độ Sinh tồn: cứ 30 đêm là hết một chặng (30, 60, 90…). Đêm cuối chặng MẸ CÂY trâu hơn,
+// Chặng của chế độ Sinh tồn: cứ 30 đêm là hết một chặng (30, 60, 90…). Đêm cuối chặng gặp boss riêng,
 // qua được thì nhận thưởng rồi chơi tiếp, ván không dừng lại.
 import { GS } from './GameState.js';
 import { STAGE_DAYS, isStageNight } from '../data/enemies.js';

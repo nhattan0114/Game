@@ -5,6 +5,12 @@ export const ENEMIES = {
   brute: { name: 'Gốc cây khổng lồ', tex: 'e_brute', hp: 130, speed: 16, dmg: 15, dps: 14, gold: 15, r: 10, aggro: 50, heavy: true },
   root: { name: 'Rễ ngầm', tex: 'e_root', hp: 26, speed: 30, dmg: 7, dps: 9, gold: 5, r: 6, aggro: 70, noBite: true },
   mother: { name: 'MẸ CÂY', tex: 'e_mother', hp: 1000, speed: 9, dmg: 20, dps: 30, gold: 150, r: 22, aggro: 0, heavy: true, boss: true },
+  // boss của Sinh tồn (chiêu: systems/Bosses.js). tip: gợi ý hiện lúc chuẩn bị đêm
+  elder: { name: 'CỔ THỤ', tex: 'e_elder', hp: 900, speed: 13, dmg: 20, dps: 0, gold: 150, r: 20, aggro: 0, heavy: true, boss: true, tip: 'vỏ dày đỡ bớt đòn, tiến thẳng tới phá rào và cửa chính. Sửa rào, lắp tấm thép cho cửa' },
+  queen: { name: 'RỄ CHÚA', tex: 'e_queen', hp: 800, speed: 16, dmg: 18, dps: 4.5, gold: 150, r: 18, aggro: 0, heavy: true, boss: true, tip: 'chui đất rồi trồi lên sau lưng bạn hoặc sát nhà. Thấy vòng đỏ dưới chân là chạy' },
+  shroom: { name: 'NẤM CHÚA', tex: 'e_shroom', hp: 1000, speed: 11, dmg: 18, dps: 0, gold: 300, r: 20, aggro: 0, heavy: true, boss: true, tip: 'ném cầu nấm vào chỗ có vòng đỏ và thả Nấm nổ. Đừng đứng yên' },
+  storm: { name: 'BÃO HOA', tex: 'e_storm', hp: 950, speed: 22, dmg: 18, dps: 0, gold: 300, r: 18, aggro: 0, heavy: true, boss: true, tip: 'bay và bắn xoáy qua rào, có lúc hút bạn lại gần. Nên dùng súng' },
+  origin: { name: 'CỘI NGUỒN', tex: 'e_origin', hp: 1200, speed: 10, dmg: 20, dps: 0, gold: 400, r: 24, aggro: 0, heavy: true, boss: true, tip: 'có ba giai đoạn, mỗi giai đoạn thêm chiêu của các boss trước' },
   bud: { name: 'Nụ cây ngủ', tex: 'e_bud', hp: 30, speed: 0, dmg: 8, dps: 0, gold: 4, r: 6, aggro: 18 },
   // chỉ gặp ở Sinh tồn (từ ngày 12 trở đi), cách hoạt động ở systems/NightEnemies.js
   puff: { name: 'Nấm nổ', tex: 'e_puff', hp: 34, speed: 38, dmg: 14, dps: 0, gold: 8, r: 6, aggro: 70, noBite: true },
@@ -71,12 +77,19 @@ export function dayScale(day) {
 /** Quái sau đêm 10 trâu gấp mấy lần đêm 10: bẫy và đồng đội (đã hết cấp để lên) mạnh theo chừng đó để không thành vô dụng. */
 export const lateMul = (day) => dayScale(Math.max(10, day)).hp / dayScale(10).hp;
 
-/** MẸ CÂY tới mỗi 5 đêm. */
+/** Boss tới mỗi 5 đêm. */
 export const isBossNight = (day) => day % 5 === 0;
-/** Hệ số máu MẸ CÂY: đêm 5 nhẹ, đêm 10 nặng, Sinh tồn mỗi lần quay lại thêm 1.2. */
+export const nextBossDay = (day) => Math.ceil(day / 5) * 5;
+/** Boss của đêm `day` (phải là đêm boss): 10 đêm đầu luôn MẸ CÂY, sau đó luân phiên, đêm cuối chặng là boss riêng. */
+export function bossFor(day) {
+  if (day <= 10) return 'mother';
+  if (isStageNight(day)) return ['shroom', 'storm', 'origin'][(day / STAGE_DAYS - 1) % 3];
+  return ['elder', 'queen', 'mother'][(day / 5) % 3];
+}
+/** Hệ số máu boss: đêm 5 nhẹ, đêm 10 nặng, Sinh tồn mỗi lần quay lại thêm 1.2. */
 export const bossHp = (day) => (day < 10 ? 0.8 : 2.4 + 0.24 * (day - 10)) * (isStageNight(day) ? 1.5 : 1);
 
-/** Sinh tồn: mỗi chặng 30 đêm, đêm cuối chặng MẸ CÂY trâu gấp rưỡi (phần thưởng: systems/Stages.js). */
+/** Sinh tồn: mỗi chặng 30 đêm, đêm cuối chặng gặp boss riêng, trâu gấp rưỡi (phần thưởng: systems/Stages.js). */
 export const STAGE_DAYS = 30;
 export const isStageNight = (day) => day % STAGE_DAYS === 0;
 
@@ -106,5 +119,5 @@ export function nightWaveFor(day) {
   for (const [type, d] of Object.entries(DEBUTS)) if (d.day === day && !list.includes(type)) list[list.length >> 1] = type;
   // từ đêm 3: một nửa số quái dồn thành các đợt tấn công cùng lúc
   const surges = day >= 3 ? Math.min(4, 1 + Math.floor(day / 3)) : 0;
-  return { list, boss: isBossNight(day), surges };
+  return { list, boss: isBossNight(day) ? bossFor(day) : null, surges };
 }

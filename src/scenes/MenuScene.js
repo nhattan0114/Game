@@ -100,7 +100,7 @@ export class MenuScene extends Phaser.Scene {
     const best = bestNights();
     layer.add(panel(this, 105, 300, 750, 124, 0x10222a, 0.96, 0x3a7a8a));
     layer.add(txt(this, 129, 314, `CHẾ ĐỘ ${d.name.toUpperCase()}`, 24, d.color));
-    layer.add(txt(this, 129, 348, `${d.note}\nMẸ CÂY quay lại mỗi 5 đêm. Vũ khí lên tới cấp ${d.weaponMax}, mở hiệu ứng đặc biệt.\n${best ? `Kỷ lục: ${best} đêm` : 'Chưa có kỷ lục'}`, 14, '#c8d8ff', { lineSpacing: 4 }));
+    layer.add(txt(this, 129, 348, `${d.note}\nBoss tới mỗi 5 đêm. Vũ khí lên tới cấp ${d.weaponMax}, mở hiệu ứng đặc biệt.\n${best ? `Kỷ lục: ${best} đêm` : 'Chưa có kỷ lục'}`, 14, '#c8d8ff', { lineSpacing: 4 }));
     layer.add(button(this, 655, 366, 180, 40, 'Chơi Sinh tồn', () => start('survival'), { size: 15, color: 0x2a5a6a, hover: 0x3a7a8a }));
     this.diffInfo(layer, d, 833, 322, 575, 40);
     const back = () => { this.input.keyboard.off('keydown-ESC', back); layer.destroy(true); };

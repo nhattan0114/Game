@@ -24,7 +24,7 @@ export function openCores(scene, wid, onChange, changed = false) {
   add(scene.add.image(192, 108, `w_${wid}`).setScale(2).setOrigin(0, 0.5));
   add(txt(scene, 240, 94, `Lõi cây cho ${WEAPONS[wid].name}`, 22, '#73eff7'));
   add(txt(scene, 770, 98, `Đang có: ${coreCount()} lõi`, 16, '#ffcd75').setOrigin(1, 0));
-  add(txt(scene, 190, 128, 'Hạ MẸ CÂY được 1 lõi, qua mỗi chặng 30 đêm được 2 lõi. Gắn cùng loại để lên bậc; đổi loại thì mất lõi cũ.', 12, '#94b0c2'));
+  add(txt(scene, 190, 128, 'Hạ boss được 1 lõi, qua mỗi chặng 30 đêm được 2 lõi. Gắn cùng loại để lên bậc; đổi loại thì mất lõi cũ.', 12, '#94b0c2'));
   Object.entries(CORES).forEach(([id, c], i) => {
     const y = 154 + i * 62;
     const on = cur?.id === id;

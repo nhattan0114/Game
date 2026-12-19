@@ -71,7 +71,7 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
     const sc = dayScale(day);
     const df = diff();
     let hp = def.hp * sc.hp;
-    if (type === 'mother') hp = def.hp * bossHp(day);
+    if (def.boss) hp = def.hp * bossHp(day);
     // đêm trăng rằm: cây khỏe, nhanh, đánh đau hơn và biết lao tới vồ (xem NightScene.updateMoon)
     this.moon = !!scene.fullMoon;
     if (this.moon) hp *= MOON.hp;

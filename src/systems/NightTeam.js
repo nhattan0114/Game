@@ -65,7 +65,7 @@ export class NightTeam {
 
   /** Giữ quái ở ngoài rào kể cả khi bị xô đẩy hay lấy đà lao tới. */
   hold(e) {
-    if (e.flying) { e.outside = false; return; } // Hạt dù đang bay: rào không chắn được
+    if (e.flying || e.kind === 'queen') { e.outside = false; return; } // đang bay hoặc chui đất: rào không chắn được
     if (e.outside == null) e.outside = e.x > FENCE_X;
     if (e.x < FENCE_X - 4) e.outside = false;
     else if (e.x > FENCE_X + 30) e.outside = true;

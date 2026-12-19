@@ -4,7 +4,8 @@ import { GS, OPENING_MAX, OPENING_NAMES, MAX_DAYS } from '../systems/GameState.j
 import { T, TS, SOLID_TILES } from '../art/sprites.js';
 import { Player, updateProjectiles } from '../systems/Player.js';
 import { hitPlant, killPlant, drawPlantBars, goldOf } from '../systems/Plant.js';
-import { evolvedOn, lateMul } from '../data/enemies.js';
+import { ENEMIES, bossFor, evolvedOn, lateMul, nextBossDay } from '../data/enemies.js';
+import { drawBossBar } from '../systems/Bosses.js';
 import { isEndless } from '../data/difficulty.js';
 import { recordNights } from '../systems/Records.js';
 import { bulletHit } from '../systems/WeaponTraits.js';
@@ -179,7 +180,12 @@ export class NightScene extends Phaser.Scene {
       kb.on('keydown-G', () => GS.addGold(100));
       kb.on('keydown-H', () => Object.assign(s.player, { hp: s.player.maxHp, sick: false, bleeding: false, hungry: 0, thirsty: 0 }));
       kb.on('keydown-K', () => { s.day = isEndless() ? s.day + 10 : MAX_DAYS; toast(this, `DEBUG: ngày ${s.day}`); });
-      kb.on('keydown-B', () => this.foes.spawn('mother'));
+      // mỗi lần bấm ra boss kế tiếp theo lịch (Sinh tồn), không thì MẸ CÂY
+      let bossDay = nextBossDay(s.day);
+      kb.on('keydown-B', () => {
+        this.foes.spawn(isEndless() ? bossFor(bossDay) : 'mother');
+        bossDay += 5;
+      });
       kb.on('keydown-X', () => ['puff', 'glider', 'matron'].forEach((t) => this.foes.spawn(t)));
       kb.on('keydown-J', () => { debugTeam(); this.scene.restart(); });
       kb.on('keydown-U', () => { s.forceMoon = s.forceMoon === s.day ? 0 : s.day; this.scene.restart(); });
@@ -207,6 +213,7 @@ export class NightScene extends Phaser.Scene {
     toast(this, 'Lũ cây tràn tới từ bên phải. Giữ 3 lỗ thủ: cửa sổ trên, cửa chính, cửa sổ dưới.', '#94b0c2');
     toast(this, 'F: sửa rào chắn gần bạn (tốn 1 gỗ). Hạ hết quái thì trời sẽ sáng sớm.', '#94b0c2');
     for (const t of evolvedOn(s.day)) toast(this, `Tiến hóa! ${t}.`, '#ff9a6a');
+    this.bossUi = null;
     this.bossWarned = !wave.boss;
     this.skipping = false;
     const weak = household().filter(({ m }) => !m.down && (m.hungry || m.thirsty)).map(({ name }) => name);
@@ -285,7 +292,7 @@ export class NightScene extends Phaser.Scene {
       floatText(this, e.x, e.y + 10, '+1 gỗ', '#c8a070');
     }
     if (e.def.boss) {
-      toast(this, 'Bạn đã hạ gục MẸ CÂY!', '#a7f070');
+      toast(this, `Bạn đã hạ gục ${e.def.name}!`, '#a7f070');
       if (isEndless()) {
         addCores(1);
         toast(this, '★ Nhận 1 Lõi cây! Gắn vào vũ khí ở bàn chế tạo.', '#73eff7');
@@ -546,7 +553,7 @@ export class NightScene extends Phaser.Scene {
       }
       if (!this.bossWarned && this.elapsed > NIGHT_MS * 0.3 - 3000) {
         this.bossWarned = true;
-        toast(this, 'Mặt đất rung chuyển… MẸ CÂY đang đến!', '#ff7a9a');
+        toast(this, `Mặt đất rung chuyển… ${ENEMIES[this.foes.wave.boss].name} đang đến!`, '#ff7a9a');
       }
     }
     const frac = Math.min(1, this.elapsed / NIGHT_MS);
@@ -580,6 +587,7 @@ export class NightScene extends Phaser.Scene {
     }
     if (this.fullMoon) this.updateMoon(time);
     drawPlantBars(this.barG, this.enemies);
+    if (isEndless()) drawBossBar(this);
     this.family.drawBars();
     this.team.drawBars();
     // thanh máu rào chắn

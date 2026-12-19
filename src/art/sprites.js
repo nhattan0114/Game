@@ -635,6 +635,92 @@ function drawFence(ctx, k) {
   }
 }
 
+/** Boss của chế độ Sinh tồn. */
+function buildBosses(scene) {
+  const K = '#1a1c2c';
+  const disc = (ctx, x, y, r, col) => { pxCircle(ctx, x, y, r + 1, K); pxCircle(ctx, x, y, r, col); };
+  const eye = (ctx, x, y, col = '#ff5a3a') => { pxCircle(ctx, x, y, 3, K); pxCircle(ctx, x, y, 2, col); px(ctx, x, y - 1, 1, 1, '#ffffff'); };
+
+  // Cổ Thụ: thân gỗ to, tán lá; e_elder2 là lúc vỏ đã vỡ
+  for (const broken of [false, true]) {
+    makeCanvasTex(scene, broken ? 'e_elder2' : 'e_elder', 60, 64, (ctx) => {
+      const leaf = broken ? ['#7a4a1e', '#a8662a'] : ['#257d4a', '#38b764'];
+      for (const [x, y, r] of [[14, 16, 10], [46, 16, 10], [30, 11, 10], [22, 20, 9], [39, 20, 9]]) disc(ctx, x, y, r, leaf[0]);
+      for (const [x, y, r] of [[12, 13, 5], [44, 12, 5], [29, 8, 5], [22, 17, 4]]) pxCircle(ctx, x, y, r, leaf[1]);
+      px(ctx, 14, 24, 32, 34, K);
+      px(ctx, 16, 24, 28, 33, broken ? '#9a5a30' : '#6a4a2c');
+      for (let x = 18; x < 44; x += 6) px(ctx, x, 26, 2, 29, broken ? '#c8843a' : '#8a6a3a');
+      if (!broken) for (const y of [29, 45]) { px(ctx, 13, y, 34, 5, K); px(ctx, 14, y + 1, 32, 3, '#8c98a6'); }
+      for (const [x, w] of [[8, 12], [24, 12], [41, 12]]) { px(ctx, x, 55, w, 8, K); px(ctx, x + 1, 56, w - 2, 6, '#5a3a1f'); }
+      for (const x of [3, 47]) { px(ctx, x, 32, 10, 18, K); px(ctx, x + 1, 33, 8, 16, '#6a4a2c'); }
+      eye(ctx, 24, 38); eye(ctx, 37, 38);
+      px(ctx, 23, 49, 15, 4, K);
+      for (let x = 24; x < 37; x += 4) px(ctx, x, 49, 2, 2, '#f4f4f4');
+    });
+  }
+
+  // Rễ Chúa: búi rễ đội vương miện gai
+  makeCanvasTex(scene, 'e_queen', 56, 52, (ctx) => {
+    for (const [x, y, dx] of [[6, 30, 1], [12, 12, 1], [43, 12, -1], [49, 30, -1]]) {
+      for (let i = 0; i < 7; i++) disc(ctx, x + dx * i * 2, y + i * 2, 3, '#3d3358');
+      px(ctx, x - 1, y - 6, 3, 5, '#73eff7');
+    }
+    disc(ctx, 28, 32, 16, '#3d3358');
+    pxCircle(ctx, 26, 29, 11, '#5a4a80');
+    for (const x of [16, 22, 28, 34, 40]) { px(ctx, x - 2, 8 + Math.abs(x - 28) / 3, 5, 12, K); px(ctx, x - 1, 9 + Math.abs(x - 28) / 3, 3, 11, '#ffcd75'); }
+    eye(ctx, 22, 30, '#73eff7'); eye(ctx, 34, 30, '#73eff7');
+    px(ctx, 21, 39, 15, 4, K);
+    for (let x = 22; x < 35; x += 4) px(ctx, x, 39, 2, 3, '#c8fff8');
+  });
+
+  // Nấm Chúa: mũ đỏ khổng lồ
+  makeCanvasTex(scene, 'e_shroom', 60, 56, (ctx) => {
+    px(ctx, 18, 28, 24, 26, K);
+    px(ctx, 19, 28, 22, 25, '#e8d0a0');
+    px(ctx, 36, 28, 5, 25, '#b08a5a');
+    for (let y = -24; y <= 4; y++) {
+      const w = Math.round(Math.sqrt(1 - (y / 25) ** 2) * 28);
+      px(ctx, 30 - w - 1, 27 + y, w * 2 + 2, 1, K);
+      if (y > -24 && y < 4) px(ctx, 30 - w, 27 + y, w * 2, 1, y > -1 ? '#8a2418' : '#d8482a');
+    }
+    for (const [x, y, r] of [[18, 14, 4], [36, 9, 3], [44, 19, 4], [29, 20, 3], [9, 22, 2]]) pxCircle(ctx, x, y, r, '#ffe9c0');
+    eye(ctx, 25, 38); eye(ctx, 35, 38);
+    px(ctx, 24, 45, 13, 5, K);
+    for (let x = 25; x < 36; x += 4) px(ctx, x, 45, 2, 2, '#ffffff');
+  });
+
+  // Bão Hoa: hoa bồ công anh xoáy trên không
+  makeCanvasTex(scene, 'e_storm', 56, 56, (ctx) => {
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      for (let r = 12; r < 25; r += 2) pxCircle(ctx, Math.round(28 + Math.cos(a + r / 22) * r), Math.round(28 + Math.sin(a + r / 22) * r), 1, i % 2 ? '#9ad8ff' : '#f4f4f4');
+      pxCircle(ctx, Math.round(28 + Math.cos(a + 1.1) * 25), Math.round(28 + Math.sin(a + 1.1) * 25), 2, '#ffffff');
+    }
+    disc(ctx, 28, 28, 13, '#3a6a9a');
+    pxCircle(ctx, 26, 26, 9, '#5a9ad0');
+    eye(ctx, 23, 27, '#ffe97a'); eye(ctx, 33, 27, '#ffe97a');
+    pxCircle(ctx, 28, 35, 3, K);
+  });
+
+  // Cội Nguồn: hạt giống đầu tiên, một mắt lớn, rễ và cánh hoa quanh
+  makeCanvasTex(scene, 'e_origin', 68, 68, (ctx) => {
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const x = Math.round(34 + Math.cos(a) * 23);
+      const y = Math.round(34 + Math.sin(a) * 23);
+      disc(ctx, x, y, 7, ['#5d275d', '#b13e53', '#257d4a'][i % 3]);
+      pxCircle(ctx, x, y, 2, '#ffcd75');
+    }
+    disc(ctx, 34, 34, 20, '#2a1a3a');
+    pxCircle(ctx, 34, 34, 16, '#4a2a5a');
+    pxCircle(ctx, 34, 34, 11, '#f4f4f4');
+    pxCircle(ctx, 34, 34, 7, '#ffcd75');
+    pxCircle(ctx, 34, 34, 4, '#b13e53');
+    px(ctx, 33, 27, 3, 15, K);
+    for (const [x, y] of [[20, 24], [48, 24], [20, 45], [48, 45]]) pxCircle(ctx, x, y, 2, '#ff5a3a');
+  });
+}
+
 export function buildAllTextures(scene) {
   // nhân vật
   for (const [name, pal] of Object.entries(CHAR_PALS)) {
@@ -670,6 +756,7 @@ export function buildAllTextures(scene) {
   makeTex(scene, 'e_spitter2', E_SPITTER, { p: '#ef8a4a', R: '#7a1a2a', L: '#ffcd75' });
   makeTex(scene, 'e_root2', E_ROOT, { n: '#3d3358', R: '#73eff7', Y: '#ffffff' });
   makeTex(scene, 'e_brute2', E_BRUTE, { N: '#62606e', n: '#403e4c', G: '#c0483a', L: '#ff9a5a', Y: '#ffcd75', R: '#ff5a3a' });
+  buildBosses(scene);
   makeCanvasTex(scene, 'e_mother', 56, 56, (ctx) => {
     // "Mẹ Cây": bông hoa thí nghiệm khổng lồ
     for (let i = 0; i < 8; i++) {

@@ -10,7 +10,7 @@ import { WALL_MAX } from '../systems/Radio.js';
 import { openNotice, hoverTip, hideTip, costButton } from '../ui/Popup.js';
 import { openTeam } from '../ui/TeamPanel.js';
 import { MATES, teamSize } from '../systems/Team.js';
-import { evolvedOn, isBossNight, isStageNight } from '../data/enemies.js';
+import { ENEMIES, bossFor, evolvedOn, isBossNight, isStageNight } from '../data/enemies.js';
 import { drawWorkbench } from '../ui/Workbench.js';
 import { isFullMoon, nextConvoy } from '../systems/Schedule.js';
 import { FAM_INFO, famXpText, famLvl, dogTex } from '../systems/Family.js';
@@ -60,8 +60,9 @@ export class NightPrepScene extends Phaser.Scene {
   notices() {
     const { day } = GS.s;
     const out = [];
-    if (isEndless() && isStageNight(day)) out.push({ text: `ĐÊM CUỐI CHẶNG! MẸ CÂY trâu gấp rưỡi. Qua được thì nhận thưởng lớn.`, color: '#73eff7' });
-    if (isBossNight(day)) out.push({ text: 'Đêm nay MẸ CÂY xuất hiện!', color: '#ff7a9a' });
+    if (isEndless() && isStageNight(day)) out.push({ text: 'ĐÊM CUỐI CHẶNG! Qua được thì nhận thưởng lớn.', color: '#73eff7' });
+    const boss = isBossNight(day) && ENEMIES[bossFor(day)];
+    if (boss) out.push({ text: `Đêm nay ${boss.name} xuất hiện${boss.tip ? `: ${boss.tip}.` : '!'}`, color: '#ff7a9a' });
     else if (isFullMoon()) out.push({ text: 'Đêm nay TRĂNG RẰM: cây quái mạnh và hung dữ hơn.', color: '#ffcd75' });
     for (const t of evolvedOn(day)) out.push({ text: `Tiến hóa! ${t}.`, color: '#ff9a6a' });
     out.push(...this.report);
@@ -227,7 +228,7 @@ export class NightPrepScene extends Phaser.Scene {
     });
 
     // ---- bắt đầu ----
-    const warn = isBossNight(s.day) ? ['⚠ MẸ CÂY xuất hiện đêm nay', '#ff7a9a'] : isFullMoon() ? ['● Đêm nay trăng rằm', '#ffcd75'] : null;
+    const warn = isBossNight(s.day) ? [`⚠ ${ENEMIES[bossFor(s.day)].name} xuất hiện đêm nay`, '#ff7a9a'] : isFullMoon() ? ['● Đêm nay trăng rằm', '#ffcd75'] : null;
     if (warn) add(txt(this, 16, 478, warn[0], 18, warn[1]));
     else add(txt(this, 16, 482, 'Rê chuột lên từng mục để xem chi tiết.', 12, '#566c86'));
     add(button(this, 644, 462, 302, 56, 'BẮT ĐẦU ĐÊM  ☾', () => {

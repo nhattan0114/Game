@@ -328,3 +328,11 @@ Mỗi đợt đều build bằng `npx vite build` (không lỗi) và chạy th�
 - **Hoa mẹ** (ngày 20): đứng ở x = 280, mỗi 3 giây hồi 10% máu cho tối đa 5 con trong 90px, trừ MẸ CÂY. Còn một mình thì tự tiến lên.
 - **Tinh nhuệ** (ngày 25): tỉ lệ 8% tăng dần tới 25%. `e.taken` là phần sát thương phải nhận, đòn kết liễu của rìu đã tính tới nó.
 - **Đã thử**: từng loài và từng loại tinh nhuệ đo trong màn đêm, trọn đêm 26 với người chơi bất tử, tỉ lệ các loài đêm 10–40 (đêm 10 không có quái mới). **Chưa thử**: người chơi thật đánh các đêm này, nên độ khó chưa được kiểm chứng.
+
+## Vòng 21 — Sinh tồn, Đợt 3: boss (20/12/2026)
+- **Tham khảo** (chỉ học ý tưởng, không chép code): [overdue](https://github.com/Leonhart999/overdue) `docs/BOSS_API.md` (bảng khai báo, ngưỡng máu, giai đoạn sau phải có chiêu mới, vùng báo không nhỏ hơn vùng trúng; MIT), [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) `Tengu`, `DwarfKing` (đổi chỗ và đổi giai đoạn theo máu; GPL-3), [poke-survivors](https://github.com/giovanneluna/poke-survivors) (danh sách chiêu có hồi chiêu riêng; MIT).
+- **Bosses.js**: mỗi boss là một mục trong `BRAINS` gồm `phases`, `move`, `moves`. Thêm boss: một dòng trong `ENEMIES` (boss: true, tip), một mục trong `BRAINS`, một hình trong `buildBosses`, một chỗ trong `bossFor`. MẸ CÂY cũng chạy qua đây, số liệu giữ nguyên.
+- **Đã cân lại khi đo**: Rễ Chúa gặm nhà chậm hơn; cầu nấm chỉ nhắm rào và lỗ thủ còn đứng, vỡ hết thì rơi ra sân. Bỏ mặc hoàn toàn (ván gỗ, rào gỗ) thì Cổ Thụ phá sập nhà sau khoảng 72 giây kể từ lúc xuất hiện, Rễ Chúa khoảng 51 giây.
+- **Cần để ý**: sát thương tăng đều mãi nên ở đêm 90 một đòn mạnh của boss mất khoảng 190–210 máu. Chưa biết người chơi lúc đó có đủ máu không.
+- **Đã thử**: sáu boss trong màn đêm (di chuyển, chiêu, đổi giai đoạn), thưởng khi hạ, thông báo, mức Thường đêm 10. **Chưa thử**: người chơi thật đánh boss.
+- **Còn lại**: Đợt 4) khu mới và xe đạp.
