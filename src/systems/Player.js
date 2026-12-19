@@ -9,10 +9,14 @@ import { damageMul, reloadMul, rollCrit, speedMul, bandageBonus, healBonus } fro
 import { fxMuzzle, fxMeleeHit, fxCollect } from './PixelFx.js';
 import { toast, floatText } from '../ui/Panel.js';
 import { sickMul } from './Serum.js';
+import { isEndless } from '../data/difficulty.js';
 import { workMul, paceMul } from './Condition.js';
 import { freeShot, takenMul } from './Growth.js';
 import { COOLDOWN, onCd, startCd, tickCd } from './Cooldown.js';
 import { heldStats, windUp, strike, followThrough, loadShot } from './WeaponTraits.js';
+
+/** Sinh tồn: một đòn trúng không lấy quá chừng này máu tối đa. */
+const HIT_CAP = 0.6;
 
 export class Player {
   constructor(scene, x, y) {
@@ -301,7 +305,8 @@ export class Player {
       p.bleeding = true;
       toast(this.scene, 'Bạn bị thương CHẢY MÁU! (phím Q băng bó)', '#ff6070');
     }
-    this.damageRaw(dmg * takenMul(WEAPONS[GS.s.current].type === 'melee'));
+    const taken = dmg * takenMul(WEAPONS[GS.s.current].type === 'melee');
+    this.damageRaw(isEndless() ? Math.min(taken, p.maxHp * HIT_CAP) : taken);
   }
 }
 

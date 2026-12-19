@@ -72,7 +72,9 @@ export function evolvedOn(day) {
 export function dayScale(day) {
   const n = Math.min(day, 10) - 1;
   const late = Math.max(0, day - 10); // Sinh tồn: sau đêm 10 chỉ tăng đều, không dốc lên nữa
-  return { hp: 1 + 0.16 * n + 0.012 * n * n + 0.22 * late, dmg: 1 + 0.1 * n + 0.005 * n * n + 0.08 * late };
+  // máu người chơi gần như có trần, nên sau đêm 30 sát thương chỉ tăng bằng 1/4; máu quái vẫn tăng như cũ
+  const dmgLate = 0.08 * Math.min(late, 20) + 0.02 * Math.max(0, late - 20);
+  return { hp: 1 + 0.16 * n + 0.012 * n * n + 0.22 * late, dmg: 1 + 0.1 * n + 0.005 * n * n + dmgLate };
 }
 /** Quái sau đêm 10 trâu gấp mấy lần đêm 10: bẫy và đồng đội (đã hết cấp để lên) mạnh theo chừng đó để không thành vô dụng. */
 export const lateMul = (day) => dayScale(Math.max(10, day)).hp / dayScale(10).hp;
