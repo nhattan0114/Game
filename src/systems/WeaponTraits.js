@@ -6,6 +6,8 @@ import { GS } from './GameState.js';
 import { diff } from '../data/difficulty.js';
 import { WEAPONS, weaponStats, traitTier } from '../data/weapons.js';
 import { fxAcid, fxBulletHit } from './PixelFx.js';
+import { applyCore, coreOf, plantsNear as others, venomTick } from './Cores.js';
+import { rateMul } from './Growth.js';
 
 const dist = Phaser.Math.Distance.Between;
 
@@ -36,13 +38,13 @@ export function heldStats(id = GS.s.current) {
   st.id = id;
   st.tier = diff().endless ? traitTier(lvl) : 0;
   if (st.tier) STAT[id]?.(st, st.tier);
+  st.core = coreOf(id);
+  st.rate *= rateMul();
   return st;
 }
 
 // ---------- hiệu ứng dùng chung ----------
 const alive = (e) => e.active && !e.dying;
-const others = (scene, x, y, r, skip) => scene.enemies.getChildren()
-  .filter((o) => o !== skip && alive(o) && !o.emerging && dist(x, y, o.x, o.y) < r + o.def.r);
 
 function stun(scene, e, ms) {
   if (!alive(e) || e.def.boss) return;
@@ -84,11 +86,15 @@ function ignite(scene, e, ms, st) {
   }
 }
 
-/** Một nhịp cháy. Trả về sát thương phải nhận lúc này (0 = không cháy hoặc chưa tới nhịp). */
-export function burnTick(e, time) {
-  if (time >= e.burnUntil || time <= (e.nextBurn || 0)) return 0;
-  e.nextBurn = time + 300;
-  return e.burnDmg || 2.5;
+/** Cháy và độc: mỗi nhịp gọi deal(sát thương, nguồn). */
+export function tickDots(e, time, deal) {
+  if (e.dying) return;
+  if (time < e.burnUntil && time > (e.nextBurn || 0)) {
+    e.nextBurn = time + 300;
+    deal(e.burnDmg || 2.5, 'fire');
+  }
+  const v = e.dying ? 0 : venomTick(e, time);
+  if (v) deal(v, 'venom');
 }
 
 // ---------- cận chiến ----------
@@ -110,6 +116,7 @@ export function strike(scene, e, dmg, a, src, st) {
   const { id, tier } = st;
   if (id === 'axe' && tier >= 2 && e.def.heavy) dmg *= 1.3;
   scene.damageEnemy(e, dmg, a, st.knock, src);
+  applyCore(scene, e, dmg, st.core);
   if (!tier) return;
   if (id === 'axe') {
     if (tier >= 3 && alive(e) && !e.def.boss && e.hp < e.maxHp * 0.15) scene.damageEnemy(e, e.hp + 1, a, 0, 'crit');
@@ -161,7 +168,7 @@ export function followThrough(scene, player, st) {
 // ---------- đạn ----------
 /** Gắn mốc của súng vào viên đạn vừa bắn. */
 export function loadShot(b, st) {
-  if (!st.tier) return;
+  if (!st.tier && !st.core) return;
   b.st = st;
   b.pierce = st.pierce || 0;
   b.bounce = st.bounce || 0;
@@ -199,9 +206,10 @@ export function bulletHit(scene, b, e, { src = 'player', burns = false } = {}) {
 
   scene.damageEnemy(e, dmg, a, fire ? 0 : st?.knockShot || 40, crit ? 'crit' : src, owner);
   if (boom) blast(scene, x, y, 28, dmg, e);
+  applyCore(scene, e, dmg, st?.core);
   if (!tier) return;
   if (id === 'slingshot') {
-    if (tier >= 2) e.chillUntil = now + 1500;
+    if (tier >= 2) e.chill(now + 1500, 0.6);
     if (tier >= 5 && Math.random() < 0.3) blast(scene, x, y, 26, dmg * 0.6, e);
   } else if (id === 'pistol') {
     const w = GS.s.weapons.pistol;

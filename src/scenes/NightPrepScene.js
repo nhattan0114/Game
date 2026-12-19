@@ -10,7 +10,7 @@ import { WALL_MAX } from '../systems/Radio.js';
 import { openNotice, hoverTip, hideTip, costButton } from '../ui/Popup.js';
 import { openTeam } from '../ui/TeamPanel.js';
 import { MATES, teamSize } from '../systems/Team.js';
-import { evolvedOn, isBossNight } from '../data/enemies.js';
+import { evolvedOn, isBossNight, isStageNight } from '../data/enemies.js';
 import { drawWorkbench } from '../ui/Workbench.js';
 import { isFullMoon, nextConvoy } from '../systems/Schedule.js';
 import { FAM_INFO, famXpText, famLvl, dogTex } from '../systems/Family.js';
@@ -60,6 +60,7 @@ export class NightPrepScene extends Phaser.Scene {
   notices() {
     const { day } = GS.s;
     const out = [];
+    if (isEndless() && isStageNight(day)) out.push({ text: `ĐÊM CUỐI CHẶNG! MẸ CÂY trâu gấp rưỡi. Qua được thì nhận thưởng lớn.`, color: '#73eff7' });
     if (isBossNight(day)) out.push({ text: 'Đêm nay MẸ CÂY xuất hiện!', color: '#ff7a9a' });
     else if (isFullMoon()) out.push({ text: 'Đêm nay TRĂNG RẰM: cây quái mạnh và hung dữ hơn.', color: '#ffcd75' });
     for (const t of evolvedOn(day)) out.push({ text: `Tiến hóa! ${t}.`, color: '#ff9a6a' });

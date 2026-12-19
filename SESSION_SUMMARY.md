@@ -308,5 +308,15 @@ Mỗi đợt đều build bằng `npx vite build` (không lỗi) và chạy th�
   - Hiệu ứng vũ khí: [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) (móc `proc` khi trúng đòn; GPL-3), poke-survivors (tiến hóa thành vũ khí khác), [VampireSurvivorsClone](https://github.com/matthiasbroske/VampireSurvivorsClone) (chỉ cộng chỉ số; MIT). Chọn: bảng chỉ số + móc khi vung/trúng/chết.
 - **Chế độ** là mục `survival` trong `DIFFS` với `endless: true`; hỏi bằng `isEndless()`. Kỷ lục ở `systems/Records.js`, khóa lưu riêng. Thua vẫn được "Thử lại đêm nay", số lần thử lại hiện ở màn kết thúc.
 - **Mốc vũ khí** 5/10/15/25/40 theo số người chơi đưa. Dễ/Thường/Khó luôn tier 0, kể cả khi vũ khí cấp 5–7.
-- Sau đêm 10, bẫy và đồng đội (trừ vợ, vốn theo cấp súng) mạnh lên theo máu quái (`lateMul`). Học hết kỹ năng thì lên cấp được 60 vàng. Giá Radio sau ngày 10 chỉ tăng 3%/ngày.
+- Sau đêm 10, bẫy và đồng đội (trừ vợ, vốn theo cấp súng) mạnh lên theo máu quái (`lateMul`). Giá Radio sau ngày 10 chỉ tăng 3%/ngày.
 - **Đã thử trong game**: hầu hết mốc của 7 vũ khí (chưa đo riêng mức đẩy lùi của ống thép, gậy, shotgun và choáng của gậy), đêm 40 (tối đa 45 quái), lịch 40 ngày, bình minh sau đêm 10, thua, thử lại, mức Thường vẫn thắng ở đêm 10. **Chưa thử**: chơi trọn một ván dài, nên độ cân bằng sau đêm 10 mới là tính trên công thức.
+
+## Vòng 19 — Sinh tồn, Đợt 1: nâng cấp dài hạn (20/12/2026)
+- **Nhánh**: làm ở `feature/sinh-ton`, xong mới merge vào `develop`.
+- **Định hướng**: giữ vô hạn; 30/60/90 là chặng trong cùng một ván, không phải chế độ riêng.
+- **Bản lĩnh** thay cho 60 vàng khi hết kỹ năng, tăng theo căn bậc hai. Kinh nghiệm mỗi cấp ngừng tăng từ cấp 26 (chỉ Sinh tồn). **Chuyên môn** ở cấp 8/16/24, lưu ở `s.specs`.
+- **Lõi cây** lưu ở `s.cores` và `weapons[id].core = { id, r }`. Hút Máu có trần hồi theo giây để vũ khí bắn nhanh không bất tử; sét không kích hoạt lõi lần nữa.
+- **Chặng**: `STAGE_DAYS = 30`, thưởng 2 lõi, 200 + 100 × số chặng vàng, đồ và hồi đầy cả nhà.
+- **Đã thử**: các bảng chọn, gắn và đổi lõi, 4 lõi đo trong màn đêm, hệ số Bản lĩnh và chuyên môn, boss đêm 30, thưởng chặng sang ngày 31, Độc ở thành phố, mức Thường không đổi. **Chưa thử**: chơi trọn ván dài nên độ cân bằng chưa được kiểm chứng.
+- **Lưu ý khi thử**: khung trình duyệt của app đang ẩn thì game không chạy khung hình nào; đẩy bằng `__game.step(time, delta)`.
+- **Đợt sau**: 2) quái mới (Nấm nổ, Hạt dù, Hoa mẹ, tinh nhuệ); 3) boss luân phiên và boss riêng của chặng; 4) khu mới và xe đạp.

@@ -10,6 +10,7 @@ import { fxMuzzle, fxMeleeHit, fxCollect } from './PixelFx.js';
 import { toast, floatText } from '../ui/Panel.js';
 import { sickMul } from './Serum.js';
 import { workMul, paceMul } from './Condition.js';
+import { freeShot, takenMul } from './Growth.js';
 import { COOLDOWN, onCd, startCd, tickCd } from './Cooldown.js';
 import { heldStats, windUp, strike, followThrough, loadShot } from './WeaponTraits.js';
 
@@ -242,7 +243,7 @@ export class Player {
     if (st.ammo) {
       if (this.pendingReload) return;
       if (w.mag <= 0) { this.reload(); return; }
-      w.mag -= 1;
+      if (!freeShot()) w.mag -= 1;
     }
     const n = st.pellets || 1;
     for (let i = 0; i < n; i++) {
@@ -300,7 +301,7 @@ export class Player {
       p.bleeding = true;
       toast(this.scene, 'Bạn bị thương CHẢY MÁU! (phím Q băng bó)', '#ff6070');
     }
-    this.damageRaw(dmg);
+    this.damageRaw(dmg * takenMul(WEAPONS[GS.s.current].type === 'melee'));
   }
 }
 

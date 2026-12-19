@@ -12,7 +12,7 @@ import { ITEMS, rollLoot } from '../data/items.js';
 import { WEAPONS } from '../data/weapons.js';
 import { Sfx } from '../systems/Sfx.js';
 import { fxAcid, fxCampfire, fxCollect } from '../systems/PixelFx.js';
-import { bulletHit, burnTick } from '../systems/WeaponTraits.js';
+import { bulletHit, tickDots } from '../systems/WeaponTraits.js';
 import { vineWhip, bruteSlam, WHIP_RANGE } from '../systems/Skills.js';
 import { MATES, mate, joinMate, debugTeam, teamSize } from '../systems/Team.js';
 import { takeItem, countItem } from '../systems/Inventory.js';
@@ -927,11 +927,8 @@ export class CityScene extends Phaser.Scene {
       if (alive < this.maxHunters()) this.spawnHunter(false);
     }
 
-    // cháy (ban ngày chỉ có từ mốc đặc biệt của vũ khí ở chế độ Sinh tồn)
-    for (const e of this.enemies.getChildren().slice()) {
-      const burn = e.dying ? 0 : burnTick(e, time);
-      if (burn) this.damageEnemy(e, burn, 0, 0, 'fire');
-    }
+    // cháy, độc (ban ngày chỉ có từ mốc vũ khí và Lõi cây ở chế độ Sinh tồn)
+    for (const e of this.enemies.getChildren().slice()) tickDots(e, time, (dmg, src) => this.damageEnemy(e, dmg, 0, 0, src));
 
     if (time > this.flowAt) { this.flowAt = time + 400; this.buildFlow(); }
     // quái

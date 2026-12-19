@@ -5,7 +5,7 @@ import { GS, OPENING_NAMES } from './GameState.js';
 import { Plant, hitPlant, rootStrike, sporeTouches } from './Plant.js';
 import { nightWaveFor, MAX_LIVE, SIEGE } from '../data/enemies.js';
 import { isEndless } from '../data/difficulty.js';
-import { burnTick } from './WeaponTraits.js';
+import { tickDots } from './WeaponTraits.js';
 import { NIGHT_MS, W, LANE_TOP, LANE_BOT, HOUSE_X1, OPENINGS } from '../data/night.js';
 import { vineWhip, drawLash, bruteSlam, bruteThrow, WHIP_RANGE } from './Skills.js';
 import { WIFE_POS } from './NightFamily.js';
@@ -287,11 +287,11 @@ export class NightEnemies {
     const def = e.def;
     const dtSec = dt / 1000;
     // cháy
-    const burn = burnTick(e, time);
-    if (burn) {
-      this.scene.boomFx.explode(1, e.x, e.y - 4);
-      if (hitPlant(this.scene, e, burn, 0, 0, 'fire')) { this.scene.enemyKilled(e); return; }
-    }
+    tickDots(e, time, (dmg, src) => {
+      if (src === 'fire') this.scene.boomFx.explode(1, e.x, e.y - 4);
+      if (hitPlant(this.scene, e, dmg, 0, 0, src)) this.scene.enemyKilled(e);
+    });
+    if (e.dying) return;
     if (time < e.stunUntil) return;
     if (time < e.castUntil) { e.setVelocity(0, 0); return; }
     if (e.kind === 'root' && this.tryRootStrike(e, time)) return;

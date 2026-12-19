@@ -1,5 +1,7 @@
 // Kinh nghiệm & kỹ năng: hạ quái / lục đồ / qua đêm → lên cấp → sáng hôm sau chọn 1 trong 3 kỹ năng.
 import { GS, bagCapOf } from './GameState.js';
+import { isEndless } from '../data/difficulty.js';
+import { MASTERIES, craftMul, healMul, mightMul, onMastery, specNames, trapSpecMul } from './Growth.js';
 import { toast } from '../ui/Panel.js';
 import { Sfx } from './Sfx.js';
 
@@ -7,6 +9,7 @@ export const BRANCHES = {
   combat: { name: 'Chiến đấu', color: '#ef7d57', fill: 0x5a2a2a },
   survival: { name: 'Sinh tồn', color: '#a7f070', fill: 0x2a4a2a },
   tech: { name: 'Kỹ thuật', color: '#73eff7', fill: 0x24405a },
+  mastery: { name: 'Bản lĩnh', color: '#ffcd75', fill: 0x4a3a1a }, // chỉ ở Sinh tồn, xem systems/Growth.js
 };
 
 // max: số cấp tối đa. desc(r): mô tả ở cấp r (cấp sẽ có sau khi chọn).
@@ -24,8 +27,8 @@ export const PERKS = {
   trapper: { branch: 'tech', name: 'Bẫy thủ', max: 2, desc: (r) => `Bẫy gai & bình gas mạnh hơn ${40 * r}%` },
   tinker: { branch: 'tech', name: 'Khéo tay', max: 2, desc: (r) => `Chế tạo & nâng cấp vũ khí bớt ${r} nguyên liệu mỗi loại (tối thiểu 1)` },
 };
-
-const LEVEL_GOLD = 60;
+/** Kỹ năng thường hoặc Bản lĩnh. */
+export const perkInfo = (id) => PERKS[id] || MASTERIES[id];
 
 function ensure() {
   const s = GS.s;
@@ -42,7 +45,8 @@ export function rank(id) {
 
 /** Kinh nghiệm cần để lên cấp tiếp theo. */
 export function xpNeed(level = ensure().level) {
-  return 60 + (level - 1) * 45;
+  // Sinh tồn: từ cấp 26 (khoảng lúc học hết kỹ năng) mỗi cấp cần như nhau, để Bản lĩnh vẫn tới đều
+  return 60 + ((isEndless() ? Math.min(level, 26) : level) - 1) * 45;
 }
 
 export function addXp(scene, n) {
@@ -53,13 +57,6 @@ export function addXp(scene, n) {
     s.xp -= xpNeed(s.level);
     s.level++;
     Sfx.coin();
-    // đã (hoặc sắp) học hết kỹ năng: đổi lượt chọn thành vàng, chỉ gặp ở ván Sinh tồn dài
-    const left = Object.keys(PERKS).reduce((sum, id) => sum + PERKS[id].max - rank(id), 0);
-    if (s.pendingPerks >= left) {
-      GS.addGold(LEVEL_GOLD);
-      if (scene) toast(scene, `★ LÊN CẤP ${s.level}! Đã học hết kỹ năng, nhận ${LEVEL_GOLD} vàng.`, '#ffcd75');
-      continue;
-    }
     s.pendingPerks++;
     if (scene) toast(scene, `★ LÊN CẤP ${s.level}! Sáng mai ở nhà được chọn kỹ năng mới.`, '#ffcd75');
   }
@@ -73,7 +70,7 @@ function available() {
 /** 3 lựa chọn (giữ cố định trong save để tải lại không đổi), cố gắng mỗi nhánh một cái. */
 export function perkOffer() {
   const s = ensure();
-  if (s.perkOffer && s.perkOffer.every((id) => rank(id) < PERKS[id].max)) return s.perkOffer;
+  if (s.perkOffer && s.perkOffer.every((id) => rank(id) < perkInfo(id).max)) return s.perkOffer;
   const pool = available();
   const pick = [];
   for (const br of Object.keys(BRANCHES).sort(() => Math.random() - 0.5)) {
@@ -85,31 +82,41 @@ export function perkOffer() {
     if (!rest.length) break;
     pick.push(rest[Math.floor(Math.random() * rest.length)]);
   }
+  // Sinh tồn: kỹ năng không còn đủ 3 lựa chọn thì thêm Bản lĩnh
+  if (isEndless()) pick.push(...Object.keys(MASTERIES).sort(() => Math.random() - 0.5).slice(0, 3 - pick.length));
   s.perkOffer = pick;
   return pick;
 }
 
 export function choosePerk(id) {
   const s = ensure();
-  if (s.pendingPerks <= 0 || rank(id) >= PERKS[id].max) return false;
+  if (s.pendingPerks <= 0 || rank(id) >= perkInfo(id).max) return false;
   s.perks[id] = rank(id) + 1;
   s.pendingPerks--;
   s.perkOffer = null;
   // hiệu ứng tức thời
   if (id === 'tough') { s.player.maxHp += 20; s.player.hp += 20; }
   if (id === 'packer') s.bagCap = bagCapOf(s);
+  onMastery(id, rank(id));
   return true;
 }
 
+/** Mọi thứ đã học, mỗi mục { name, desc, color }. */
+export function perkList() {
+  return Object.entries(ensure().perks).filter(([, r]) => r > 0).map(([id, r]) => {
+    const p = perkInfo(id);
+    return { name: `${p.name}${p.max > 1 ? ` ${r}` : ''}`, desc: p.desc(r), color: BRANCHES[p.branch].color };
+  });
+}
 export function perkSummary() {
-  const s = ensure();
-  const list = Object.entries(s.perks).filter(([, r]) => r > 0).map(([id, r]) => `${PERKS[id].name}${PERKS[id].max > 1 ? ` ${r}` : ''}`);
+  const list = [...specNames(), ...perkList().map((p) => p.name)];
   return list.length ? list.join(' · ') : 'chưa có';
 }
 
 // ---------- hệ số dùng trong gameplay ----------
 export function damageMul(st) {
-  return st.type === 'melee' ? 1 + 0.2 * rank('brawler') : 1 + 0.15 * rank('gunner');
+  const melee = st.type === 'melee';
+  return (melee ? 1 + 0.2 * rank('brawler') : 1 + 0.15 * rank('gunner')) * mightMul(melee);
 }
 export function reloadMul() {
   return 1 - 0.15 * rank('gunner');
@@ -124,17 +131,19 @@ export function noiseMul() {
   return 1 - 0.25 * rank('quiet');
 }
 export function repairAmount() {
-  return 30 + 15 * rank('carpenter');
+  return Math.round((30 + 15 * rank('carpenter')) * craftMul());
 }
 export function trapMul() {
-  return 1 + 0.4 * rank('trapper');
+  return (1 + 0.4 * rank('trapper')) * craftMul() * trapSpecMul();
 }
+/** Phần cộng thêm vào `base` máu hồi gốc, gồm kỹ năng Sơ cứu và chuyên môn Thầy thuốc. */
+const healExtra = (base, medic) => Math.round((base + (rank('medic') ? medic : 0)) * healMul()) - base;
 /** Băng gạc dùng lại rất nhanh nên Sơ cứu chỉ cộng ít. */
 export function bandageBonus() {
-  return rank('medic') ? 10 : 0;
+  return healExtra(20, 10);
 }
 export function healBonus() {
-  return rank('medic') ? 20 : 0;
+  return healExtra(45, 20);
 }
 /** Chi phí chế tạo sau kỹ năng Khéo tay. */
 export function craftCost(cost) {

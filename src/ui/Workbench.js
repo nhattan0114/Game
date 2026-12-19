@@ -6,6 +6,8 @@ import { craftCost } from '../systems/Perks.js';
 import { Sfx } from '../systems/Sfx.js';
 import { txt, button, panel, toast } from './Panel.js';
 import { costButton, hideTip, hoverTip } from './Popup.js';
+import { CORES, coreCount, coreOf } from '../systems/Cores.js';
+import { openCores } from './CorePanel.js';
 
 /** Vẽ vào vị trí (x, y), khung 470×268. add: hàm thêm vào container; refresh: vẽ lại sau khi chế tạo. */
 export function drawWorkbench(scene, add, x, y, refresh) {
@@ -14,7 +16,7 @@ export function drawWorkbench(scene, add, x, y, refresh) {
   hideTip(scene);
   add(panel(scene, x, y, 470, 268));
   add(txt(scene, x + 14, y + 8, 'BÀN CHẾ TẠO — nâng cấp vũ khí', 18, '#ffcd75'));
-  if (endless) add(txt(scene, x + 456, y + 13, 'Rê chuột lên tên: xem mốc', 11, '#94b0c2').setOrigin(1, 0));
+  if (endless) add(txt(scene, x + 456, y + 13, `Rê lên tên: xem mốc  ·  Lõi cây: ${coreCount()}`, 11, coreCount() ? '#73eff7' : '#94b0c2').setOrigin(1, 0));
   let cy = y + 38;
   for (const id of WEAPON_ORDER) {
     const w = s.weapons[id];
@@ -23,9 +25,16 @@ export function drawWorkbench(scene, add, x, y, refresh) {
     const tier = endless ? traitTier(w.lvl) : 0;
     const name = add(txt(scene, x + 66, cy + 2, `${WEAPONS[id].name}  Lv${w.lvl}/${diff().weaponMax}`, 13, tier ? '#73eff7' : '#ffffff'));
     if (endless) hoverTip(scene, name, [`${WEAPONS[id].name}: mốc đặc biệt`, ...TRAITS[id].map((t, i) => `${i < tier ? '✔' : '✖'} Cấp ${TRAIT_LEVELS[i]}: ${t}`)]);
+    if (endless) {
+      const core = coreOf(id);
+      const b = add(button(scene, x + 404, cy, 56, 22, core ? `${CORES[core.id].name.slice(4)} ${core.r}` : 'Lõi', () => openCores(scene, id, refresh), {
+        size: 10, color: 0x24405a, hover: 0x3a6a8a, enabled: !!core || coreCount() > 0, textColor: core ? CORES[core.id].color : '#ffffff',
+      }));
+      if (core) hoverTip(scene, b.bg, [`${CORES[core.id].name} bậc ${core.r}`, CORES[core.id].desc(core.r)]);
+    }
     if (endless && w.lvl < diff().weaponMax) {
       const cost = craftCost(endlessCost(w.lvl + 1));
-      add(costButton(scene, x + 240, cy, 220, 22, `Nâng Lv${w.lvl + 1}`, cost, () => {
+      add(costButton(scene, x + 240, cy, 160, 22, `Lv${w.lvl + 1}`, cost, () => {
         if (!GS.pay(cost)) return;
         w.lvl++;
         Sfx.repair();
@@ -39,7 +48,7 @@ export function drawWorkbench(scene, add, x, y, refresh) {
         if (GS.pay(cost)) { w.lvl++; Sfx.repair(); refresh(); }
       }, { size: 11, enabled: GS.has(cost) }));
     } else {
-      add(txt(scene, x + 350, cy + 3, 'Tối đa', 12, '#a7f070').setOrigin(0.5, 0));
+      add(txt(scene, x + (endless ? 320 : 350), cy + 3, 'Tối đa', 12, '#a7f070').setOrigin(0.5, 0));
     }
     cy += 26;
   }

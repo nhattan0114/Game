@@ -7,6 +7,7 @@ import { countItem } from '../systems/Inventory.js';
 import { ITEM_ORDER } from '../data/items.js';
 import { txt, setTxt, drawBar, panel } from '../ui/Panel.js';
 import { xpNeed } from '../systems/Perks.js';
+import { pendingSpec } from '../systems/Growth.js';
 import { playerDebuffs } from '../systems/Condition.js';
 import { cdLeft, cdSec } from '../systems/Cooldown.js';
 import { convoyOpen } from '../systems/Schedule.js';
@@ -132,7 +133,7 @@ export class HudScene extends Phaser.Scene {
     const resolve = night && this.registry.get('resolve');
     setTxt(this.statusText, st.join(' · ') || (resolve || ''), st.length ? '#ff7a9a' : '#a7f070');
     setTxt(this.debuffText, playerDebuffs().join('\n'));
-    setTxt(this.lvlText, `Cấp ${s.level || 1}${s.pendingPerks ? ' ★' : ''}`);
+    setTxt(this.lvlText, `Cấp ${s.level || 1}${s.pendingPerks || pendingSpec() ? ' ★' : ''}`);
     const scene = this.scene.get(night ? 'Night' : 'City');
     const slots = [['bandage', ' [Q]'], ['medicine', ' [Z]'], ...(night ? [['wood', ' [F]'], ...(s.weapons.pistol ? [['ammo', '']] : []), ...(s.weapons.shotgun ? [['shell', '']] : [])] : [])];
     this.supplies.forEach(({ img, t }, i) => {

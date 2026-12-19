@@ -21,6 +21,7 @@ const DMG_STYLE = {
   crit: { color: '#ff5050', size: 10 },
   ally: { color: '#9ad8ff', size: 7 },
   trap: { color: '#d8b070', size: 7 },
+  venom: { color: '#b8f05a', size: 7 },
 };
 
 /**
@@ -81,6 +82,9 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
     this.stunUntil = 0;
     this.wetUntil = 0; // ướt vì súng nước: không bắt lửa
     this.chillUntil = 0;
+    this.chillMul = 1;
+    this.venom = 0; // lượng độc còn ngấm trong người (Lõi Độc)
+    this.nextVenom = 0;
     this.castUntil = 0;
     this.nextStrike = 0;
     this.dashUntil = 0;
@@ -94,11 +98,17 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
     });
   }
 
+  /** Làm chậm tới lúc `until`; đang chậm sẵn thì giữ mức chậm mạnh hơn. */
+  chill(until, mul) {
+    this.chillMul = this.scene.time.now < this.chillUntil ? Math.min(this.chillMul, mul) : mul;
+    this.chillUntil = until;
+  }
+
   speedMul(time) {
     let m = 1;
     if (this.moon) m *= MOON.speed;
     if (time < this.dashUntil) m *= MOON.dash;
-    if (time < this.chillUntil) m *= 0.6; // trúng đá làm chậm của súng cao su
+    if (time < this.chillUntil) m *= this.chillMul;
     return m;
   }
 }

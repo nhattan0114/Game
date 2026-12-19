@@ -47,7 +47,11 @@ export const lateMul = (day) => dayScale(Math.max(10, day)).hp / dayScale(10).hp
 /** MẸ CÂY tới mỗi 5 đêm. */
 export const isBossNight = (day) => day % 5 === 0;
 /** Hệ số máu MẸ CÂY: đêm 5 nhẹ, đêm 10 nặng, Sinh tồn mỗi lần quay lại thêm 1.2. */
-export const bossHp = (day) => (day < 10 ? 0.8 : 2.4 + 0.24 * (day - 10));
+export const bossHp = (day) => (day < 10 ? 0.8 : 2.4 + 0.24 * (day - 10)) * (isStageNight(day) ? 1.5 : 1);
+
+/** Sinh tồn: mỗi chặng 30 đêm, đêm cuối chặng MẸ CÂY trâu gấp rưỡi (phần thưởng: systems/Stages.js). */
+export const STAGE_DAYS = 30;
+export const isStageNight = (day) => day % STAGE_DAYS === 0;
 
 /** Sinh tồn: số quái trên sân cùng lúc, đông hơn thì chờ tới lượt. */
 export const MAX_LIVE = 45;
