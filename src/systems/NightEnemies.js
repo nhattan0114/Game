@@ -7,6 +7,7 @@ import { ENEMIES, nightWaveFor, eliteChance, ELITES, MATRON, MAX_LIVE, PUFF, SIE
 import { isEndless } from '../data/difficulty.js';
 import { tickDots } from './WeaponTraits.js';
 import { plantsNear } from './Cores.js';
+import { sturdyMul } from './Growth.js';
 import { bossUnder, startBoss, updateBoss } from './Bosses.js';
 import { NIGHT_MS, W, LANE_TOP, LANE_BOT, HOUSE_X1, OPENINGS } from '../data/night.js';
 import { vineWhip, drawLash, bruteSlam, bruteThrow, puffFuse, WHIP_RANGE } from './Skills.js';
@@ -350,6 +351,7 @@ export class NightEnemies {
   }
 
   hitOpening(k, amount, e, dtSec) {
+    amount *= sturdyMul();
     const s = GS.s;
     const st = this.scene.openingState(k);
     // tường gia cố đỡ bớt cho cả rào ở 3 lỗ thủ lẫn độ bền nhà

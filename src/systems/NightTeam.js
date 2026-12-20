@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { GS, OPENING_MAX } from './GameState.js';
 import { mate, hasMate, fences, FENCE_X, FENCE_MAX, FENCE_NAMES, builderRepair, builderDmg, nurseHeal, nurseEvery } from './Team.js';
 import { repairAmount } from './Perks.js';
+import { sturdyMul } from './Growth.js';
 import { workMul, healTakenMul } from './Condition.js';
 import { Sfx } from './Sfx.js';
 import { fxCollect, fxMeleeHit } from './PixelFx.js';
@@ -75,6 +76,7 @@ export class NightTeam {
 
   hitFence(i, amount, big = false) {
     if (!this.alive(i)) return;
+    amount *= sturdyMul();
     const f = this.segs[i];
     f.hp = Math.max(0, f.hp - amount);
     if (big) {

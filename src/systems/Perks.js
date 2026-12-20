@@ -1,7 +1,7 @@
 // Kinh nghiệm & kỹ năng: hạ quái / lục đồ / qua đêm → lên cấp → sáng hôm sau chọn 1 trong 3 kỹ năng.
 import { GS, bagCapOf } from './GameState.js';
 import { isEndless } from '../data/difficulty.js';
-import { MASTERIES, craftMul, healMul, mightMul, onMastery, specNames, trapSpecMul } from './Growth.js';
+import { MASTERIES, craftMul, healMul, mightMul, onMastery, repairSpecMul, specNames, trapSpecMul } from './Growth.js';
 import { toast } from '../ui/Panel.js';
 import { Sfx } from './Sfx.js';
 
@@ -131,7 +131,7 @@ export function noiseMul() {
   return 1 - 0.25 * rank('quiet');
 }
 export function repairAmount() {
-  return Math.round((30 + 15 * rank('carpenter')) * craftMul());
+  return Math.round((30 + 15 * rank('carpenter')) * craftMul() * repairSpecMul());
 }
 export function trapMul() {
   return (1 + 0.4 * rank('trapper')) * craftMul() * trapSpecMul();

@@ -7,6 +7,7 @@ import { Sfx } from '../systems/Sfx.js';
 import { ITEMS, ITEM_ORDER, AMMO_GUN } from '../data/items.js';
 import { openRadio } from '../ui/RadioPanel.js';
 import { WALL_MAX } from '../systems/Radio.js';
+import { trapSlots } from '../systems/Growth.js';
 import { openNotice, hoverTip, hideTip, costButton } from '../ui/Popup.js';
 import { openTeam } from '../ui/TeamPanel.js';
 import { MATES, teamSize } from '../systems/Team.js';
@@ -211,8 +212,8 @@ export class NightPrepScene extends Phaser.Scene {
       }, { size: 11, color: on ? 0x6a5a1a : 0x333c57, hover: on ? 0x8a7a2a : 0x4a5578 }));
     }
     [
-      ['Bẫy gai', s.house.spikes, 6, SPIKE_COST, () => { s.house.spikes++; }, 'Rải ngoài sân, đâm quái đi qua.'],
-      ['Bình gas', s.house.gas, 3, GAS_COST, () => { s.house.gas++; }, 'Đặt trước cửa, nổ tung khi quái tới gần.'],
+      ['Bẫy gai', s.house.spikes, 6 * trapSlots(), SPIKE_COST, () => { s.house.spikes++; }, 'Rải ngoài sân, đâm quái đi qua.'],
+      ['Bình gas', s.house.gas, 3 * trapSlots(), GAS_COST, () => { s.house.gas++; }, 'Đặt trước cửa, nổ tung khi quái tới gần.'],
       ['Đèn pha', flood, FLOOD_MAX, FLOOD_COST, () => { s.house.flood = flood + 1; s.house.floodOff = false; },
         `Mỗi đèn tốn ${FLOOD_BATTERY} pin/đêm. Quái bị rọi chậm 25%, nhận +15% sát thương.`],
     ].forEach(([name, n, max, cost, build, note], i) => {

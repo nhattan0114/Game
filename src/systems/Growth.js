@@ -13,9 +13,11 @@ const VIGOR = 15;
 const GUARD = 0.06;
 const HASTE = 0.08;
 const CRAFT = 0.2;
+const STURDY = 0.08;
 const BOND = 0.1;
 
 const guardCut = (r) => 1 - 1 / (1 + grow(GUARD, r));
+const sturdyCut = (r) => 1 - 1 / (1 + grow(STURDY, r));
 const vigorHp = (r) => Math.round(grow(VIGOR, r));
 
 // Cùng dạng với PERKS để dùng chung bảng chọn và s.perks
@@ -24,7 +26,7 @@ export const MASTERIES = {
   m_vigor: { branch: 'mastery', name: 'Dẻo dai', max: Infinity, desc: (r) => `Máu tối đa +${vigorHp(r)}` },
   m_guard: { branch: 'mastery', name: 'Lì đòn', max: Infinity, desc: (r) => `Bớt ${pct(guardCut(r))} sát thương phải nhận` },
   m_haste: { branch: 'mastery', name: 'Nhanh tay', max: Infinity, desc: (r) => `Đánh và bắn nhanh hơn ${pct(grow(HASTE, r))}` },
-  m_craft: { branch: 'mastery', name: 'Tay thợ', max: Infinity, desc: (r) => `Sửa rào và bẫy mạnh hơn ${pct(grow(CRAFT, r))}` },
+  m_craft: { branch: 'mastery', name: 'Tay thợ', max: Infinity, desc: (r) => `Sửa rào và bẫy mạnh hơn ${pct(grow(CRAFT, r))}. Rào, cửa và nhà bớt ${pct(sturdyCut(r))} hư hại` },
   m_bond: { branch: 'mastery', name: 'Đồng lòng', max: Infinity, desc: (r) => `Gia đình và đồng đội đánh mạnh hơn ${pct(grow(BOND, r))}` },
 };
 
@@ -38,7 +40,7 @@ export const SPECS = [
     { id: 'lone', name: 'Sói đơn độc', desc: 'Bạn +35% sát thương, nhưng gia đình và đồng đội -25%.' },
   ] },
   { level: 24, options: [
-    { id: 'engineer', name: 'Kỹ sư', desc: 'Bẫy +100% sát thương. Thời gian chờ sửa rào giảm từ 3 còn 1,5 giây.' },
+    { id: 'engineer', name: 'Kỹ sư', desc: 'Đặt được gấp đôi số bẫy, bẫy +100% sát thương. Mỗi lần sửa hồi thêm 50%, chờ 1,5 giây thay vì 3.' },
     { id: 'doctor', name: 'Thầy thuốc', desc: 'Băng gạc và thuốc hồi thêm 40%. Ban đêm tự hồi 1 máu mỗi 3 giây.' },
   ] },
 ];
@@ -75,6 +77,11 @@ export const rateMul = () => 1 / (1 + grow(HASTE, m('m_haste')));
 export const craftMul = () => 1 + grow(CRAFT, m('m_craft'));
 export const trapSpecMul = () => (hasSpec('engineer') ? 2 : 1);
 export const allyMul = () => (1 + grow(BOND, m('m_bond'))) * (hasSpec('leader') ? 1.35 : hasSpec('lone') ? 0.75 : 1);
+/** Nhân vào số bẫy tối đa được đặt. */
+export const trapSlots = () => (hasSpec('engineer') ? 2 : 1);
+export const repairSpecMul = () => (hasSpec('engineer') ? 1.5 : 1);
+/** Nhân vào mọi hư hại của rào, cửa và nhà. */
+export const sturdyMul = () => 1 - sturdyCut(m('m_craft'));
 export const healMul = () => (hasSpec('doctor') ? 1.4 : 1);
 export const repairWait = (ms) => (hasSpec('engineer') ? ms / 2 : ms);
 export const freeShot = () => hasSpec('shooter') && Math.random() < 0.2;
