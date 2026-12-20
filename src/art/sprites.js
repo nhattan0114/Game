@@ -125,6 +125,8 @@ const CHAR_PALS = {
   cashier: { ...BASE_PAL, H: '#222222', h: '#444444', m: '#f4c49c', J: '#ef7d57', j: '#b05030', T: '#f4f4f4', P: '#41485d' },
   medic: { ...BASE_PAL, H: '#2a1a10', h: '#4a2f1f', m: '#f4c49c', J: '#f4f4f4', j: '#c8d0d8', T: '#d04040', P: '#566c86', F: '#f4f4f4' },
   scientist: { ...BASE_PAL, H: '#c8c8c8', h: '#f4f4f4', J: '#f4f4f4', j: '#c8d0d8', T: '#73eff7', P: '#333c57', E: '#3b5dc9' },
+  // người buôn dạo: mũ rơm, áo khoác xanh rêu, khăn cam
+  trader: { ...BASE_PAL, H: '#b5883c', h: '#e0b860', J: '#4a6a4a', j: '#2f4632', T: '#ffb84a', P: '#4a3a2a' },
   refugee: { ...BASE_PAL, H: '#5a3a1f', h: '#8a5a2b', J: '#8a6a44', j: '#5e4529', T: '#94b0c2', P: '#566c86' },
   // thợ xây: mũ bảo hộ vàng, áo phản quang cam. y tá: áo trắng, mũ chữ thập đỏ
   builder: { ...BASE_PAL, H: '#ffcf33', h: '#c98a1e', f: '#fff0a0', A: '#ef7d57', a: '#b05030', Y: '#f4f4f4', n: '#5a3a1f', P: '#3b4a6a', p: '#29344a', F: '#4a2f1f' },
