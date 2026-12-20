@@ -353,11 +353,13 @@ export class NightFamily {
     const child = GS.s.family.child;
     if (!childCracker() || child.down || child.role === 'hide' || time < this.nextCracker) return;
     const from = this.childPos;
+    // Sinh tồn: tầm ném vẫn tính từ chỗ đứng cũ dù con đang chạy đi vá cửa, để sức phòng thủ không đổi
+    const reach = isEndless() && child.role === 'repair' ? CHILD_POS : from;
     const foes = this.scene.enemies.getChildren().filter((e) => !e.dying && !e.emerging && e.x > HOUSE_X1);
     let best = null;
     let top = 1; // một con quái nhỏ lẻ loi thì để dành pháo
     for (const c of foes) {
-      if (Math.hypot(c.x - from.x, c.y - from.y) > CRACKER.range) continue;
+      if (Math.hypot(c.x - reach.x, c.y - reach.y) > CRACKER.range) continue;
       let score = 0;
       for (const e of foes) if (Math.hypot(e.x - c.x, e.y - c.y) < CRACKER.radius) score += e.def.heavy || e.def.boss ? 2 : 1;
       if (score > top) { top = score; best = c; }
