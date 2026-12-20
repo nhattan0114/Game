@@ -17,6 +17,7 @@ import { vineWhip, bruteSlam, WHIP_RANGE } from '../systems/Skills.js';
 import { MATES, mate, joinMate, debugTeam, teamSize } from '../systems/Team.js';
 import { takeItem, countItem } from '../systems/Inventory.js';
 import { convoyOpen, nextConvoy, convoyNotice } from '../systems/Schedule.js';
+import { placeFinds, findRumor } from '../systems/Finds.js';
 import { addXp, noiseMul, rank } from '../systems/Perks.js';
 import { sickMul } from '../systems/Serum.js';
 import { toast, floatText, FONT } from '../ui/Panel.js';
@@ -41,7 +42,8 @@ const SHOP_PROMPT = {
 const TALK = {
   guard: [
     'Ồn ào ngoài phố là tụi cây kéo tới cả bầy đấy.',
-    'Khu phòng thí nghiệm phía đông nguy hiểm nhất. Có shotgun trong đó.',
+    'Khu phòng thí nghiệm phía đông nguy hiểm nhất.',
+    () => findRumor('shotgun', (z) => `Toán tuần tra bảo còn khẩu shotgun ở ${z}.`),
     'Đánh bằng gậy thì êm, nổ súng là cả khu nghe thấy.',
     'Sau 4 giờ chiều đừng la cà, tụi nó thức dậy cả đàn.',
   ],
@@ -49,7 +51,8 @@ const TALK = {
     'Nhà tôi bị phá mất cửa sổ dưới… gia cố đều cả ba lỗ nhé.',
     'Bẫy gas đặt ngay trước cửa là lũ cây nổ tung cả cụm.',
     'Thằng bé nhà tôi xịt súng nước là tụi cây bật lùi, hụt cả đòn.',
-    'Đồn công an phía bắc còn súng lục, nghe nói vậy.',
+    () => findRumor('pistol', (z) => `${z} còn khẩu súng lục, nghe nói vậy.`),
+    () => findRumor('axe', (z) => `Hình như có cây rìu cứu hỏa bỏ lại ở ${z}.`),
     'Lạnh quá… may còn đống lửa này.',
     'Bác thợ xây hay làm ở Khu xưởng, không biết còn sống không…',
     'Cô y tá ở nhà thuốc Khu chợ nhất quyết ở lại với người bệnh đấy.',
@@ -88,6 +91,7 @@ export class CityScene extends Phaser.Scene {
 
     const city = generateZone(s.seed, this.zoneId);
     this.city = city;
+    placeFinds(city.objects, this.zoneId);
     if (this.zoneId === 'avenue' && !convoyOpen()) {
       // hôm nay đoàn xe không tới: trạm chỉ còn một lính gác và người tị nạn
       city.npcs = city.npcs.filter((n) => !['supply', 'medic', 'science'].includes(n.shop))
@@ -755,7 +759,7 @@ export class CityScene extends Phaser.Scene {
       n ? `Hôm nay đoàn xe không tới. Ngày ${n} quay lại nhé!` : 'Đoàn xe cuối đã rời đi rồi. Từ giờ phải tự lo thôi.',
       'Hết hàng rồi. Muốn có đồ thì đành đi lục soát mấy khu quanh đây.',
     ];
-    const lines = it.talk === 'closed' ? closed : TALK[it.talk] || ['…'];
+    const lines = (it.talk === 'closed' ? closed : TALK[it.talk] || ['…']).map((l) => (typeof l === 'function' ? l() : l)).filter(Boolean);
     const line = lines[Math.floor(Math.random() * lines.length)];
     const t = this.add.text(it.img.x, it.img.y - 14, line, {
       fontFamily: FONT, fontSize: '8px', color: '#1a1c2c', backgroundColor: '#f4f4f4', padding: { x: 3, y: 2 },
