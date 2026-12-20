@@ -231,6 +231,8 @@ export class NightEnemies {
     if (!p.dead && p.x > HOUSE_X1 + 4) put(p, (dmg, opts) => p.hurt(dmg, opts));
     if (this.scene.dog.targetable()) put(this.scene.dog.spr, (dmg) => this.scene.dog.hurt(dmg * 0.7));
     if (this.scene.team.exposed()) put(this.scene.team.bSpr, (dmg) => this.scene.team.hurtBuilder(dmg * 0.7));
+    const kid = this.scene.family;
+    if (kid.childOut()) put(kid.child, (dmg) => kid.hurt(GS.s.family.child, dmg * 0.7));
     for (const g of this.scene.guards.standing()) put(g, (dmg) => this.scene.guards.hurt(g, dmg * 0.7));
     return out.sort((a, b) => a.d - b.d);
   }
@@ -526,6 +528,7 @@ export class NightEnemies {
     if (!scene.player.dead && sporeTouches(sp, scene.player)) { scene.player.hurt(sp.dmg, { sick: 0.25 }); return true; }
     if (scene.dog.targetable() && near(scene.dog, 8)) { scene.dog.hurt(sp.dmg * 0.7); return true; }
     if (scene.team.exposed() && near(scene.team.bSpr, 8)) { scene.team.hurtBuilder(sp.dmg * 0.7); return true; }
+    if (scene.family.childOut() && near(scene.family.child, 7)) { scene.family.hurt(GS.s.family.child, sp.dmg * 0.7); return true; }
     for (const g of scene.guards.standing()) if (near(g, 8)) { scene.guards.hurt(g, sp.dmg * 0.7); return true; }
     // mặt tiền nhà
     if (!sp.inside && sp.x < HOUSE_X1 + 2) {

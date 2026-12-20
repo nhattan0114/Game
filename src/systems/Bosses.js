@@ -4,6 +4,7 @@
 import Phaser from 'phaser';
 import { GS } from './GameState.js';
 import { SIEGE } from '../data/enemies.js';
+import { isEndless } from '../data/difficulty.js';
 import { W, LANE_TOP, LANE_BOT, HOUSE_X1, OPENINGS } from '../data/night.js';
 import { FENCE_X } from './Team.js';
 import { rootStrike } from './Plant.js';
@@ -198,7 +199,8 @@ const BRAINS = {
   mother: {
     move: advance(250),
     moves: [
-      { every: 6500, first: 4000, run: (f, e) => summon(f, e, ['vine', 'vine', 'vine']) },
+      // ngoài Sinh tồn gọi thưa và ít hơn: đêm 10 vốn đã là đợt quái đông nhất ván
+      { every: () => (isEndless() ? 6500 : 9000), first: 4000, run: (f, e) => summon(f, e, isEndless() ? ['vine', 'vine', 'vine'] : ['vine', 'vine']) },
       { every: () => (GS.s.day >= 10 ? 3500 : 4500), first: 2500, run: (f, e) => burst(f, e, 10) },
     ],
   },

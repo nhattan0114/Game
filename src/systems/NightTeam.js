@@ -4,6 +4,7 @@ import { GS, OPENING_MAX } from './GameState.js';
 import { mate, hasMate, fences, FENCE_X, FENCE_MAX, FENCE_NAMES, builderRepair, builderDmg, nurseHeal, nurseEvery } from './Team.js';
 import { repairAmount } from './Perks.js';
 import { sturdyMul } from './Growth.js';
+import { isEndless } from '../data/difficulty.js';
 import { workMul, healTakenMul } from './Condition.js';
 import { Sfx } from './Sfx.js';
 import { fxCollect, fxMeleeHit } from './PixelFx.js';
@@ -17,6 +18,8 @@ const NURSE = { x: 32, y: 126 };
 const POST_X = FENCE_X - 17; // chỗ thợ xây đứng, ngay sau rào
 const WOOD_WORTH = 120; // 1 gỗ sửa được bấy nhiêu độ bền
 const NAIL_PATCH = { nails: 3, worth: 45 }; // hết gỗ: đóng tạm bằng đinh
+const DOOR_WEAK = 0.5; // ngoài Sinh tồn: cửa còn dưới mức này được xét ngang với rào
+const DOOR_URGENT = 0.3; // sắp vỡ: làm trước cả việc dựng lại rào đổ
 const CHASE = 75; // quái lọt vào trong rào gần hơn khoảng này thì bỏ việc ra đánh
 const NURSE_NEAR = 135; // trong nhà và sát hiên: hồi đủ
 const NURSE_FAR = FENCE_X; // tới tận hàng rào: cô Lan ném băng ra, hồi 60%
@@ -233,7 +236,8 @@ export class NightTeam {
     this.walk(Math.max(104, x), e.y, dt);
   }
 
-  /** Việc cần làm nhất: dựng lại đoạn rào đã đổ → sửa đoạn rào yếu nhất → vá lỗ thủ của nhà. */
+  /** Việc cần làm nhất: dựng lại đoạn rào đã đổ → sửa đoạn rào yếu nhất → vá lỗ thủ của nhà.
+   * Ngoài Sinh tồn: cửa yếu được xét chung với rào, cửa sắp vỡ thì làm trước. */
   pickJob() {
     const inv = GS.s.inv;
     const scene = this.scene;
@@ -257,12 +261,13 @@ export class NightTeam {
         this.refresh();
       } });
     });
-    if (!jobs.length && canRepair) {
+    const doorMax = jobs.length ? (isEndless() ? -1 : DOOR_WEAK) : 0.75;
+    if (canRepair) {
       for (const [key, o] of Object.entries(this.openings)) {
         const st = scene.openingState(key);
         const score = st.hp / OPENING_MAX[st.lvl];
-        if (score > 0.75) continue;
-        jobs.push({ key, score, x: o.ax + 4, y: o.ay, left: true, run: () => {
+        if (score > doorMax) continue;
+        jobs.push({ key, score: !isEndless() && score < DOOR_URGENT ? score - 2 : score, x: o.ax + 4, y: o.ay, left: true, run: () => {
           if (!this.payRepair(amt)) return;
           st.hp = Math.min(OPENING_MAX[st.lvl], st.hp + amt);
           floatText(scene, o.x, o.y - 8, `+${amt}`, '#c8a070');
