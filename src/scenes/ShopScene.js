@@ -1,5 +1,5 @@
 // Bảng mua bán (mở đè lên thành phố, thành phố tạm dừng).
-import { priceOf } from '../data/difficulty.js';
+import { priceOf, isEndless } from '../data/difficulty.js';
 import Phaser from 'phaser';
 import { GS, bagCapOf } from '../systems/GameState.js';
 import { SHOPS } from '../data/shop.js';
@@ -84,7 +84,7 @@ export class ShopScene extends Phaser.Scene {
       y += 2;
     }
     if (shop.buysSap) {
-      add(button(this, 150, y, 655, 34, `Bán toàn bộ nhựa cây đột biến (${have}) — ${shop.buysSap} vàng/mẫu`, () => {
+      add(button(this, 150, y, 655, 34, `Bán toàn bộ nhựa cây đột biến (${have}) — ${shop.buysSap} vàng/mẫu${isEndless() ? ' (nâng vũ khí từ cấp 6 cũng cần nhựa)' : ''}`, () => {
         const total = have * shop.buysSap;
         s.inv.sap = 0;
         if (this.bag) this.bag.items.sap = 0;

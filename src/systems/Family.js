@@ -26,7 +26,7 @@ export const GRIT_PUSH = 45;
 export const FAM_INFO = {
   wife: {
     name: 'Vợ',
-    how: 'Nhận KN khi hạ quái, nửa phần khi bắn trúng mà người khác kết liễu, và +14 mỗi đêm trụ được. Không ăn theo nâng cấp vũ khí của chồng.',
+    how: 'Nhận KN khi hạ quái, nửa phần khi bắn trúng mà người khác kết liễu, và +14 mỗi đêm trụ được. Trừ mức Dễ, vợ hưởng một nửa phần sát thương bạn nâng cho súng cùng loại.',
     stat: (l) => `Sát thương +${10 * (l - 1)}%, bắn nhanh hơn ${6 * (l - 1)}%`,
     ab3: 'Ngắm chuẩn: 20% chí mạng (x2)',
     ab5: 'Bắn đôi: mỗi lượt bắn 2 phát (tốn đạn)',
@@ -35,7 +35,7 @@ export const FAM_INFO = {
     name: 'Con',
     how: 'Nhận KN khi giữ/sửa rào, bắn súng nước, soi đèn cho cả nhà hạ quái, hoặc trốn kỹ.',
     stat: (l) => `Giữ rào -${Math.round(childBrace(l) * 100)}% hư hại, sửa +${10 + 3 * (l - 1)}, súng nước đẩy xa ${waterPush(l)}, trốn kỹ: gượng dậy với ${Math.round(gritHeal(l) * 100)}% máu`,
-    ab3: 'Tiết kiệm: 1 gỗ sửa được 60 thay vì 40',
+    ab3: 'Tiết kiệm: 1 gỗ sửa được 6 lần thay vì 4',
     ab5: `Pháo tự chế: mỗi ${CRACKER.every / 1000}s ném vào đám quái, ${CRACKER.dmg} ST và choáng. Khi trốn: đồng đội cũng gượng dậy được`,
   },
   dog: {

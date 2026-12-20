@@ -48,7 +48,7 @@ const TALK = {
   refugee: [
     'Nhà tôi bị phá mất cửa sổ dưới… gia cố đều cả ba lỗ nhé.',
     'Bẫy gas đặt ngay trước cửa là lũ cây nổ tung cả cụm.',
-    'Thằng bé nhà tôi tưới nước làm tụi cây chậm hẳn lại.',
+    'Thằng bé nhà tôi xịt súng nước là tụi cây bật lùi, hụt cả đòn.',
     'Đồn công an phía bắc còn súng lục, nghe nói vậy.',
     'Lạnh quá… may còn đống lửa này.',
     'Bác thợ xây hay làm ở Khu xưởng, không biết còn sống không…',

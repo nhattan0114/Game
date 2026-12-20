@@ -27,7 +27,7 @@ export const MASTERIES = {
   m_guard: { branch: 'mastery', name: 'Lì đòn', max: Infinity, desc: (r) => `Bớt ${pct(guardCut(r))} sát thương phải nhận` },
   m_haste: { branch: 'mastery', name: 'Nhanh tay', max: Infinity, desc: (r) => `Đánh và bắn nhanh hơn ${pct(grow(HASTE, r))}` },
   m_craft: { branch: 'mastery', name: 'Tay thợ', max: Infinity, desc: (r) => `Sửa rào và bẫy mạnh hơn ${pct(grow(CRAFT, r))}. Rào, cửa và nhà bớt ${pct(sturdyCut(r))} hư hại` },
-  m_bond: { branch: 'mastery', name: 'Đồng lòng', max: Infinity, desc: (r) => `Gia đình và đồng đội đánh mạnh hơn ${pct(grow(BOND, r))}` },
+  m_bond: { branch: 'mastery', name: 'Đồng lòng', max: Infinity, desc: (r) => `Gia đình, đồng đội và lính gác đánh mạnh hơn ${pct(grow(BOND, r))}` },
 };
 
 export const SPECS = [
@@ -37,7 +37,7 @@ export const SPECS = [
   ] },
   { level: 16, options: [
     { id: 'leader', name: 'Chỉ huy', desc: 'Gia đình, đồng đội và lính gác +35% sát thương.' },
-    { id: 'lone', name: 'Sói đơn độc', desc: 'Bạn +35% sát thương, nhưng gia đình và đồng đội -25%.' },
+    { id: 'lone', name: 'Sói đơn độc', desc: 'Bạn +35% sát thương, nhưng gia đình, đồng đội và lính gác -25%.' },
   ] },
   { level: 24, options: [
     { id: 'engineer', name: 'Kỹ sư', desc: 'Đặt được gấp đôi số bẫy, bẫy +100% sát thương. Mỗi lần sửa hồi thêm 50%, chờ 1,5 giây thay vì 3.' },

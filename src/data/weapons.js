@@ -38,7 +38,7 @@ export const TRAIT_LEVELS = [5, 10, 15, 25, 40];
 export const TRAITS = {
   pipe: ['30% làm choáng 0,5 giây', 'Đánh rộng và xa hơn', 'Đòn thứ ba mạnh gấp đôi', 'Đòn thứ ba hất văng cả nhóm', 'Đòn thứ ba tạo sóng chấn động quanh người'],
   bat: ['Đẩy lùi xa hơn 60%', 'Vung trúng bào tử thì đánh tan nó', 'Quái bị đánh bật va vào nhau mất máu', '35% làm choáng 0,9 giây', 'Bào tử bị đánh bật lại và phát nổ'],
-  axe: ['Gây chảy máu 2 giây', '+30% sát thương lên quái to và Mẹ Cây', 'Kết liễu quái còn dưới 15% máu', 'Mỗi quái hạ được hồi 2 máu', 'Cứ bốn đòn có một đòn chém xoáy quanh người'],
+  axe: ['Gây chảy máu 2 giây', '+30% sát thương lên quái to và boss', 'Kết liễu quái còn dưới 15% máu (trừ boss)', 'Mỗi quái hạ được hồi 2 máu', 'Cứ bốn đòn có một đòn chém xoáy quanh người'],
   slingshot: ['Đá nảy sang 1 quái nữa', 'Làm chậm 40% trong 1,5 giây', 'Bắn 2 viên một lúc', 'Đá nảy tới 3 lần', '15% đá phát nổ'],
   pistol: ['Đạn xuyên 1 quái', 'Nạp đạn nhanh hơn 35%', '+15% chí mạng', 'Đạn xuyên 3 quái', 'Hạ quái được hoàn 1 viên vào băng'],
   shotgun: ['+30% sát thương, đẩy lùi mạnh hơn', 'Thêm 2 viên mỗi phát', 'Thêm 2 viên vào băng', 'Bắn gần làm choáng', 'Đạn lửa thiêu cháy quái'],

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Hedge: bảng thông số</title>
+<style>
+:root {
+  --ground: #eef1ea; --panel: #fbfcf8; --line: #cfd6c8; --ink: #1d2621; --soft: #55625a; --hedge: #2c6a3d; --hedge-bg: #dcebdc;
+  --amber: #8a5a08; --amber-bg: #f6e8c8; --blood: #a3283d; --blood-bg: #f7dfe1; --sky: #1f5f78; --sky-bg: #d8eaf0; --plot: #c3cfb8;
+  --body: "Segoe UI", system-ui, sans-serif; --head: Bahnschrift, "Segoe UI Semibold", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #141a17; --panel: #1c2420; --line: #36423a; --ink: #e6ebe4; --soft: #a0aea4; --hedge: #8fd39b; --hedge-bg: #24402b;
+    --amber: #f0c26a; --amber-bg: #43351a; --blood: #ff9aa6; --blood-bg: #4a2228; --sky: #8fd0e6; --sky-bg: #1d3b47; --plot: #5d6e58; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 84px; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.5 var(--body); }
+h1, h2, h3, h4 { font-family: var(--head); line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: 22px; } h2 { font-size: 27px; } h3 { font-size: 19px; margin: 30px 0 10px; } h4 { font-size: 16px; }
+p { margin: 6px 0; max-width: 78ch; } ul { margin: 6px 0; padding-left: 20px; } li { margin: 3px 0; max-width: 78ch; }
+a { color: var(--hedge); } small, .soft { color: var(--soft); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--hedge); outline-offset: 2px; }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 20px; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: none; padding: 6px 13px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed=true] { background: var(--hedge); color: var(--panel); font-weight: 600; }
+.bar label { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+input[type=range] { width: 170px; accent-color: var(--hedge); vertical-align: middle; }
+input[type=number], input[type=search], select { background: var(--ground); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+input[type=number] { width: 66px; } input[type=search] { width: 190px; }
+.wrap { display: grid; grid-template-columns: 190px minmax(0, 1fr); max-width: 1480px; margin: 0 auto; }
+nav { position: sticky; top: 60px; align-self: start; max-height: calc(100vh - 60px); overflow: auto; padding: 22px 0 22px 20px; }
+nav a { display: block; padding: 5px 10px; color: var(--soft); text-decoration: none; border-radius: 5px; }
+nav a:hover, nav a.on { color: var(--ink); background: var(--hedge-bg); }
+main { padding: 22px 28px 80px; min-width: 0; }
+section { margin-bottom: 56px; }
+section > h2 { padding-bottom: 8px; border-bottom: 2px solid var(--hedge); margin-bottom: 12px; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); margin: 10px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 6px 10px; text-align: left; border-top: 1px solid var(--line); vertical-align: middle; }
+thead th { border-top: 0; font-family: var(--head); font-weight: 600; color: var(--soft); vertical-align: bottom; background: var(--panel); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.n { white-space: nowrap; }
+tr.on > td, td.on, thead th.on { background: var(--hedge-bg); }
+.tall { max-height: 560px; overflow: auto; } .tall thead th { position: sticky; top: 0; z-index: 1; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); margin: 12px 0; }
+.grid.wide { grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; font-size: 14px; }
+.card > header { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 8px; }
+.card .scroll { border-radius: 4px; }
+.card > header > div { flex: 1 1 130px; } .card > header > .plot { flex: 0 1 auto; max-width: 100%; } .card > header .plot img { min-width: 0; height: auto; }
+.plot { background: var(--plot); border-radius: 6px; padding: 8px; display: inline-flex; gap: 8px; align-items: center; justify-content: center; flex: none; }
+img { image-rendering: pixelated; display: block; max-width: 100%; }
+.tag { display: inline-block; font-size: 12.5px; padding: 1px 7px; border-radius: 4px; background: var(--hedge-bg); color: var(--hedge); white-space: nowrap; }
+.tag.s { background: var(--sky-bg); color: var(--sky); } .tag.b { background: var(--blood-bg); color: var(--blood); } .tag.a { background: var(--amber-bg); color: var(--amber); }
+.cost { display: inline-flex; gap: 3px 10px; flex-wrap: wrap; vertical-align: middle; } .cost span { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+.mix { display: flex; height: 14px; min-width: 190px; border-radius: 3px; overflow: hidden; gap: 1px; } .mix i { display: block; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13.5px; } .key i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; } td .row { flex-wrap: nowrap; gap: 10px; min-width: max-content; }
+.locked { color: var(--soft); }
+.gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.gal figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.gal .plot { display: flex; height: 104px; border-radius: 0; } .gal figcaption { padding: 5px 7px; font-size: 12.5px; overflow-wrap: anywhere; } .gal img { max-height: 88px; object-fit: contain; }
+.ok::before { content: "✔ "; color: var(--hedge); } .bad::before { content: "✖ "; color: var(--blood); }
+code { font-size: 13px; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+@media (max-width: 860px) {
+  .wrap { display: block; } .bar { position: static; padding: 10px 14px; } html { scroll-padding-top: 60px; }
+  nav { top: 0; z-index: 4; display: flex; max-height: none; padding: 6px 10px; background: var(--ground); border-bottom: 1px solid var(--line); } nav a { white-space: nowrap; }
+  main { padding: 16px 14px 60px; } .grid { grid-template-columns: minmax(0, 1fr); } .seg button { padding: 6px 10px; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>The Last Hedge</h1>
+  <div class="seg" id="modes" role="group" aria-label="Mức độ"></div>
+  <label>Ngày <input type="range" id="day" min="1"><input type="number" id="dayN" min="1" aria-label="Nhập ngày"></label>
+  <input type="search" id="q" placeholder="Tìm: rìu, boss, pin…" aria-label="Tìm trong trang">
+  <small id="state" aria-live="polite"></small>
+</div>
+<div class="wrap"><nav id="nav" aria-label="Mục lục"></nav><main id="main"></main></div>
+<script>
+const D = /*DATA*/null;
+
+// ---------- tiện ích ----------
+const $ = (s, r = document) => r.querySelector(s);
+const store = {
+  get(k, d) { try { return localStorage.getItem(`guide_${k}`) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(`guide_${k}`, v); } catch { /* không lưu được thì thôi */ } },
+};
+const num = (v, d = 0) => v.toLocaleString('vi-VN', { maximumFractionDigits: d });
+const pct = (v, d = 0) => `${num(v * 100, d)}%`;
+const sec = (ms, d = 2) => `${num(ms / 1000, d)} giây`;
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const img = (k, scale = 2, alt = '') => { const i = D.images[k]; return i ? `<img src="${i.src}" width="${i.w * scale}" height="${i.h * scale}" alt="${esc(alt)}">` : ''; };
+const plot = (keys, scale, alt) => `<span class="plot">${[].concat(keys).map((k) => img(k, scale, alt)).join('')}</span>`;
+const itemName = (k) => (k === 'gold' ? 'Vàng' : D.items[k]?.name || k);
+const weapon = (id) => D.weapons.find((w) => w.id === id);
+const cost = (c) => `<span class="cost">${Object.entries(c).map(([k, v]) => `<span>${img(`i_${k}`, 1.5)}${num(v)} ${itemName(k).toLowerCase()}</span>`).join('')}</span>`;
+/** cols: [tên, căn phải?, sáng?] · rows: mảng ô, hoặc { on, c: mảng ô } */
+const table = (cols, rows, cls = '') => {
+  const C = cols.map((c) => (Array.isArray(c) ? c : [c]));
+  const k = (i) => `${C[i]?.[1] ? 'n' : ''}${C[i]?.[2] ? ' on' : ''}`;
+  return `<div class="scroll ${cls}"><table><thead><tr>${C.map((c, i) => `<th class="${k(i)}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr${r.on ? ' class="on"' : ''}>${(r.c || r).map((v, i) => `<td class="${k(i)}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+};
+const li = (a) => `<ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+const ONLY = '<span class="tag s">Chỉ Sinh tồn</span>';
+const MODES = Object.keys(D.modes);
+
+const S = { mode: store.get('mode', 'normal'), day: +store.get('day', 5), wpn: store.get('wpn', 'pipe'), lvl: +store.get('lvl', 1) };
+if (!D.modes[S.mode]) S.mode = 'normal';
+if (!weapon(S.wpn)) S.wpn = 'pipe';
+const M = () => D.modes[S.mode];
+const endless = () => !!M().endless;
+const maxDay = () => (endless() ? D.last : D.maxDays);
+const today = () => D.days[S.day - 1];
+const level = () => Math.min(S.lvl, M().weaponMax);
+const hpOf = (e, d = today()) => Math.round(e.hp * (e.boss ? d.bossHp : d.hp) * M().hp);
+const dmgOf = (v, d = today()) => v * d.dmg * M().dmg;
+const dpsOf = (s) => (s.dmg * s.pellets * 1000) / s.rate;
+const sustained = (s) => (s.mag ? (s.mag * s.dmg * s.pellets * 1000) / (s.mag * s.rate + s.reload) : dpsOf(s));
+const COLORS = { vine: '#4ba35a', spitter: '#d77aa8', root: '#8a6238', brute: '#5e6f4a', puff: '#d4573a', glider: '#8aa4b8', matron: '#d9a52e' };
+
+// ---------- lời mô tả: số lấy từ dữ liệu, cách hoạt động tóm từ mã nguồn ----------
+const HOW = {
+  vine: ['Chạy tới lỗ thủ hoặc hàng rào rồi cắn phá.', 'Từ ngày 2 biết quất roi: tầm 36, mỗi roi bằng 50% sát thương, hồi khoảng 2,6 giây, với qua được hàng rào.', 'Từ ngày 6 quất hai roi, roi sau làm bạn chậm trong 0,7 giây.'],
+  spitter: ['Đứng xa 110 bắn bào tử mỗi 2,3 giây (5 sát thương gốc, 25% làm ốm).', '45% số con nhắm thẳng vào cửa sổ chỗ vợ đứng.', 'Từ ngày 5 bắn thêm chùm ba bào tử.'],
+  brute: ['To, bị đẩy lùi rất ít. Hạ được rơi 1 gỗ.', `Đập đất: báo trước rồi nện bán kính 34, gây 90% sát thương và ${D.siege.slam} lên công trình, hồi 4,6 giây.`, `Từ ngày 7 ném khúc gỗ từ xa: ${D.siege.log} lên công trình, hồi 7,5 giây.`],
+  root: ['Trồi thẳng lên giữa sân, không cắn.', 'Đâm gai khi bạn ở trong tầm 62: báo trước 0,5 giây, gây 130% sát thương.', 'Từ ngày 8 đâm lần hai, đuổi theo bạn.'],
+  bud: ['Chỉ có ban ngày, nằm im trong các khu. Lại gần là bị đớp.'],
+  puff: [`Chạm rào, cửa hoặc người thì châm ngòi 0,75 giây rồi nổ bán kính ${D.puff.r}: ${D.puff.siege} lên công trình, ${D.puff.plants} lên quái khác.`, `Bị hạ trước thì vụ nổ chỉ còn ${pct(D.puff.weak)} sức với người và công trình.`],
+  glider: ['Bay qua hàng rào và bẫy, qua rào 30 thì đáp xuống và đánh như quái thường.'],
+  matron: [`Đứng phía sau, mỗi ${sec(D.matron.every, 1)} hồi ${pct(D.matron.heal)} máu cho tối đa ${D.matron.max} con bị thương trong tầm ${D.matron.range}.`],
+};
+const BOSS_MOVE = {
+  mother: ['Gọi 3 Dây leo bò', 'Vòng 10 bào tử tỏa mọi phía'],
+  elder: ['Đập đất bán kính 50, sức phá công trình 130%', 'Ném khúc gỗ vào rào hoặc cửa chính', 'Gọi 1 Gốc cây khổng lồ'],
+  queen: ['Gai trồi dưới chân 1 người (giai đoạn 2: 3 người)', 'Vòng 8 bào tử'],
+  shroom: ['Ném 3 cầu nấm vào vòng đỏ (giai đoạn 2: 5)', 'Thả 2 Nấm nổ', 'Vòng 12 bào tử'],
+  storm: ['Xoáy bào tử bay qua rào (giai đoạn 2: hai nhánh)', 'Gọi 2 Hạt dù (giai đoạn 2: 3)', 'Gió hút bạn lại gần trong 2,2 giây'],
+  origin: ['Vòng 12 bào tử', 'Gọi 2 Dây leo bò và 1 Hoa nhả độc', 'Gai trồi dưới chân 2 người', 'Ném 3 cầu nấm', 'Xoáy bào tử hai nhánh', 'Gọi 1 Hoa mẹ và 1 Nấm nổ'],
+};
+const BOSS_HOW = {
+  mother: 'Tiến tới giữa sân rồi đứng lại gọi quái và bắn bào tử. Trước đêm 10 bắn mỗi 4,5 giây, từ đêm 10 mỗi 3,5 giây. Là boss duy nhất ở Dễ, Thường và Khó.',
+  elder: 'Có vỏ giáp, chỉ nhận 60% sát thương tới khi còn 60% máu. Vỡ vỏ thì đi nhanh gấp 1,6 và gọi thêm gốc cây.',
+  queen: 'Lâu lâu chui đất rồi trồi lên dưới chân bạn hoặc sát một lỗ thủ, kèm 2–3 Rễ ngầm. Dưới 50% máu thì chui dồn dập hơn.',
+  shroom: 'Đứng xa ném cầu nấm và thả Nấm nổ. Dưới 50% máu ném nhiều hơn và phun thêm bào tử.',
+  storm: 'Bay lượn, đạn qua được hàng rào. Dưới 50% máu bắn xoáy hai nhánh.',
+  origin: 'Ba giai đoạn, đổi ở 66% và 33% máu. Mỗi giai đoạn thêm chiêu của các boss trước.',
+};
+const FOUND = { pipe: 'Có sẵn từ đầu', bat: 'Tìm ở Khu dân cư', axe: 'Tìm ở Khu xưởng', slingshot: 'Chế tạo', pistol: 'Tìm ở Đồn công an, hoặc mua ở trạm tiếp tế', shotgun: 'Tìm ở Phòng thí nghiệm, hoặc mua ở trạm tiếp tế', flamer: 'Chế tạo' };
+const SHOP_WHERE = { supply: 'Chỉ mở ngày có đoàn xe', medic: 'Chỉ mở ngày có đoàn xe', science: 'Chỉ mở ngày có đoàn xe', market: 'Khu chợ, mở mỗi ngày' };
+
+// Chữ trong game lệch với cách code chạy: [chữ trong game, thực tế, nơi sửa]. Sửa xong mục nào thì xóa mục đó.
+const FINDINGS = [];
+
+// ---------- các mục: [id, tên, hàm vẽ, đổi theo mức độ/ngày?] ----------
+const SECTIONS = [
+  ['tong-quan', 'Tổng quan', () => {
+    const rows = [
+      ['Số ngày', (m) => (m.endless ? 'Không giới hạn' : `${D.maxDays} ngày`)], ['Máu quái', (m) => pct(m.hp)], ['Sát thương quái', (m) => pct(m.dmg)],
+      ['Lượng đồ lục được', (m) => pct(m.loot)], ['Chỗ đã lục có đồ lại mỗi sáng', (m) => pct(m.restock)], ['Giá mua và Radio', (m) => pct(m.price)],
+      ['Cất đồ ở cổng nhà', (m) => `${m.stashMin} phút`], ['Cấp vũ khí tối đa', (m) => m.weaponMax], ['Vợ hưởng nâng cấp súng của bạn', (m) => pct(m.wifeShare)],
+      ...[...new Set(MODES.flatMap((m) => Object.keys(D.modes[m].odds || {})))].map((k) => [`Độ dễ gặp ${itemName(k).toLowerCase()}`, (m) => `×${num(m.odds?.[k] ?? 1, 2)}`]),
+    ];
+    const st = D.start;
+    return `<p>Chọn mức độ và ngày ở thanh trên cùng, các con số bên dưới tính lại theo lựa chọn đó.</p>
+      <p><img src="${D.yard}" width="960" height="544" alt="Sân nhà ban đêm: nhà bên trái có ba lỗ thủ, hàng rào thép ở giữa, quái tới từ bên phải" style="height:auto;border-radius:6px"><small>Sơ đồ sân đêm ghép từ hình trong game: 3 lỗ thủ, 3 đoạn rào, quái tràn từ phải sang.</small></p>
+      <h3>So sánh các mức</h3>${table(['', ...MODES.map((m) => [D.modes[m].name, 1, m === S.mode])], rows.map(([n, f]) => [n, ...MODES.map((m) => f(D.modes[m]))]))}
+      <h3>Vòng chơi một ngày</h3>${li([
+        '<b>Sáng</b>: cả nhà ăn uống, chữa thương, chế tạo, gọi Radio, chọn kỹ năng.',
+        `<b>Ban ngày</b> 06:00–18:00 (${num(D.dayMs / 60000, 1)} phút thật): đi 8 khu lục đồ, mua bán. Về trễ mất 35% đồ trong balo và 25 máu, nếu đang ở ngay con phố gần nhà thì chỉ mất 15 máu.`,
+        '<b>Chạng vạng</b>: trang bị cho gia đình, gia cố, đặt bẫy.',
+        `<b>Đêm</b> 20:00–05:00 (${num(D.nightMs / 60000, 1)} phút thật): giữ nhà. Hạ hết quái thì trời sáng sớm.`,
+        `<b>Thắng</b> khi qua đêm ${D.maxDays}. Sinh tồn không có đích, tính kỷ lục số đêm.`,
+      ])}
+      <h3>Khởi đầu</h3><p>${st.player.maxHp} máu, ${st.gold} vàng, balo ${st.bagCap}, Ống thép. Cửa chính và cửa sổ dưới có sẵn ván gỗ, cửa sổ trên để trống.</p>${cost(Object.fromEntries(Object.entries(st.inv).filter(([, v]) => v)))}
+      <h3>Phím điều khiển</h3>${table(['Phím', 'Việc'], [['WASD', 'Di chuyển'], ['Chuột', 'Ngắm, giữ để đánh hoặc bắn'], ['1–7', 'Đổi vũ khí'], ['R', 'Nạp đạn'], ['Q / Z', 'Băng gạc / thuốc'], ['E', 'Lục đồ, nói chuyện, mua bán, về nhà'], ['F', 'Ban đêm: sửa (1 gỗ). Cổng nhà: cất đồ'], ['C', 'Ban đêm: ra lệnh cho Mực'], ['X', 'Mở balo'], ['V / Tab', 'Bảng vật phẩm / bản đồ'], ['M', 'Tắt tiếng'], ['Esc / P', 'Tạm dừng']])}`;
+  }, 1],
+
+  ['vu-khi', 'Vũ khí', () => {
+    const lvl = level();
+    const rows = D.weapons.map((w) => {
+      const s = w.levels[S.mode][lvl - 1];
+      return [`<span class="row">${plot(`w_${w.id}`, 2, w.name)}<b>${w.name}</b></span>`, `${num(s.dmg, 1)}${s.pellets > 1 ? ` ×${s.pellets}` : ''}`, sec(s.rate), `<b>${num(dpsOf(s))}</b>`, num(sustained(s)), s.range ?? w.reach ?? '–', s.mag ?? '–', s.reload ? sec(s.reload) : '–', w.ammo ? itemName(w.ammo) : '–'];
+    });
+    const sum = {};
+    const up = D.upgrade[S.mode].map((c) => { for (const [k, v] of Object.entries(c)) sum[k] = (sum[k] || 0) + v; return [c, { ...sum }]; });
+    const ratio = (i) => D.weapons[0].levels[S.mode][i].dmg / D.weapons[0].levels[S.mode][0].dmg;
+    return `<div class="row"><label>Cấp vũ khí <input type="range" id="lvl" min="1" max="${M().weaponMax}" value="${lvl}"> <b>${lvl}</b>/${M().weaponMax}</label></div>
+      <p>Sát thương gốc, chưa tính kỹ năng, chí mạng, Lõi cây. “Kể cả nạp đạn” là mức giữ được khi bắn liên tục.</p>
+      ${table(['Vũ khí', ['Sát thương', 1], ['Nhịp đánh', 1], ['Sát thương mỗi giây', 1], ['Kể cả nạp đạn', 1], ['Tầm', 1], ['Băng đạn', 1], ['Nạp đạn', 1], 'Đạn'], rows)}
+      <h3>Cách kiếm và mốc đặc biệt</h3><div class="grid">${D.weapons.map((w) => `<article class="card"><header>${plot(`w_${w.id}`, 3, w.name)}<div><h4>${w.name}</h4><small>${w.type === 'melee' ? 'Cận chiến' : 'Tầm xa'}. ${FOUND[w.id] || ''}</small></div></header>
+        ${D.recipes[w.id] ? `<p>${cost(D.recipes[w.id].cost)}</p>` : ''}<ul>${w.traits.map((t, i) => `<li class="${endless() && lvl >= D.traitLevels[i] ? '' : 'locked'}"><b>Cấp ${D.traitLevels[i]}</b>: ${t}</li>`).join('')}</ul></article>`).join('')}</div>
+      <p><small>Các mốc chỉ mở ở Sinh tồn vì mức khác tối đa cấp ${D.modes.normal.weaponMax}. Cách kiếm vũ khí thì giống nhau ở mọi mức.</small></p>
+      <h3>Giá nâng cấp, mức ${M().name}</h3>${table([['Lên cấp', 1], 'Chi phí', 'Cộng dồn từ cấp 1', ['Sát thương so với cấp 1', 1]], up.map(([c, all], i) => ({ on: i + 2 === lvl, c: [i + 2, cost(c), cost(all), `×${num(ratio(i + 1), 2)}`] })), 'tall')}
+      <h3>Lõi cây ${ONLY}</h3><p>Hạ boss được 1 lõi, qua chặng được 2. Gắn cùng loại vào vũ khí thì lên bậc.</p>
+      ${table(['Lõi', ...[1, 2, 3, 4, 5].map((i) => `Bậc ${i}`)], D.cores.map((c) => [`<b>${c.name}</b>`, ...c.desc]))}`;
+  }, 1],
+
+  ['quai', 'Quái', () => {
+    const d = today();
+    const s = weapon(S.wpn).levels[S.mode][level() - 1];
+    const list = Object.entries(D.enemies).filter(([, e]) => !e.boss);
+    const here = (id) => id === 'bud' || d.mix[id] > 0;
+    const evolved = (id) => { const k = D.skills[id]; return k && k.tiers.filter((t) => S.day >= t.day).length >= k.evo; };
+    return `<div class="row"><span>Thử với</span><select id="wpn" aria-label="Vũ khí">${D.weapons.map((x) => `<option value="${x.id}"${x.id === S.wpn ? ' selected' : ''}>${x.name}</option>`).join('')}</select><label>cấp <input type="number" id="lvl2" min="1" max="${M().weaponMax}" value="${level()}"></label><small>Chưa tính kỹ năng, chí mạng, đánh trượt và nạp đạn.</small></div>
+      <h3>Chỉ số ngày ${S.day}, mức ${M().name}</h3>
+      ${table(['Quái', ['Máu', 1], ['Sát thương', 1], ['Phá công trình mỗi giây', 1], ['Tốc độ', 1], ['Vàng và KN', 1], ['Số đòn để hạ', 1], ['Thời gian hạ', 1], ['Tỉ lệ đêm nay', 1]], list.map(([id, e]) => {
+        const hp = hpOf(e);
+        const hits = Math.ceil(hp / (s.dmg * s.pellets));
+        return [`<span class="row${here(id) ? '' : ' locked'}">${plot(evolved(id) ? `${e.tex}2` : e.tex, 2, e.name)}<span><b>${e.name}</b>${D.debuts[id] ? `<br>${ONLY}` : ''}</span></span>`, num(hp), num(dmgOf(e.dmg), 1), e.dps ? num(dmgOf(e.dps), 1) : '–', e.speed, e.gold, hits, `${num(((hits - 1) * s.rate) / 1000, 1)} giây`, id === 'bud' ? 'ban ngày' : here(id) ? pct(d.mix[id]) : 'không có'];
+      }))}
+      <p><small>Hàng rào ngoài sân chỉ chịu ${pct(D.fence.gnaw)} sức cắn. Bạn bị trúng đòn thì miễn thương 0,5 giây.${endless() ? ` Một đòn không lấy quá ${pct(D.hitCap)} máu tối đa của bạn.` : ''}</small></p>
+      <h3>Cách đánh và tiến hóa</h3><div class="grid">${list.map(([id, e]) => {
+        const forms = [e.tex, ...(D.images[`${e.tex}2`] ? [`${e.tex}2`] : [])];
+        return `<article class="card"><header>${plot(forms, 3, e.name)}<div><h4>${e.name}</h4><small>Gốc: ${e.hp} máu, ${e.dmg} sát thương</small>${D.debuts[id] ? `<br><span class="tag s">Sinh tồn, từ ngày ${D.debuts[id].day}</span>` : ''}</div></header>${li(HOW[id] || [])}</article>`;
+      }).join('')}</div>
+      <h3>Biến thể</h3>${table(['Loại', 'Khi nào', ['Máu', 1], ['Sát thương', 1], ['Tốc độ', 1], ['Vàng', 1], 'Khác'], [
+        ['Trăng rằm', '2 đêm mỗi 10 ngày', `×${num(D.moon.hp, 2)}`, `×${num(D.moon.dmg, 2)}`, `×${num(D.moon.speed, 2)}`, `×${num(D.moon.gold, 2)}`, `Lao tới vồ nhanh gấp ${num(D.moon.dash, 1)}, rơi nhựa 35% thay vì 22%`],
+        ...Object.values(D.elites).map((x) => [`Tinh nhuệ: ${x.name} ${ONLY}`, `Từ ngày ${D.eliteDay}, tỉ lệ ở mục Lịch đêm`, `×${num(x.hp, 2)}`, '×1', `×${num(x.speed || 1, 2)}`, `×${num(D.eliteGold, 2)}`, `${x.taken ? `Chỉ nhận ${pct(x.taken)} sát thương. ` : ''}${x.regen ? `Tự hồi ${pct(x.regen)} máu mỗi giây. ` : ''}Rơi thêm 1 nhựa`]),
+      ])}`;
+  }, 1],
+
+  ['boss', 'Boss', () => {
+    const nights = D.days.filter((d) => d.boss && d.day <= maxDay());
+    return `<p>Boss tới mỗi 5 đêm, xuất hiện lúc khoảng 22:42. Đêm boss luôn mưa giông. Hạ được rơi 8 nhựa cây${endless() ? ' và 1 Lõi cây' : ''}. Trời sáng mà boss còn sống thì nó héo đi: bạn mất phần thưởng hạ boss nhưng vẫn qua đêm.</p>
+      <h3>Lịch boss, mức ${M().name}</h3>${table([['Đêm', 1], 'Boss', ['Máu', 1], ['Chạm thân', 1], ['Mỗi bào tử', 1], ['Vàng và KN', 1], ''], nights.map((d) => { const e = D.enemies[d.boss]; return { on: d.day === S.day, c: [d.day, `<span class="row">${plot(e.tex, 1, e.name)}<b>${e.name}</b></span>`, num(hpOf(e, d)), num(dmgOf(e.dmg, d)), num(dmgOf(5, d), 1), e.gold, d.stage ? '<span class="tag b">Cuối chặng</span>' : ''] }; }), 'tall')}
+      <h3>Hình và chiêu</h3><div class="grid wide">${D.bosses.map((b) => `<article class="card"><header>${plot(b.forms, 1.5, b.name)}<div><h4>${b.name}</h4>${b.id === 'mother' ? '<span class="tag">Mọi mức</span>' : ONLY}</div></header><p>${BOSS_HOW[b.id] || ''}</p>
+        <p><small>Gốc: ${num(b.hp)} máu, ${b.dmg} sát thương, tốc độ ${b.speed}, ${b.gold} vàng</small></p>
+        ${table(['Chiêu', ['Hồi chiêu', 1], 'Mở từ'], b.moves.map((m, i) => [BOSS_MOVE[b.id]?.[i] || '(chưa có mô tả)', sec(m.every, 1), m.from ? `Giai đoạn ${m.from + 1}` : 'Đầu trận']))}${b.tip ? `<p><b>Gợi ý trong game</b>: ${b.tip}</p>` : ''}</article>`).join('')}</div>`;
+  }, 1],
+
+  ['lich-dem', 'Lịch đêm', () => {
+    const types = Object.keys(COLORS).filter((t) => endless() || !D.debuts[t]);
+    return `<p>Từ đêm 3, một nửa số quái dồn thành các đợt tấn công cùng lúc.${endless() ? ` Tối đa ${D.maxLive} con trên sân, số còn lại chờ tới lượt.` : ''}</p>
+      <p class="key">${types.map((t) => `<span><i style="background:${COLORS[t]}"></i>${D.enemies[t].name}</span>`).join('')}</p>
+      ${table([['Đêm', 1], ['Số quái', 1], ['Đợt dồn', 1], 'Thành phần', ['Máu quái', 1], ['Sát thương', 1], ...(endless() ? [['Tinh nhuệ', 1], ['Bẫy, đồng đội', 1]] : []), 'Boss và điều mới'], D.days.slice(0, maxDay()).map((d) => ({ on: d.day === S.day, c: [d.day, d.total, d.surges || '–',
+        `<span class="mix">${types.filter((t) => d.mix[t]).map((t) => `<i style="width:${d.mix[t] * 100}%;background:${COLORS[t]}" title="${D.enemies[t].name} ${pct(d.mix[t])}"></i>`).join('')}</span>`, `×${num(d.hp * M().hp, 2)}`, `×${num(d.dmg * M().dmg, 2)}`, ...(endless() ? [d.elite ? pct(d.elite, 1) : '–', `×${num(d.late, 2)}`] : []),
+        [d.boss ? `<span class="tag b">${D.enemies[d.boss].name}</span>` : '', d.stage ? '<span class="tag s">Hết chặng</span>' : '', ...d.news.map((n) => `<small>${n}</small>`)].filter(Boolean).join(' ')] })), 'tall')}
+      ${endless() ? '<p><small>Cột “Bẫy, đồng đội”: sát thương của bẫy, Mực, đồng đội, lính gác và con được nhân thêm chừng này. Vợ thì theo cấp súng của bạn.</small></p>' : ''}`;
+  }, 1],
+
+  ['su-kien', 'Sự kiện', () => `<h3>Theo lịch</h3>${table(['Sự kiện', 'Khi nào', 'Tác dụng'], [
+    ['Đoàn tiếp tế', '4 ngày mỗi 10 ngày: ngày 2 và 4 (hoặc 3 và 5), ngày 7, ngày 9 hoặc 10', 'Trạm mở quầy hậu cần, lều quân y, nhà khoa học'],
+    ['Trăng rằm', 'Đêm 3 hoặc 4, và đêm 7 hoặc 8, mỗi 10 ngày', 'Quái mạnh, nhanh, biết vồ; nhiều vàng và nhựa hơn. Trời luôn quang'],
+    ['Đêm boss', 'Mỗi 5 đêm', 'Một boss lúc khoảng 22:42, trời mưa giông'],
+    [`Hết chặng ${ONLY}`, `Mỗi ${D.stageDays} đêm`, `Nhận 2 Lõi cây, 200 + 100 × số chặng vàng, ${Object.entries(D.stageItems).map(([k, v]) => `${v} ${itemName(k).toLowerCase()}`).join(', ')}; cả nhà hồi đầy máu`],
+    ['Tin đồn về đồng đội', 'Ngày 2 và ngày 3', 'Báo chỗ của Bác Tư, rồi Cô Lan'],
+  ])}<h3>Ngẫu nhiên</h3>${table(['Sự kiện', 'Tỉ lệ hoặc điều kiện', 'Tác dụng'], [
+    ['Thời tiết đêm', 'Mưa 45%, sương mù 35%, mưa giông 20%', 'Chỉ đổi hình và tiếng, không đổi chỉ số'],
+    ['Còi báo động xe', '25% khi lục xe', '+60 tiếng động'],
+    ['Bầy săn mồi kéo tới', 'Thanh tiếng động đầy 100', '2–5 cây lao tới, tùy độ nguy hiểm của khu và số ngày'],
+    ['Vùng bào tử', 'Ở một số khu nguy hiểm', 'Cứ 2,5 giây đứng trong vùng có 30% bị ốm'],
+    ['Chỗ đã lục có đồ lại', `${pct(M().restock)} mỗi sáng (mức ${M().name})`, 'Lục lại được như mới'],
+    ['Nhựa cây rơi', 'Ban đêm 22% (trăng rằm 35%), ban ngày 30%', '1 nhựa mỗi lần, boss 8'],
+  ])}<h3>Mời đồng đội</h3>${table(['Người', 'Gặp ở', 'Cần đưa', 'Kết quả'], D.mates.map((t) => [`<b>${t.name}</b>, ${t.job.toLowerCase()}`, t.zone, t.needs ? cost(t.needs) : 'Không cần đồ, hạ bầy cây đang vây', '+15 KN']))}`, 1],
+
+  ['vat-pham', 'Vật phẩm và lục đồ', () => {
+    const m = M();
+    const w = (k, x) => x * (m.odds?.[k] || 1);
+    const keys = [...D.itemOrder, 'gold'];
+    const avg = (kind) => {
+      const t = D.loot[kind];
+      const sum = t.reduce((a, [k, x]) => a + w(k, x), 0);
+      return keys.map((k) => { const e = t.find((r) => r[0] === k); return e ? (w(k, e[1]) / sum) * ((e[2] + e[3]) / 2) * D.rolls[kind] * (k === 'gold' || k === 'parts' ? 1 : m.loot) : 0; });
+    };
+    const tex = { trash: 'c_trash', cabinet: 'c_cabinet', fridge: 'c_fridge', car: 'c_car0', shelf: 'c_shelf', medcab: 'c_medcab', police: 'c_cabinet', labcrate: 'c_labcrate', crate: 'c_crate', pallet: 'c_pallet', hardware: 'c_shelf' };
+    return `<h3>Vật phẩm</h3>${table(['Vật phẩm', ['Nặng', 1], 'Công dụng ghi trong game'], D.itemOrder.map((k) => [`<span class="row">${plot(`i_${k}`, 2, '')}<b>${D.items[k].name}</b></span>`, num(D.items[k].w, 1), D.items[k].desc]))}
+      <h3>Lượng trung bình mỗi lần lục, mức ${m.name}</h3><p>Ước tính khi đã có súng lục và shotgun. Chưa có súng thì đạn của súng đó không rơi.</p>
+      ${table(['Vật chứa', ['Tiếng động', 1], ...keys.map((k) => [`${itemName(k)}`, 1])], Object.keys(D.loot).map((kind) => [`<span class="row">${tex[kind] ? plot(tex[kind], 1.5, '') : ''}<b>${D.kindNames[kind]}</b></span>`, D.lootNoise[kind] ?? '–', ...avg(kind).map((v) => (v ? num(v, 2) : ''))]))}
+      <h3>Chế tạo</h3>${table(['Món', 'Nguyên liệu'], Object.values(D.recipes).map((r) => [`<b>${r.name}</b>`, cost(r.cost)]))}`;
+  }, 1],
+
+  ['cua-hang', 'Cửa hàng và Radio', () => `<p>Giá mức ${M().name}.</p><div class="grid wide">${Object.entries(D.shops).map(([id, s]) => `<article class="card"><h4>${s.title}</h4><small>${SHOP_WHERE[id] || ''}</small>${table(['Hàng', ['Giá', 1], ['Mỗi ngày', 1]], s.goods.map((g) => [`${g.label}${g.needs ? ` <small>(cần có ${weapon(g.needs).name.toLowerCase()})</small>` : ''}`, `${g.prices[S.mode]} vàng`, g.stock ?? '–']))}${s.buysSap ? `<p>Mua lại nhựa cây: ${s.buysSap} vàng mỗi mẫu, không đổi theo mức.</p>` : ''}</article>`).join('')}</div>
+      <h3>Huyết thanh (nhà khoa học)</h3>${table(['Loại', 'Lần 1', 'Lần 2', 'Lần 3'], D.serums.map((s) => [`<b>${s.name}</b>`, ...[0, 1, 2].map((i) => (s.steps[i] ? `${s.steps[i].desc}<br><small>${s.steps[i].sap} nhựa, ${s.steps[i].gold[S.mode]} vàng</small>` : '–'))]))}
+      <h3>Radio, giá ngày ${S.day}</h3>${table(['Dịch vụ', 'Nhận được', ['Giá hôm nay', 1], ['Ngày 1', 1], ['Ngày 10', 1]], [...D.radio.filter((g) => g.price).map((g) => [`<b>${g.name}</b>`, g.give ? cost(g.give) : { guard: `Lính gác bắn tới sáng, tối đa ${D.guardMax} người mỗi đêm`, repair: `Độ bền nhà +${D.radioRepair}%` }[g.id] || '', `<b>${g.price[S.mode][S.day - 1]} vàng</b>`, g.price[S.mode][0], g.price[S.mode][9]]), ['<b>Gia cố tường nhà</b>', 'Vĩnh viễn, mỗi cấp bớt 15% hư hại', D.wall[S.mode].map((p, i) => `cấp ${i + 1}: ${p} vàng`).join('<br>'), '–', '–']])}
+      <p>Lính gác: ${80 + 10 * S.day} máu, tầm ${D.guard.RANGE}, mỗi ${sec(D.guard.RATE, 1)} bắn ${D.guard.BURST} viên, mỗi viên ${num((10 + Math.min(10, S.day)) * 0.5 * today().late, 1)} sát thương ở ngày ${S.day}.</p>`, 1],
+
+  ['nhan-vat', 'Nhân vật', () => {
+    const x = D.xp[endless() ? 'survival' : 'easy'];
+    let sum = 0;
+    return `<h3>Chỉ số cơ bản</h3>${li([`${D.start.player.maxHp} máu, tốc độ 85.`, `Băng gạc hồi ${D.bandage} máu và cầm máu, chờ ${sec(D.cooldown.bandage)}. Thuốc hồi ${D.medicine} máu và chữa ốm, chờ ${sec(D.cooldown.medicine)}.`, `Phím F sửa 30 độ bền, tốn 1 gỗ, chờ ${sec(D.cooldown.repair)}.`, 'Chảy máu: mất 1 máu mỗi 2,5 giây, sáng ra mất thêm 10.', `Ốm: giảm ${pct(1 - D.sick)} sát thương và tốc độ, mất 2 máu mỗi 6 giây, sáng ra mất 8.`, `Đói: giảm ${pct(1 - D.penalty[1])} sát thương, từ ngày thứ hai ${pct(1 - D.penalty[2])}. Khát: giảm tốc độ với cùng tỉ lệ. Mỗi bữa thiếu mất ${D.missHp} máu.`, 'Chí mạng nhân đôi sát thương.'])}
+      <h3>Kinh nghiệm</h3><p>Hạ quái được KN bằng số vàng, lục đồ +1, qua đêm +10, mời đồng đội +15. Lên cấp thì được chọn 1 trong 3 kỹ năng. Học hết kỹ năng cần ${D.perks.reduce((a, p) => a + p.desc.length, 0)} lần chọn.</p>
+      ${table([['Cấp', 1], ['KN lên cấp kế', 1], ['Cộng dồn', 1]], x.slice(0, 40).map((v, i) => [i + 1, num(v), num(sum += v)]), 'tall')}
+      <h3>Kỹ năng</h3>${table(['Nhánh', 'Kỹ năng', 'Cấp 1', 'Cấp 2', 'Cấp 3'], D.perks.map((p) => [D.branches[p.branch].name, `<b>${p.name}</b>`, ...[0, 1, 2].map((i) => p.desc[i] || '–')]))}
+      <h3>Bản lĩnh ${ONLY}</h3><p>Hiện ra khi kỹ năng thường không còn đủ lựa chọn. Không giới hạn cấp, càng cao tăng càng chậm.</p>${table(['Bản lĩnh', 'Cấp 1', 'Cấp 4', 'Cấp 9', 'Cấp 16', 'Cấp 25'], D.masteries.map((p) => [`<b>${p.name}</b>`, ...p.desc]))}
+      <h3>Chuyên môn ${ONLY}</h3>${table([['Cấp', 1], 'Lựa chọn 1', 'Lựa chọn 2'], D.specs.map((s) => [s.level, ...s.options.map((o) => `<b>${o.name}</b><br>${o.desc}`)]))}`;
+  }, 1],
+
+  ['gia-dinh', 'Gia đình và đồng đội', () => {
+    const lv = D.weapons[0].levels[S.mode];
+    const mul = 1 + (lv[level() - 1].dmg / lv[0].dmg - 1) * M().wifeShare;
+    const RANGE = { none: 175, slingshot: 205, pistol: 270, shotgun: 115 };
+    const wife = D.wifeWeapons.map((i) => {
+      const b = weapon(i.id)?.levels[S.mode][0];
+      const dmg = b ? b.dmg * 0.75 * mul : 6;
+      const rate = b ? b.rate * 1.8 : 1500;
+      const n = i.id === 'shotgun' ? 3 : 1;
+      return [`<span class="row">${plot(`w_${i.id === 'none' ? 'pan' : i.id}`, 2, '')}<b>${i.name}</b></span>`, `${num(dmg, 1)}${n > 1 ? ` ×${n}` : ''}`, sec(rate), num((dmg * n * 1000) / rate, 1), RANGE[i.id] ?? '–', i.note];
+    });
+    return `<p>Vợ, con và Mực lên tối đa cấp 5 nhờ việc làm trong đêm. Cấp 3 và 5 mở khả năng riêng.</p><div class="grid wide">${D.family.map((f) => `<article class="card"><header>${plot({ wife: 'wife_0', child: 'child_0', dog: ['dog_0', 'dogca_0'] }[f.id], 3, f.name)}<div><h4>${f.name}</h4><small>${f.how}</small></div></header>${table([['Cấp', 1], ['Máu', 1], ['KN', 1], 'Chỉ số'], f.levels.map((l, i) => [i + 1, l.hp, l.xp ?? '–', l.stat]))}<p><b>Cấp 3</b>: ${f.ab3}</p><p><b>Cấp 5</b>: ${f.ab5}</p></article>`).join('')}</div>
+      <h3>Vũ khí của vợ</h3><p>Tính khi vợ cấp 1 và súng cùng loại của bạn đang cấp ${level()} (đổi ở mục Vũ khí).</p>${table(['Vũ khí', ['Sát thương', 1], ['Nhịp', 1], ['Mỗi giây', 1], ['Tầm', 1], 'Ghi chú trong game'], wife)}
+      <h3>Nhiệm vụ của con</h3>${table(['Việc', 'Tác dụng'], D.childRoles.map((r) => [`<b>${r.name}</b>`, r.note]))}
+      <h3>Chó Mực</h3>${li(['Cắn 8 sát thương mỗi 0,7 giây; có vòng cổ gai thì 16, và quái cắn Mực bị đâm 5.', 'Áo giáp: +50 máu tối đa, mua ở trạm tiếp tế.', `Chuồng: ${cost(D.house.kennel)}. Trong chuồng Mực hồi 4 máu mỗi giây, đủ 60% máu thì ra lại.`])}
+      <h3>Đồng đội</h3><div class="grid wide">${D.mates.map((t) => `<article class="card"><header>${plot(`${t.tex}_0`, 3, t.name)}<div><h4>${t.name}</h4><small>${t.job}, gặp ở ${t.zone}</small></div></header><p>${t.role}</p><p>${t.gift}.</p>${table([['Cấp', 1], ['Máu', 1], 'Chỉ số'], t.levels.map((l, i) => [i + 1, l.hp, l.stat]))}</article>`).join('')}</div>`;
+  }, 1],
+
+  ['phong-thu', 'Nhà và phòng thủ', () => {
+    const h = D.house;
+    const slam = dmgOf(D.siege.slam);
+    const lv = ['Chưa gia cố', 'Ván gỗ', 'Tấm thép'];
+    return `<p>Cú đập đất của Gốc cây khổng lồ ở ngày ${S.day} (mức ${M().name}) gây <b>${num(slam)}</b> lên công trình. Cột cuối là số cú chịu được khi nguyên vẹn.</p>
+      ${table(['Công trình', ['Độ bền', 1], 'Chi phí', ['Số cú đập để vỡ', 1]], [...h.openingMax.map((v, i) => [`<span class="row">${plot(`bar_v${i}`, 1, '')}<b>Lỗ thủ: ${lv[i]}</b></span>`, v, h.upgrade[i] ? cost(h.upgrade[i]) : '–', Math.ceil(v / slam)]), ...[1, 2].map((i) => [`<span class="row">${plot(i === 1 ? 'fence_w' : 'fence_s', 0.75, '')}<b>Hàng rào: ${D.fence.names[i]}</b></span>`, D.fence.max[i], cost(D.fence.cost[i]), Math.ceil(D.fence.max[i] / slam)])])}
+      ${li(['Hàng rào cần thợ xây. Có 3 đoạn, giá trên tính cho một đoạn.', `Rào thép đâm lại ${D.fence.thorn} sát thương vào quái đang cắn.`, `Gia cố tường qua Radio, tối đa cấp ${h.wallMax}: mỗi cấp bớt 15% hư hại.`, 'Sửa lúc chạng vạng: 1 gỗ cho mỗi 30 độ bền lỗ thủ, mỗi 80 độ bền hàng rào.'])}
+      <h3>Bẫy và đèn</h3>${table(['Món', ['Tối đa', 1], 'Chi phí', 'Tác dụng'], [
+        [`<span class="row">${plot('trap_spike', 2, '')}<b>Bẫy gai</b></span>`, '6', cost(h.spike), `${num(8 * today().late, 1)} sát thương mỗi lần giẫm ở ngày ${S.day}, dùng 12 lần mỗi đêm. Boss và Hạt dù đang bay không dính`],
+        [`<span class="row">${plot('trap_gas', 2, '')}<b>Bình gas</b></span>`, '3', cost(h.gas), `${num(70 * today().late)} sát thương trong bán kính 50 ở ngày ${S.day}. Bạn đứng trong 40 cũng mất 15 máu`],
+        [`<span class="row">${plot('lamp', 1.5, '')}<b>Đèn pha</b></span>`, h.floodMax, cost(h.flood), `Mỗi đèn tốn ${h.floodBattery} pin mỗi đêm. Quái bị rọi chậm ${pct(1 - h.floodSlow)}, nhận thêm ${pct(h.floodDmg - 1)} sát thương`],
+      ])}<p><small>Chuyên môn Kỹ sư (Sinh tồn) nhân đôi số bẫy tối đa.</small></p>`;
+  }, 1],
+
+  ['thanh-pho', 'Thành phố', () => `<p>Bản đồ sinh ngẫu nhiên theo từng ván. Hình dưới là một ván mẫu, số vật chứa là trung bình nhiều ván.</p>
+    <div class="grid wide">${D.zones.map((z) => `<article class="card"><header><div><h4>${z.name}</h4><span class="tag ${z.danger > 1 ? 'b' : z.danger ? 'a' : ''}">Nguy hiểm ${z.danger}/3</span> <small>Sang: ${Object.values(z.exits).map((e) => D.zones.find((q) => q.id === e)?.name || 'Nhà mình').join(', ')}</small></div></header>
+      <img src="${z.img}" width="592" height="592" loading="lazy" alt="Bản đồ mẫu ${z.name}" style="height:auto;border-radius:4px">
+      <p>${Object.entries(z.kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${num(v, 1)} ${D.kindNames[k].toLowerCase()}`).join(', ')}. Nụ cây ngủ: ${num(z.buds, 1)}.${z.spores ? ' Có vùng bào tử.' : ''}</p>${z.specials.length ? `<p><b>Vũ khí</b>: ${z.specials.map((k) => weapon(k)?.name || k).join(', ')}</p>` : ''}</article>`).join('')}</div>
+    <h3>Cây săn mồi ban ngày</h3><p>Mỗi ô: tối đa bao nhiêu con cùng lúc, và khoảng bao lâu có thêm một con, khi thanh tiếng động bằng 0.</p>
+    ${table(['Độ nguy hiểm', 'Lúc', ...[1, 5, 10, 30].map((d) => `Ngày ${d}`)], D.hunt.flatMap((r, dz) => r.map((c, i) => [dz, ['08:00', '12:00', '15:00', '17:00'][i], ...c.map((x) => (x.max ? `${x.max} con, ${num(x.every, 1)} giây` : 'không có'))])))}
+    <h3>Tiếng động</h3>${li(['Đầy 100 thì cả bầy kéo tới. Thanh tự giảm 5 mỗi giây.', 'Súng lục 10 mỗi phát, shotgun 16, súng cao su 2, phun lửa 0,6 mỗi tia.', 'Lục đồ cũng ồn, tùy vật chứa: xem bảng ở mục Vật phẩm.'])}`],
+
+  ['hinh-anh', 'Thư viện hình', () => {
+    const G = [['Nhân vật', /^(player|wife|child|dog|builder|nurse|soldier|cashier|medic|scientist|refugee)/], ['Vũ khí', /^w_/], ['Đạn', /^b_/], ['Quái và boss', /^e_/], ['Vật phẩm', /^i_/], ['Vật chứa', /^c_/], ['Phòng thủ', /^(bar_|fence_|wall_|trap_|lamp|kennel)/], ['Cảnh vật', /./]];
+    const left = new Set(Object.keys(D.images));
+    const names = { w_rifle: 'Súng của lính gác', w_pan: 'Chảo của vợ', w_watergun: 'Súng nước của con', w_hammer: 'Búa của Bác Tư', ...Object.fromEntries(D.weapons.map((w) => [`w_${w.id}`, w.name])), ...Object.fromEntries(D.itemOrder.map((k) => [`i_${k}`, D.items[k].name])), ...Object.fromEntries(Object.values(D.enemies).map((e) => [e.tex, e.name])) };
+    return G.map(([t, re]) => {
+      const all = [...left].filter((k) => re.test(k));
+      all.forEach((k) => left.delete(k));
+      const ks = all.filter((k) => !/[a-z]\d?_1$/.test(k) || /^(wall|campfire)/.test(k) && k !== 'campfire_1');
+      return `<h3>${t} (${ks.length})</h3><div class="gal">${ks.map((k) => { const i = D.images[k]; return `<figure><span class="plot">${img(k, Math.max(1, Math.min(4, Math.floor(88 / Math.max(i.w, i.h)))), '')}</span><figcaption>${names[k] ? `${names[k]}<br>` : ''}<small>${k}, ${i.w}×${i.h}</small></figcaption></figure>`; }).join('')}</div>`;
+    }).join('');
+  }],
+
+  ['kiem-tra', 'Kết quả kiểm tra', () => `<h3>Kiểm tra tự động</h3><ul>${D.checks.map((c) => `<li class="${c.bad.length ? 'bad' : 'ok'}">${c.name}${c.bad.length ? `: ${esc(c.bad.join(', '))}` : ''}</li>`).join('')}</ul>
+    <h3>Chữ trong game lệch với cách hoạt động</h3>${FINDINGS.length ? table(['Chữ trong game', 'Thực tế', 'Nơi sửa'], FINDINGS.map(([a, b, c]) => [a, b, `<code>${c}</code>`])) : '<p>Đọc đối chiếu mã nguồn ngày 20/12/2026: tìm thấy 6 chỗ và đã sửa hết.</p>'}
+    <h3>Cập nhật trang này</h3><p>Trang được tạo ${esc(D.built)} từ mã nguồn. Sau khi chỉnh cân bằng, chạy <code>node tools/build-guide.mjs</code> trong thư mục game để tạo lại. Số liệu trong các bảng chỉ số tự đổi theo; lời mô tả viết tay (cách đánh, sự kiện, mục này) nằm ở <code>tools/guide/template.html</code>.</p>`],
+];
+
+// ---------- vẽ ----------
+$('#modes').innerHTML = MODES.map((m) => `<button data-m="${m}">${D.modes[m].name}</button>`).join('');
+$('#nav').innerHTML = SECTIONS.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('');
+$('#main').innerHTML = SECTIONS.map(([id, t]) => `<section id="${id}"><h2>${t}</h2><div class="body"></div></section>`).join('');
+
+function draw(first) {
+  S.day = Math.min(Math.max(1, Math.round(S.day) || 1), maxDay());
+  S.lvl = Math.max(1, Math.round(S.lvl) || 1);
+  for (const k of Object.keys(S)) store.set(k, S[k]);
+  document.querySelectorAll('#modes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === S.mode));
+  for (const i of [$('#day'), $('#dayN')]) { i.max = maxDay(); i.value = S.day; }
+  const focus = document.activeElement?.id;
+  const tops = [...document.querySelectorAll('.tall')].map((e) => e.scrollTop);
+  for (const [id, , fn, live] of SECTIONS) if (first || live) $(`#${id} .body`).innerHTML = fn();
+  document.querySelectorAll('.tall').forEach((e, i) => { e.scrollTop = tops[i] || 0; });
+  if (['lvl', 'lvl2', 'wpn'].includes(focus)) $(`#${focus}`)?.focus({ preventScroll: true });
+  filter();
+}
+
+const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+const BLOCK = '.scroll, .grid, .gal, ul';
+function filter() {
+  const q = fold($('#q').value.trim());
+  let n = 0;
+  for (const [id, title] of SECTIONS) {
+    const box = $(`#${id}`);
+    const all = !q || fold(title).includes(q);
+    let hit = 0;
+    for (const e of box.querySelectorAll('.card, figure, tbody tr, .body > ul > li')) {
+      if (e.parentElement.closest('.card')) continue;
+      e.hidden = !all && !fold(e.textContent).includes(q);
+      if (!e.hidden) hit++;
+    }
+    // đang tìm thì giấu luôn bảng, lưới và tiêu đề không còn gì bên dưới
+    let head = null;
+    for (const e of $('.body', box).children) {
+      if (e.tagName === 'H3') { head = e; e.hidden = !all; } else if (e.matches(BLOCK)) {
+        e.hidden = !all && ![...e.querySelectorAll('.card, figure, tbody tr, li')].some((x) => !x.hidden && !x.parentElement.closest('.card'));
+        if (!e.hidden && head) head.hidden = false;
+      } else e.hidden = !all;
+    }
+    box.hidden = !all && !hit;
+    if (!box.hidden) n += hit;
+  }
+  $('#state').textContent = q ? (n ? `${n} mục khớp` : 'Không có mục nào khớp') : '';
+}
+
+$('#modes').onclick = (e) => { const m = e.target.dataset.m; if (m) { S.mode = m; draw(); } };
+$('#day').oninput = (e) => { $('#dayN').value = e.target.value; };
+$('#day').onchange = $('#dayN').onchange = (e) => { S.day = +e.target.value; draw(); };
+$('#q').oninput = filter;
+// chỉ vẽ lại khi thả tay: vẽ giữa lúc kéo sẽ thay mất chính thanh trượt đang kéo
+$('#main').onchange = (e) => { const t = e.target; if (t.id === 'lvl' || t.id === 'lvl2') S.lvl = +t.value; else if (t.id === 'wpn') S.wpn = t.value; else return; draw(); };
+$('#main').oninput = (e) => { if (e.target.id === 'lvl') e.target.parentElement.querySelector('b').textContent = e.target.value; };
+draw(true);
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+
+const links = new Map([...document.querySelectorAll('#nav a')].map((a) => [a.hash.slice(1), a]));
+const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { links.forEach((a) => a.classList.remove('on')); links.get(e.target.id).classList.add('on'); } }, { rootMargin: '-90px 0px -75% 0px' });
+document.querySelectorAll('section').forEach((s) => io.observe(s));
+</script>
+</body>
+</html>

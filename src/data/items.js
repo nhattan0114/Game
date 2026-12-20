@@ -12,7 +12,7 @@ export const ITEMS = {
   shell: { name: 'Đạn shotgun', w: 0.2, desc: 'Cho shotgun.' },
   fuel: { name: 'Xăng', w: 1.5, desc: '1 can = 1 bình súng phun lửa, làm bình gas.' },
   battery: { name: 'Pin', w: 0.3, desc: 'Cho đèn pin của con và đèn pha ngoài sân (cây quái sợ ánh sáng).' },
-  sap: { name: 'Nhựa cây đột biến', w: 0.3, desc: 'Bán cho nhà khoa học ở trạm tiếp tế.' },
+  sap: { name: 'Nhựa cây đột biến', w: 0.3, desc: 'Bán hoặc chế huyết thanh ở chỗ nhà khoa học. Sinh tồn: nâng vũ khí từ cấp 6.' },
 };
 
 export const ITEM_ORDER = ['food', 'water', 'medicine', 'bandage', 'wood', 'metal', 'nails', 'parts', 'ammo', 'shell', 'fuel', 'battery', 'sap'];
