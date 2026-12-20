@@ -76,13 +76,15 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
     this.moon = !!scene.fullMoon;
     if (this.moon) hp *= MOON.hp;
     this.maxHp = this.hp = Math.round(hp * df.hp);
-    this.dmgMul = sc.dmg * df.dmg * (this.moon ? MOON.dmg : 1);
+    this.baseDmgMul = sc.dmg * df.dmg * (this.moon ? MOON.dmg : 1);
     if (this.moon) this.setTint(MOON.tint);
     this.body.setCircle(def.r, this.width / 2 - def.r, this.height / 2 - def.r);
     this.stunUntil = 0;
     this.wetUntil = 0; // ướt vì súng nước: không bắt lửa
     this.chillUntil = 0;
     this.chillMul = 1;
+    this.weakUntil = 0; // đánh yếu đi vì Lõi Băng
+    this.weakMul = 1;
     this.venom = 0; // lượng độc còn ngấm trong người (Lõi Độc)
     this.nextVenom = 0;
     this.castUntil = 0;
@@ -101,8 +103,15 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
     });
   }
 
-  /** Làm chậm tới lúc `until`; đang chậm sẵn thì giữ mức chậm mạnh hơn. */
-  chill(until, mul) {
+  /** Hệ số sát thương lúc này, mọi đòn của quái đều nhân với nó. */
+  get dmgMul() {
+    // quái đã bị xóa vẫn có thể còn khúc gỗ đang bay: lúc đó không còn scene
+    return this.baseDmgMul * (this.scene?.time.now < this.weakUntil ? this.weakMul : 1);
+  }
+
+  /** Làm chậm tới lúc `until`; đang chậm sẵn thì giữ mức chậm mạnh hơn. weak: phần sức đánh còn lại (Lõi Băng). */
+  chill(until, mul, weak = 1) {
+    if (weak < 1) { this.weakUntil = until; this.weakMul = weak; }
     this.chillMul = this.scene.time.now < this.chillUntil ? Math.min(this.chillMul, mul) : mul;
     this.chillUntil = until;
   }

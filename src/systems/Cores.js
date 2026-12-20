@@ -8,16 +8,18 @@ const dist = Phaser.Math.Distance.Between;
 const pct = (v) => `${Math.round(v * 100)}%`;
 export const CORE_MAX = 5;
 
-const slow = (r) => 0.2 + 0.06 * r;
+const slow = (r) => 0.16 + 0.05 * r;
+const weaken = (r) => 0.05 * r; // chỉ cận chiến
+const FROST_SPREAD = 45; // cận chiến: băng lan sang quái đứng gần con bị trúng
 const venom = (r) => 0.1 + 0.05 * r;
-const leech = (r) => 1 + r; // máu tối đa hút được mỗi giây
+const leech = (r) => 0.5 + 0.5 * r; // máu tối đa hút được mỗi giây
 const arcs = (r) => 1 + Math.floor(r / 2);
 const arcDmg = (r) => 0.3 + 0.05 * r;
 
 export const CORES = {
-  frost: { name: 'Lõi Băng', color: '#9ad8ff', desc: (r) => `Đòn trúng làm chậm ${pct(slow(r))} trong 1,5 giây` },
+  frost: { name: 'Lõi Băng', color: '#9ad8ff', desc: (r) => `Chậm ${pct(slow(r))} trong 1,5 giây. Cận chiến: lan rộng, quái đánh yếu đi ${pct(weaken(r))}` },
   venom: { name: 'Lõi Độc', color: '#b8f05a', desc: (r) => `Gây thêm ${pct(venom(r))} sát thương dưới dạng độc ngấm dần` },
-  leech: { name: 'Lõi Hút Máu', color: '#ff7a9a', desc: (r) => `Hồi 3% sát thương gây ra, tối đa ${leech(r)} máu mỗi giây` },
+  leech: { name: 'Lõi Hút Máu', color: '#ff7a9a', desc: (r) => `Hồi 3% sát thương gây ra, tối đa ${String(leech(r)).replace('.', ',')} máu mỗi giây` },
   spark: { name: 'Lõi Sét', color: '#ffe97a', desc: (r) => `25% phóng sét sang ${arcs(r)} quái gần đó, ${pct(arcDmg(r))} sát thương` },
 };
 
@@ -41,7 +43,7 @@ export const plantsNear = (scene, x, y, r, skip) => scene.enemies.getChildren()
   .filter((o) => o !== skip && o.active && !o.dying && !o.emerging && dist(x, y, o.x, o.y) < r + o.def.r);
 
 /** Hiệu ứng lõi khi một đòn của bạn trúng quái. */
-export function applyCore(scene, e, dmg, core) {
+export function applyCore(scene, e, dmg, core, melee = false) {
   if (!core) return;
   const { id, r } = core;
   const now = scene.time.now;
@@ -59,10 +61,11 @@ export function applyCore(scene, e, dmg, core) {
       drawArc(scene, e, o);
       scene.damageEnemy(o, dmg * arcDmg(r), 0, 0, 'player');
     }
-  } else if (!e.active || e.dying) {
-    // đã chết: băng và độc không còn tác dụng
-  } else if (id === 'frost') e.chill(now + 1500, 1 - slow(r));
-  else if (id === 'venom') e.venom += dmg * venom(r);
+  } else if (id === 'frost') {
+    // plantsNear chỉ trả về quái còn sống, gồm cả con vừa trúng
+    if (melee) for (const o of plantsNear(scene, e.x, e.y, FROST_SPREAD)) o.chill(now + 1500, 1 - slow(r), 1 - weaken(r));
+    else if (e.active && !e.dying) e.chill(now + 1500, 1 - slow(r));
+  } else if (id === 'venom' && e.active && !e.dying) e.venom += dmg * venom(r);
 }
 
 /** Một nhịp độc: rút 1/4 lượng độc còn trong người quái mỗi 0,4 giây. Trả về 0 nếu chưa tới nhịp. */

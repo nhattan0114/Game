@@ -25,6 +25,7 @@ const STAT = {
   },
   shotgun(st, t) {
     st.knockShot = 90;
+    st.dmg *= 1.3;
     if (t >= 2) st.pellets += 2;
     if (t >= 3) st.mag += 2;
   },
@@ -116,7 +117,7 @@ export function strike(scene, e, dmg, a, src, st) {
   const { id, tier } = st;
   if (id === 'axe' && tier >= 2 && e.def.heavy) dmg *= 1.3;
   scene.damageEnemy(e, dmg, a, st.knock, src);
-  applyCore(scene, e, dmg, st.core);
+  applyCore(scene, e, dmg, st.core, true);
   if (!tier) return;
   if (id === 'axe') {
     if (tier >= 3 && alive(e) && !e.def.boss && e.hp < e.maxHp * 0.15) scene.damageEnemy(e, (e.hp + 1) / e.taken, a, 0, 'crit');
@@ -210,7 +211,7 @@ export function bulletHit(scene, b, e, { src = 'player', burns = false } = {}) {
   if (!tier) return;
   if (id === 'slingshot') {
     if (tier >= 2) e.chill(now + 1500, 0.6);
-    if (tier >= 5 && Math.random() < 0.3) blast(scene, x, y, 26, dmg * 0.6, e);
+    if (tier >= 5 && Math.random() < 0.15) blast(scene, x, y, 26, dmg * 0.6, e);
   } else if (id === 'pistol') {
     const w = GS.s.weapons.pistol;
     if (tier >= 5 && e.dying && w.mag < st.mag) w.mag++;

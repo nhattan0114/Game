@@ -336,3 +336,9 @@ Mỗi đợt đều build bằng `npx vite build` (không lỗi) và chạy th�
 - **Sát thương về sau** (người chơi yêu cầu): trước đây đòn mạnh của boss ở đêm 90 mất khoảng 209 máu, trong khi máu tối đa thường chỉ 205. Nay sau đêm 30 sát thương quái tăng chậm còn 1/4 (đêm 60: 108, đêm 90: 123) và mỗi đòn không quá 60% máu tối đa của bạn. Chỉ ở Sinh tồn; áp dụng cả lên nhà, rào và đồng đội (riêng trần 60% chỉ cho bạn). Áo giáp cho bạn: để sau. Luật chọn Bản lĩnh và chuyên môn giữ nguyên.
 - **Đã thử**: sáu boss trong màn đêm (di chuyển, chiêu, đổi giai đoạn), thưởng khi hạ, thông báo, mức Thường đêm 10. **Chưa thử**: người chơi thật đánh boss.
 - **Còn lại**: Đợt 4) khu mới và xe đạp.
+
+## Vòng 22 — Cân bằng lõi, Bản lĩnh, chuyên môn (20/12/2026)
+- **Cách đo**: người chơi tự động, đêm 40, vũ khí cấp 15; bù nhìn đứng yên (sát thương, máu hút) và đợt 30–45 quái (12 lượt mỗi loại). Người chơi tự động không biết né, số đo cả đợt dao động nhiều.
+- **Đã chỉnh, chỉ ở Sinh tồn**: Lõi Hút Máu tối đa 1–3 máu/giây (trước 2–6); Lõi Băng chậm 21–41% (trước 26–50%), cận chiến thì lan 45px và làm quái đánh yếu đi 5% mỗi bậc; Nhanh tay 8% (4%); Tay thợ 20% (12%); Xạ thủ +25% (20%); Sói đơn độc +35% (20%); Kỹ sư bẫy +100%, chờ sửa 1,5 giây (+50%, 2 giây); Shotgun +30% từ cấp 5; Súng cao su cấp 40 còn 15% đá nổ (30%).
+- **Plant.dmgMul** nay là getter, vì Lõi Băng giảm sức đánh tạm thời. Quái đã bị xóa vẫn có thể còn khúc gỗ đang bay nên phải chịu được `scene` rỗng.
+- **Còn yếu**: Kỹ sư và Tay thợ. Tăng gấp đôi sát thương bẫy gần như không đổi kết quả đợt quái. Phần sửa rào chưa đo được vì người chơi tự động không sửa.

@@ -11,8 +11,8 @@ const pct = (v) => `${Math.round(v * 100)}%`;
 const MIGHT = 0.08;
 const VIGOR = 15;
 const GUARD = 0.06;
-const HASTE = 0.04;
-const CRAFT = 0.12;
+const HASTE = 0.08;
+const CRAFT = 0.2;
 const BOND = 0.1;
 
 const guardCut = (r) => 1 - 1 / (1 + grow(GUARD, r));
@@ -31,14 +31,14 @@ export const MASTERIES = {
 export const SPECS = [
   { level: 8, options: [
     { id: 'fighter', name: 'Đấu sĩ', desc: 'Cận chiến +25% sát thương. Cầm vũ khí cận chiến thì bớt 10% sát thương phải nhận.' },
-    { id: 'shooter', name: 'Xạ thủ', desc: 'Tầm xa +20% sát thương. 20% phát bắn không tốn đạn.' },
+    { id: 'shooter', name: 'Xạ thủ', desc: 'Tầm xa +25% sát thương. 20% phát bắn không tốn đạn.' },
   ] },
   { level: 16, options: [
     { id: 'leader', name: 'Chỉ huy', desc: 'Gia đình, đồng đội và lính gác +35% sát thương.' },
-    { id: 'lone', name: 'Sói đơn độc', desc: 'Bạn +20% sát thương, nhưng gia đình và đồng đội -25%.' },
+    { id: 'lone', name: 'Sói đơn độc', desc: 'Bạn +35% sát thương, nhưng gia đình và đồng đội -25%.' },
   ] },
   { level: 24, options: [
-    { id: 'engineer', name: 'Kỹ sư', desc: 'Bẫy +50% sát thương. Thời gian chờ sửa rào giảm từ 3 còn 2 giây.' },
+    { id: 'engineer', name: 'Kỹ sư', desc: 'Bẫy +100% sát thương. Thời gian chờ sửa rào giảm từ 3 còn 1,5 giây.' },
     { id: 'doctor', name: 'Thầy thuốc', desc: 'Băng gạc và thuốc hồi thêm 40%. Ban đêm tự hồi 1 máu mỗi 3 giây.' },
   ] },
 ];
@@ -66,15 +66,15 @@ export function onMastery(id, r) {
 
 // ---------- hệ số dùng trong gameplay (= 1 khi chưa có gì) ----------
 export function mightMul(melee) {
-  const spec = melee ? (hasSpec('fighter') ? 1.25 : 1) : hasSpec('shooter') ? 1.2 : 1;
-  return (1 + grow(MIGHT, m('m_might'))) * spec * (hasSpec('lone') ? 1.2 : 1);
+  const spec = melee ? (hasSpec('fighter') ? 1.25 : 1) : hasSpec('shooter') ? 1.25 : 1;
+  return (1 + grow(MIGHT, m('m_might'))) * spec * (hasSpec('lone') ? 1.35 : 1);
 }
 export const takenMul = (melee) => (1 - guardCut(m('m_guard'))) * (melee && hasSpec('fighter') ? 0.9 : 1);
 /** Nhân vào thời gian giữa hai đòn. */
 export const rateMul = () => 1 / (1 + grow(HASTE, m('m_haste')));
 export const craftMul = () => 1 + grow(CRAFT, m('m_craft'));
-export const trapSpecMul = () => (hasSpec('engineer') ? 1.5 : 1);
+export const trapSpecMul = () => (hasSpec('engineer') ? 2 : 1);
 export const allyMul = () => (1 + grow(BOND, m('m_bond'))) * (hasSpec('leader') ? 1.35 : hasSpec('lone') ? 0.75 : 1);
 export const healMul = () => (hasSpec('doctor') ? 1.4 : 1);
-export const repairWait = (ms) => (hasSpec('engineer') ? ms * (2 / 3) : ms);
+export const repairWait = (ms) => (hasSpec('engineer') ? ms / 2 : ms);
 export const freeShot = () => hasSpec('shooter') && Math.random() < 0.2;
