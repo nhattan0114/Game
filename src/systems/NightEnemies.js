@@ -395,7 +395,7 @@ export class NightEnemies {
     });
     if (e.dying) return;
     if (e.elite) e.updateElite(time, dtSec);
-    e.shadow?.setPosition(e.x, e.y + e.def.r + 11);
+    e.shadow?.setPosition(e.x, e.y + (e.def.boss ? e.height / 2 + 4 : e.def.r + 11));
     if (time < e.stunUntil) return;
     if (time < e.castUntil) { e.setVelocity(0, 0); return; }
     if (e.kind === 'root' && this.tryRootStrike(e, time)) return;

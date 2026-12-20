@@ -42,7 +42,7 @@ Debug (`?debug=1`): N kết thúc ngày/đêm · G +100 vàng · H hồi máu ·
 - Số sát thương hiện trên đầu quái (đỏ to: chí mạng) (trắng: bạn, cam: lửa, xanh: đồng đội, nâu: bẫy); HUD hiện ST / tốc độ đánh / DPS của vũ khí đang cầm.
 
 ## Cấu trúc
-- `src/art/` sprite pixel vẽ bằng code
+- `src/art/` sprite pixel vẽ bằng code; riêng boss là ảnh PNG trong `src/art/bosses/`
 - `src/vendor/pixelfx/` hiệu ứng pixel art từ [pixelfx](https://github.com/patch-gg/pixelfx) (MIT, xem LICENSE trong thư mục); `src/systems/PixelFx.js` là cầu nối chạy chúng trong Phaser (chớp nòng, tia trúng đạn, cận chiến, cây chết, axit, nổ bẫy gas, lửa trại, lục đồ/hồi máu, mưa và sương mù ban đêm, chỉ phủ ngoài nhà; tiếng mưa/gió/sấm tổng hợp trong `src/systems/Sfx.js`)
 - `src/data/` vật phẩm, vũ khí, quái, cửa hàng (chỉnh cân bằng ở đây)
 - `src/systems/` trạng thái/lưu game, người chơi, quái, bản đồ thành phố, âm thanh

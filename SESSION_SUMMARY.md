@@ -331,7 +331,7 @@ Mỗi đợt đều build bằng `npx vite build` (không lỗi) và chạy th�
 
 ## Vòng 21 — Sinh tồn, Đợt 3: boss (20/12/2026)
 - **Tham khảo** (chỉ học ý tưởng, không chép code): [overdue](https://github.com/Leonhart999/overdue) `docs/BOSS_API.md` (bảng khai báo, ngưỡng máu, giai đoạn sau phải có chiêu mới, vùng báo không nhỏ hơn vùng trúng; MIT), [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) `Tengu`, `DwarfKing` (đổi chỗ và đổi giai đoạn theo máu; GPL-3), [poke-survivors](https://github.com/giovanneluna/poke-survivors) (danh sách chiêu có hồi chiêu riêng; MIT).
-- **Bosses.js**: mỗi boss là một mục trong `BRAINS` gồm `phases`, `move`, `moves`. Thêm boss: một dòng trong `ENEMIES` (boss: true, tip), một mục trong `BRAINS`, một hình trong `buildBosses`, một chỗ trong `bossFor`. MẸ CÂY cũng chạy qua đây, số liệu giữ nguyên.
+- **Bosses.js**: mỗi boss là một mục trong `BRAINS` gồm `phases`, `move`, `moves`. Thêm boss: một dòng trong `ENEMIES` (boss: true, tip), một mục trong `BRAINS`, một ảnh trong `src/art/bosses`, một chỗ trong `bossFor`. MẸ CÂY cũng chạy qua đây, số liệu giữ nguyên.
 - **Đã cân lại khi đo**: Rễ Chúa gặm nhà chậm hơn; cầu nấm chỉ nhắm rào và lỗ thủ còn đứng, vỡ hết thì rơi ra sân. Bỏ mặc hoàn toàn (ván gỗ, rào gỗ) thì Cổ Thụ phá sập nhà sau khoảng 72 giây kể từ lúc xuất hiện, Rễ Chúa khoảng 51 giây.
 - **Sát thương về sau** (người chơi yêu cầu): trước đây đòn mạnh của boss ở đêm 90 mất khoảng 209 máu, trong khi máu tối đa thường chỉ 205. Nay sau đêm 30 sát thương quái tăng chậm còn 1/4 (đêm 60: 108, đêm 90: 123) và mỗi đòn không quá 60% máu tối đa của bạn. Chỉ ở Sinh tồn; áp dụng cả lên nhà, rào và đồng đội (riêng trần 60% chỉ cho bạn). Áo giáp cho bạn: để sau. Luật chọn Bản lĩnh và chuyên môn giữ nguyên.
 - **Đã thử**: sáu boss trong màn đêm (di chuyển, chiêu, đổi giai đoạn), thưởng khi hạ, thông báo, mức Thường đêm 10. **Chưa thử**: người chơi thật đánh boss.
@@ -342,3 +342,11 @@ Mỗi đợt đều build bằng `npx vite build` (không lỗi) và chạy th�
 - **Đã chỉnh, chỉ ở Sinh tồn**: Lõi Hút Máu tối đa 1–3 máu/giây (trước 2–6); Lõi Băng chậm 21–41% (trước 26–50%), cận chiến thì lan 45px và làm quái đánh yếu đi 5% mỗi bậc; Nhanh tay 8% (4%); Tay thợ 20% (12%); Xạ thủ +25% (20%); Sói đơn độc +35% (20%); Kỹ sư bẫy +100%, chờ sửa 1,5 giây (+50%, 2 giây); Shotgun +30% từ cấp 5; Súng cao su cấp 40 còn 15% đá nổ (30%).
 - **Plant.dmgMul** nay là getter, vì Lõi Băng giảm sức đánh tạm thời. Quái đã bị xóa vẫn có thể còn khúc gỗ đang bay nên phải chịu được `scene` rỗng.
 - **Kỹ sư và Tay thợ** (lần chỉnh hai, vì nhân đôi sát thương bẫy gần như không có tác dụng): Kỹ sư đặt được gấp đôi số bẫy (12 gai, 6 gas), mỗi lần sửa hồi thêm 50%; Tay thợ giảm hư hại rào, cửa và nhà (`sturdyMul`: cấp 1 7%, cấp 9 19%). Đo với đợt 60 quái có sửa rào: bẫy của Kỹ sư gây khoảng 52 nghìn sát thương, so với 34-38 nghìn khi không chọn.
+
+## Vòng 23 — Hình mới cho sáu boss (20/12/2026)
+- **Hình**: PNG trong `src/art/bosses`, tên file là tên texture, `BootScene` tự nạp. Thu nhỏ từ ảnh mẫu người chơi chọn (Mẹ Cây 1, Cổ Thụ 1, Rễ Chúa 2, Nấm Chúa 3, Bão Hoa 2, Cội Nguồn đủ 3 giai đoạn), ít màu và có viền đen. Hình nhìn sang phải, code tự lật.
+- **Người chơi đã chốt bản này**. Đã thử và bị loại: bản nhiều chi tiết (lệch với quái nhỏ) và bản vẽ lại cả boss lẫn quái nhỏ bằng mảng khối (xấu hơn). Quái nhỏ giữ hình cũ.
+- **Cội Nguồn phase 3** (`e_origin3`): bản thu nhỏ từ ảnh mẫu bị rối quanh mắt, nên người chơi chọn bản ghép: cánh hoa của phase 2, mắt to hơn, nền tím phẳng và xúc tu bao quanh.
+- **Đổi giai đoạn**: `updateBoss` tự đổi sang `<tex>2`, `<tex>3` nếu có. Các hình của cùng một boss phải cùng cỡ khung để vùng trúng đòn không lệch.
+- **Bão Hoa**: dải gió và hạt bồ công anh bay vòng (`wind` trong Bosses.js), lúc hút người chơi thì gió rộng và nhanh hơn.
+- **Không đổi**: bán kính trúng đòn (`r`), máu và chiêu.

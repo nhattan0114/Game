@@ -151,6 +151,42 @@ function underground(f, e, time) {
   summon(f, e, e.phase ? ['root', 'root', 'root'] : ['root', 'root']);
 }
 
+// ---------- Bão Hoa: gió xoáy quanh thân ----------
+// mỗi dải gió: độ cao so với tâm, bán kính ngang, tốc độ quay (rad/giây), góc đầu
+const GUSTS = [[-16, 44, 3.2, 0], [-4, 38, 4, 2.1], [8, 32, 4.8, 4.2], [20, 24, 5.6, 1]];
+
+/** Dải gió và hạt bồ công anh bay vòng, nửa sau khuất sau thân. Lúc hút bạn thì gió rộng và nhanh hơn. */
+function wind(f, e, time) {
+  if (!e.gusts) {
+    const back = f.scene.add.graphics();
+    const front = f.scene.add.graphics();
+    e.gusts = { back, front };
+    e.once('destroy', () => { back.destroy(); front.destroy(); });
+  }
+  const { back, front } = e.gusts;
+  back.clear().setPosition(Math.round(e.x), Math.round(e.y)).setDepth(e.depth - 1);
+  front.clear().setPosition(Math.round(e.x), Math.round(e.y)).setDepth(e.depth + 1);
+  const pull = time < (e.pullUntil || 0) ? 1.35 : 1;
+  const dot = (a, dy, rx, color, alpha, size) => {
+    const g = Math.sin(a) > 0 ? front : back;
+    g.fillStyle(color, alpha).fillRect(Math.round(Math.cos(a) * rx), Math.round(dy + Math.sin(a) * rx * 0.28), size, size);
+  };
+  for (const [dy, r, w, a0] of GUSTS) {
+    const rx = r * pull;
+    const head = a0 + (time / 1000) * w * pull;
+    for (const half of [0, Math.PI]) { // hai dải đối nhau: lúc nào cũng có một dải ở phía trước
+      for (let k = 0; k < 36; k++) dot(head + half - k * 0.05, dy, rx, k < 14 ? 0xffffff : 0x9ad8ff, 1 - (k / 36) ** 2, k < 20 ? 2 : 1);
+    }
+    // hạt bồ công anh: chùm tơ trắng và cuống nâu
+    const s = head + 1;
+    const g = Math.sin(s) > 0 ? front : back;
+    const x = Math.round(Math.cos(s) * (rx + 6));
+    const y = Math.round(dy + Math.sin(s) * rx * 0.28);
+    g.fillStyle(0xf4f4f4, 1).fillRect(x - 2, y - 2, 1, 1).fillRect(x, y - 3, 1, 2).fillRect(x + 2, y - 2, 1, 1).fillRect(x - 1, y - 1, 3, 1);
+    g.fillStyle(0xc8a070, 1).fillRect(x, y, 1, 3);
+  }
+}
+
 // ---------- bộ não ----------
 /** Tiến tới x rồi đứng lại. */
 const advance = (x) => (f, e, time, dt, speed) => {
@@ -173,7 +209,6 @@ const BRAINS = {
     start: (e) => { e.taken = 0.6; },
     onPhase: (f, e) => {
       e.taken = 1;
-      e.setTexture('e_elder2');
       f.scene.leafFx.explode(30, e.x, e.y);
       Sfx.break();
       toast(f.scene, 'Vỏ CỔ THỤ đã vỡ! Nó nổi điên, đi nhanh hơn và gọi thêm gốc cây.', '#ffcd75');
@@ -234,6 +269,7 @@ const BRAINS = {
     move: (f, e, time, dt, speed) => {
       f.moveTo(e, e.x > 310 ? 300 : 300 + Math.sin(time / 1700) * 14, MID_Y + Math.sin(time / 1500) * 62, speed * 1.5);
       e.setDepth(9100);
+      wind(f, e, time);
       const p = f.scene.player;
       if (time < (e.pullUntil || 0) && !p.dead && p.x > HOUSE_X1 + 8 && p.x < e.x - 26) p.spr.x += 42 * dt;
     },
@@ -295,6 +331,9 @@ export function updateBoss(f, e, time, dt, speed) {
     e.phase++;
     // chiêu mới mở tính giờ từ lúc đổi giai đoạn
     b.moves.forEach((m, i) => { if (m.from === e.phase) e.cds[i] = time + m.first; });
+    // giai đoạn có hình riêng: e_elder2, e_origin2, e_origin3 (cùng cỡ khung để vùng trúng đòn không lệch)
+    const tex = `${e.def.tex}${e.phase + 1}`;
+    if (f.scene.textures.exists(tex)) e.setTexture(tex);
     b.onPhase?.(f, e);
   }
   b.move(f, e, time, dt, speed);
