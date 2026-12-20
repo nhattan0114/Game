@@ -140,7 +140,7 @@ const HOW = {
   matron: [`Đứng phía sau, mỗi ${sec(D.matron.every, 1)} hồi ${pct(D.matron.heal)} máu cho tối đa ${D.matron.max} con bị thương trong tầm ${D.matron.range}.`],
 };
 const BOSS_MOVE = {
-  mother: ['Gọi 3 Dây leo bò', 'Vòng 10 bào tử tỏa mọi phía'],
+  mother: ['Gọi 2 Dây leo bò (Sinh tồn: 3)', 'Vòng 10 bào tử tỏa mọi phía'],
   elder: ['Đập đất bán kính 50, sức phá công trình 130%', 'Ném khúc gỗ vào rào hoặc cửa chính', 'Gọi 1 Gốc cây khổng lồ'],
   queen: ['Gai trồi dưới chân 1 người (giai đoạn 2: 3 người)', 'Vòng 8 bào tử'],
   shroom: ['Ném 3 cầu nấm vào vòng đỏ (giai đoạn 2: 5)', 'Thả 2 Nấm nổ', 'Vòng 12 bào tử'],
@@ -235,14 +235,14 @@ const SECTIONS = [
       <h3>Lịch boss, mức ${M().name}</h3>${table([['Đêm', 1], 'Boss', ['Máu', 1], ['Chạm thân', 1], ['Mỗi bào tử', 1], ['Vàng và KN', 1], ''], nights.map((d) => { const e = D.enemies[d.boss]; return { on: d.day === S.day, c: [d.day, `<span class="row">${plot(e.tex, 1, e.name)}<b>${e.name}</b></span>`, num(hpOf(e, d)), num(dmgOf(e.dmg, d)), num(dmgOf(5, d), 1), e.gold, d.stage ? '<span class="tag b">Cuối chặng</span>' : ''] }; }), 'tall')}
       <h3>Hình và chiêu</h3><div class="grid wide">${D.bosses.map((b) => `<article class="card"><header>${plot(b.forms, 1.5, b.name)}<div><h4>${b.name}</h4>${b.id === 'mother' ? '<span class="tag">Mọi mức</span>' : ONLY}</div></header><p>${BOSS_HOW[b.id] || ''}</p>
         <p><small>Gốc: ${num(b.hp)} máu, ${b.dmg} sát thương, tốc độ ${b.speed}, ${b.gold} vàng</small></p>
-        ${table(['Chiêu', ['Hồi chiêu', 1], 'Mở từ'], b.moves.map((m, i) => [BOSS_MOVE[b.id]?.[i] || '(chưa có mô tả)', sec(m.every, 1), m.from ? `Giai đoạn ${m.from + 1}` : 'Đầu trận']))}${b.tip ? `<p><b>Gợi ý trong game</b>: ${b.tip}</p>` : ''}</article>`).join('')}</div>`;
+        ${table(['Chiêu', ['Hồi chiêu', 1], 'Mở từ'], b.moves.map((m, i) => [BOSS_MOVE[b.id]?.[i] || '(chưa có mô tả)', sec(endless() ? m.every : m.everyNormal, 1), m.from ? `Giai đoạn ${m.from + 1}` : 'Đầu trận']))}${b.tip ? `<p><b>Gợi ý trong game</b>: ${b.tip}</p>` : ''}</article>`).join('')}</div>`;
   }, 1],
 
   ['lich-dem', 'Lịch đêm', () => {
     const types = Object.keys(COLORS).filter((t) => endless() || !D.debuts[t]);
     return `<p>Từ đêm 3, một nửa số quái dồn thành các đợt tấn công cùng lúc.${endless() ? ` Tối đa ${D.maxLive} con trên sân, số còn lại chờ tới lượt.` : ''}</p>
       <p class="key">${types.map((t) => `<span><i style="background:${COLORS[t]}"></i>${D.enemies[t].name}</span>`).join('')}</p>
-      ${table([['Đêm', 1], ['Số quái', 1], ['Đợt dồn', 1], 'Thành phần', ['Máu quái', 1], ['Sát thương', 1], ...(endless() ? [['Tinh nhuệ', 1], ['Bẫy, đồng đội', 1]] : []), 'Boss và điều mới'], D.days.slice(0, maxDay()).map((d) => ({ on: d.day === S.day, c: [d.day, d.total, d.surges || '–',
+      ${table([['Đêm', 1], ['Số quái', 1], ['Đợt dồn', 1], 'Thành phần', ['Máu quái', 1], ['Sát thương', 1], ...(endless() ? [['Tinh nhuệ', 1], ['Bẫy, đồng đội', 1]] : []), 'Boss và điều mới'], D.days.slice(0, maxDay()).map((d) => ({ on: d.day === S.day, c: [d.day, !endless() && d.day === D.maxDays ? D.finaleTotal : d.total, d.surges || '–',
         `<span class="mix">${types.filter((t) => d.mix[t]).map((t) => `<i style="width:${d.mix[t] * 100}%;background:${COLORS[t]}" title="${D.enemies[t].name} ${pct(d.mix[t])}"></i>`).join('')}</span>`, `×${num(d.hp * M().hp, 2)}`, `×${num(d.dmg * M().dmg, 2)}`, ...(endless() ? [d.elite ? pct(d.elite, 1) : '–', `×${num(d.late, 2)}`] : []),
         [d.boss ? `<span class="tag b">${D.enemies[d.boss].name}</span>` : '', d.stage ? '<span class="tag s">Hết chặng</span>' : '', ...d.news.map((n) => `<small>${n}</small>`)].filter(Boolean).join(' ')] })), 'tall')}
       ${endless() ? '<p><small>Cột “Bẫy, đồng đội”: sát thương của bẫy, Mực, đồng đội, lính gác và con được nhân thêm chừng này. Vợ thì theo cấp súng của bạn.</small></p>' : ''}`;
@@ -250,11 +250,12 @@ const SECTIONS = [
 
   ['su-kien', 'Sự kiện', () => `<h3>Theo lịch</h3>${table(['Sự kiện', 'Khi nào', 'Tác dụng'], [
     ['Đoàn tiếp tế', '4 ngày mỗi 10 ngày: ngày 2 và 4 (hoặc 3 và 5), ngày 7, ngày 9 hoặc 10', 'Trạm mở quầy hậu cần, lều quân y, nhà khoa học'],
+    ...(endless() ? [] : [['Người buôn dạo', D.traderWindows.map(([a, b]) => `một ngày trong ${a}–${b}`).join(', '), `Đứng ở một khu ngẫu nhiên, tránh ngày có đoàn tiếp tế. Mỗi chuyến ${D.offerCount} món, đổi đồ lấy đồ, mỗi món một lần`]]),
     ['Trăng rằm', 'Đêm 3 hoặc 4, và đêm 7 hoặc 8, mỗi 10 ngày', 'Quái mạnh, nhanh, biết vồ; nhiều vàng và nhựa hơn. Trời luôn quang'],
     ['Đêm boss', 'Mỗi 5 đêm', 'Một boss lúc khoảng 22:42, trời mưa giông'],
     [`Hết chặng ${ONLY}`, `Mỗi ${D.stageDays} đêm`, `Nhận 2 Lõi cây, 200 + 100 × số chặng vàng, ${Object.entries(D.stageItems).map(([k, v]) => `${v} ${itemName(k).toLowerCase()}`).join(', ')}; cả nhà hồi đầy máu`],
     ['Tin đồn về đồng đội', 'Ngày 2 và ngày 3', 'Báo chỗ của Bác Tư, rồi Cô Lan'],
-  ])}<h3>Ngẫu nhiên</h3>${table(['Sự kiện', 'Tỉ lệ hoặc điều kiện', 'Tác dụng'], [
+  ])}${endless() ? '' : `<h3>Người buôn dạo đổi gì</h3>${table(['Đưa', 'Nhận'], D.offers.map((o) => [cost(o.cost), cost(o.give)]))}`}<h3>Ngẫu nhiên</h3>${table(['Sự kiện', 'Tỉ lệ hoặc điều kiện', 'Tác dụng'], [
     ['Thời tiết đêm', 'Mưa 45%, sương mù 35%, mưa giông 20%', 'Chỉ đổi hình và tiếng, không đổi chỉ số'],
     ['Còi báo động xe', '25% khi lục xe', '+60 tiếng động'],
     ['Bầy săn mồi kéo tới', 'Thanh tiếng động đầy 100', '2–5 cây lao tới, tùy độ nguy hiểm của khu và số ngày'],
@@ -287,7 +288,7 @@ const SECTIONS = [
   ['nhan-vat', 'Nhân vật', () => {
     const x = D.xp[endless() ? 'survival' : 'easy'];
     let sum = 0;
-    return `<h3>Chỉ số cơ bản</h3>${li([`${D.start.player.maxHp} máu, tốc độ 85.`, `Băng gạc hồi ${D.bandage} máu và cầm máu, chờ ${sec(D.cooldown.bandage)}. Thuốc hồi ${D.medicine} máu và chữa ốm, chờ ${sec(D.cooldown.medicine)}.`, `Phím F sửa 30 độ bền, tốn 1 gỗ, chờ ${sec(D.cooldown.repair)}.`, 'Chảy máu: mất 1 máu mỗi 2,5 giây, sáng ra mất thêm 10.', `Ốm: giảm ${pct(1 - D.sick)} sát thương và tốc độ, mất 2 máu mỗi 6 giây, sáng ra mất 8.`, `Đói: giảm ${pct(1 - D.penalty[1])} sát thương, từ ngày thứ hai ${pct(1 - D.penalty[2])}. Khát: giảm tốc độ với cùng tỉ lệ. Mỗi bữa thiếu mất ${D.missHp} máu.`, 'Chí mạng nhân đôi sát thương.'])}
+    return `<h3>Chỉ số cơ bản</h3>${li([`${D.start.player.maxHp} máu, tốc độ 85.`, `Băng gạc hồi ${D.bandage} máu và cầm máu, chờ ${sec(D.cooldown.bandage)}. Thuốc hồi ${D.medicine} máu và chữa ốm, chờ ${sec(D.cooldown.medicine)}.`, `Phím F sửa ${endless() ? 30 : 60} độ bền, tốn 1 gỗ, chờ ${sec(D.cooldown.repair)}.`, 'Chảy máu: mất 1 máu mỗi 2,5 giây, sáng ra mất thêm 10.', `Ốm: giảm ${pct(1 - D.sick)} sát thương và tốc độ, mất 2 máu mỗi 6 giây, sáng ra mất 8.`, `Đói: giảm ${pct(1 - D.penalty[1])} sát thương, từ ngày thứ hai ${pct(1 - D.penalty[2])}. Khát: giảm tốc độ với cùng tỉ lệ. Mỗi bữa thiếu mất ${D.missHp} máu.`, 'Chí mạng nhân đôi sát thương.'])}
       <h3>Kinh nghiệm</h3><p>Hạ quái được KN bằng số vàng, lục đồ +1, qua đêm +10, mời đồng đội +15. Lên cấp thì được chọn 1 trong 3 kỹ năng. Học hết kỹ năng cần ${D.perks.reduce((a, p) => a + p.desc.length, 0)} lần chọn.</p>
       ${table([['Cấp', 1], ['KN lên cấp kế', 1], ['Cộng dồn', 1]], x.slice(0, 40).map((v, i) => [i + 1, num(v), num(sum += v)]), 'tall')}
       <h3>Kỹ năng</h3>${table(['Nhánh', 'Kỹ năng', 'Cấp 1', 'Cấp 2', 'Cấp 3'], D.perks.map((p) => [D.branches[p.branch].name, `<b>${p.name}</b>`, ...[0, 1, 2].map((i) => p.desc[i] || '–')]))}
@@ -328,9 +329,10 @@ const SECTIONS = [
   }, 1],
 
   ['thanh-pho', 'Thành phố', () => `<p>Bản đồ sinh ngẫu nhiên theo từng ván. Hình dưới là một ván mẫu, số vật chứa là trung bình nhiều ván.</p>
+    ${endless() ? '' : `<h3>Vũ khí nhặt được</h3><p>Mỗi ván xáo một lần khi bắt đầu, mỗi khu tối đa một món, cả ${Object.keys(D.finds).length} món chắc chắn có. Người ở trạm tiếp tế biết chúng ở đâu.</p>${table(['Vũ khí', 'Có thể nằm ở'], Object.entries(D.finds).map(([k, z]) => [weapon(k).name, z.map((q) => D.zones.find((o) => o.id === q).name).join(', ')]))}`}
     <div class="grid wide">${D.zones.map((z) => `<article class="card"><header><div><h4>${z.name}</h4><span class="tag ${z.danger > 1 ? 'b' : z.danger ? 'a' : ''}">Nguy hiểm ${z.danger}/3</span> <small>Sang: ${Object.values(z.exits).map((e) => D.zones.find((q) => q.id === e)?.name || 'Nhà mình').join(', ')}</small></div></header>
       <img src="${z.img}" width="592" height="592" loading="lazy" alt="Bản đồ mẫu ${z.name}" style="height:auto;border-radius:4px">
-      <p>${Object.entries(z.kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${num(v, 1)} ${D.kindNames[k].toLowerCase()}`).join(', ')}. Nụ cây ngủ: ${num(z.buds, 1)}.${z.spores ? ' Có vùng bào tử.' : ''}</p>${z.specials.length ? `<p><b>Vũ khí</b>: ${z.specials.map((k) => weapon(k)?.name || k).join(', ')}</p>` : ''}</article>`).join('')}</div>
+      <p>${Object.entries(z.kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${num(v, 1)} ${D.kindNames[k].toLowerCase()}`).join(', ')}. Nụ cây ngủ: ${num(z.buds, 1)}.${z.spores ? ' Có vùng bào tử.' : ''}</p>${endless() && z.specials.length ? `<p><b>Vũ khí</b>: ${z.specials.map((k) => weapon(k)?.name || k).join(', ')}</p>` : ''}</article>`).join('')}</div>
     <h3>Cây săn mồi ban ngày</h3><p>Mỗi ô: tối đa bao nhiêu con cùng lúc, và khoảng bao lâu có thêm một con, khi thanh tiếng động bằng 0.</p>
     ${table(['Độ nguy hiểm', 'Lúc', ...[1, 5, 10, 30].map((d) => `Ngày ${d}`)], D.hunt.flatMap((r, dz) => r.map((c, i) => [dz, ['08:00', '12:00', '15:00', '17:00'][i], ...c.map((x) => (x.max ? `${x.max} con, ${num(x.every, 1)} giây` : 'không có'))])))}
     <h3>Tiếng động</h3>${li(['Đầy 100 thì cả bầy kéo tới. Thanh tự giảm 5 mỗi giây.', 'Súng lục 10 mỗi phát, shotgun 16, súng cao su 2, phun lửa 0,6 mỗi tia.', 'Lục đồ cũng ồn, tùy vật chứa: xem bảng ở mục Vật phẩm.'])}`],

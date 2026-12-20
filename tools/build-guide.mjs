@@ -40,12 +40,12 @@ const vite = await createServer({
 });
 const load = (f) => vite.ssrLoadModule(`/src/${f}`);
 
-const [D, E, I, N, S, W, GSm, P, G, C, St, Su, Te, Fa, Co, Cd, Ra, Se, Pl, La, CM, Pre, City, Bo, Player, Gu, NT, Tr, Art] = await Promise.all([
+const [D, E, I, N, S, W, GSm, P, G, C, St, Su, Te, Fa, Co, Cd, Ra, Se, Pl, La, CM, Pre, City, Bo, Player, Gu, NT, Tr, Art, Fi, Td] = await Promise.all([
   'data/difficulty.js', 'data/enemies.js', 'data/items.js', 'data/night.js', 'data/shop.js', 'data/weapons.js',
   'systems/GameState.js', 'systems/Perks.js', 'systems/Growth.js', 'systems/Cores.js', 'systems/Stages.js', 'systems/Survival.js',
   'systems/Team.js', 'systems/Family.js', 'systems/Condition.js', 'systems/Cooldown.js', 'systems/Radio.js', 'systems/Serum.js',
   'systems/Plant.js', 'systems/NightLamps.js', 'systems/CityMap.js', 'scenes/NightPrepScene.js', 'scenes/CityScene.js',
-  'systems/Bosses.js', 'systems/Player.js', 'systems/NightGuards.js', 'systems/NightTeam.js', 'systems/WeaponTraits.js', 'art/sprites.js',
+  'systems/Bosses.js', 'systems/Player.js', 'systems/NightGuards.js', 'systems/NightTeam.js', 'systems/WeaponTraits.js', 'art/sprites.js', 'systems/Finds.js', 'systems/Trader.js',
 ].map(load));
 
 const { GS } = GSm;
@@ -154,17 +154,22 @@ function waveMix(day) {
   Math.random = real;
   return { total: wave.list.length, boss: wave.boss, surges: wave.surges, mix: Object.fromEntries(Object.entries(n).map(([k, v]) => [k, r2(v / total)])) };
 }
+fresh('survival');
 const days = range(1, LAST).map((day) => {
   const sc = E.dayScale(day);
   return { day, hp: r2(sc.hp), dmg: r2(sc.dmg), ...waveMix(day), bossHp: E.isBossNight(day) ? r2(E.bossHp(day)) : null, stage: E.isStageNight(day), elite: r2(E.eliteChance(day)), late: r2(E.lateMul(day)), news: E.evolvedOn(day) };
 });
 
+// đêm cuối của các mức có trực thăng ít quái hơn Sinh tồn
+fresh('hard');
+const finaleTotal = waveMix(GSm.MAX_DAYS).total;
+
 const bosses = Object.entries(E.ENEMIES).filter(([, d]) => d.boss).map(([id, d]) => {
   const b = Bo.__x.BRAINS[id];
-  fresh('survival', 10);
+  const every = (m, mode) => { fresh(mode, 10); return typeof m.every === 'function' ? m.every() : m.every; };
   return {
     id, ...d, phases: b.phases || [], forms: [d.tex, `${d.tex}2`, `${d.tex}3`].filter((k) => images[k]),
-    moves: b.moves.map((m) => ({ every: typeof m.every === 'function' ? m.every() : m.every, first: m.first, from: m.from || 0 })),
+    moves: b.moves.map((m) => ({ every: every(m, 'survival'), everyNormal: every(m, 'hard'), first: m.first, from: m.from || 0 })),
   };
 });
 
@@ -207,7 +212,7 @@ const DATA = {
   items: I.ITEMS, itemOrder: I.ITEM_ORDER, loot: I.LOOT_TABLES, rolls: I.LOOT_ROLLS, ammoGun: I.AMMO_GUN, kindNames: City.__x.KIND_NAMES, lootNoise: City.__x.LOOT_NOISE,
   weapons, upgrade, traitLevels: W.TRAIT_LEVELS, recipes: W.RECIPES,
   cores: Object.entries(C.CORES).map(([id, c]) => ({ id, name: c.name, color: c.color, desc: range(1, C.CORE_MAX).map(c.desc) })),
-  enemies: E.ENEMIES, skills: E.SKILLS, debuts: E.DEBUTS, puff: E.PUFF, matron: E.MATRON, elites: E.ELITES, eliteDay: E.ELITE_DAY, eliteGold: E.ELITE_GOLD, siege: E.SIEGE, maxLive: E.MAX_LIVE, stageDays: E.STAGE_DAYS, moon: Pl.MOON, days, bosses,
+  enemies: E.ENEMIES, skills: E.SKILLS, debuts: E.DEBUTS, puff: E.PUFF, matron: E.MATRON, elites: E.ELITES, eliteDay: E.ELITE_DAY, eliteGold: E.ELITE_GOLD, siege: E.SIEGE, maxLive: E.MAX_LIVE, stageDays: E.STAGE_DAYS, moon: Pl.MOON, days, finaleTotal, bosses,
   shops: Object.fromEntries(Object.entries(S.SHOPS).map(([k, s]) => [k, { ...s, goods: s.goods.map((g) => ({ ...g, prices: prices(g.price) })) }])),
   serums: Se.SERUM_ORDER.map((id) => ({ id, name: Se.SERUMS[id].name, steps: Se.SERUMS[id].cost.map((c, i) => ({ sap: c.sap, gold: prices(c.gold), desc: Se.serumDesc(id, i + 1) })) })),
   radio, wall, guardMax: Ra.GUARD_MAX, guard: Gu.__x, radioRepair: Ra.__x.REPAIR,
@@ -220,6 +225,7 @@ const DATA = {
   house: { openingMax: GSm.OPENING_MAX, openings: GSm.OPENING_NAMES, upgrade: Pre.__x.UPGRADE, spike: Pre.__x.SPIKE_COST, gas: Pre.__x.GAS_COST, kennel: Pre.__x.KENNEL_COST, flood: La.FLOOD_COST, floodMax: La.FLOOD_MAX, floodBattery: La.FLOOD_BATTERY, floodSlow: La.FLOOD_SLOW, floodDmg: La.FLOOD_DMG, wallMax: Ra.WALL_MAX },
   fence: { max: Te.FENCE_MAX, names: Te.FENCE_LVL, cost: Te.FENCE_COST, gnaw: Te.FENCE_GNAW, thorn: Te.STEEL_THORN, ...NT.__x },
   stageItems: St.__x.ITEMS, nightMs: N.NIGHT_MS, dayMs: City.__x.DAY_MS,
+  finds: Fi.FIND_POOLS, offers: Td.OFFERS, offerCount: Td.OFFER_COUNT, traderZones: Td.TRADER_ZONES, traderWindows: Td.TRADER_WINDOWS,
   zones, hunt, yard: yardImage(), images,
 };
 
@@ -242,6 +248,8 @@ check('Mọi boss trong lịch đều có bộ chiêu', [...new Set(days.map((d)
 check('Mọi vũ khí đều có cách kiếm được', W.WEAPON_ORDER.filter((k) => !GS.s.weapons[k] && !W.RECIPES[k] && !zones.some((z) => z.specials.includes(k)) && !Object.values(S.SHOPS).some((s) => s.goods.some((g) => g.weapon === k))));
 check('Vũ khí lên cấp thì sát thương mỗi giây không bao giờ giảm', weapons.flatMap((w) => MODES.flatMap((m) => w.levels[m].flatMap((s, i, a) => (i && (s.dmg * s.pellets) / s.rate < (a[i - 1].dmg * a[i - 1].pellets) / a[i - 1].rate - 1e-6 ? [`${w.name} ${m} cấp ${i + 1}`] : [])))));
 check('Các khu nối nhau hai chiều', Object.entries(CM.ZONES).flatMap(([id, z]) => Object.entries(z.exits).filter(([side, to]) => to !== 'home' && CM.ZONES[to].exits[CM.OPPOSITE[side]] !== id).map(([, to]) => `${id} → ${to}`)));
+check('Người buôn dạo chỉ đổi vật phẩm có thật', Td.OFFERS.flatMap((o) => [...Object.keys(o.cost), ...Object.keys(o.give)]).filter((k) => !I.ITEMS[k]));
+check('Khu giấu vũ khí và khu người buôn đều có thật', [...Object.values(Fi.FIND_POOLS).flat(), ...Td.TRADER_ZONES].filter((z) => !CM.ZONES[z]));
 DATA.checks = checks;
 
 const html = readFileSync(here('guide/template.html'), 'utf8')
