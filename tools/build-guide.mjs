@@ -160,9 +160,9 @@ const days = range(1, LAST).map((day) => {
   return { day, hp: r2(sc.hp), dmg: r2(sc.dmg), ...waveMix(day), bossHp: E.isBossNight(day) ? r2(E.bossHp(day)) : null, stage: E.isStageNight(day), elite: r2(E.eliteChance(day)), late: r2(E.lateMul(day)), news: E.evolvedOn(day) };
 });
 
-// đêm cuối của các mức có trực thăng ít quái hơn Sinh tồn
-fresh('hard');
-const finaleTotal = waveMix(GSm.MAX_DAYS).total;
+// đêm cuối của các mức có trực thăng ít quái hơn Sinh tồn, mỗi mức một số
+const finaleTotal = Object.fromEntries(MODES.map((m) => { fresh(m); return [m, waveMix(GSm.MAX_DAYS).total]; }));
+const moonOf = Object.fromEntries(MODES.map((m) => { fresh(m); return [m, Object.fromEntries(['hp', 'dmg', 'speed'].map((k) => [k, r2(Pl.moonMul(k))]))]; }));
 
 const bosses = Object.entries(E.ENEMIES).filter(([, d]) => d.boss).map(([id, d]) => {
   const b = Bo.__x.BRAINS[id];
@@ -212,7 +212,7 @@ const DATA = {
   items: I.ITEMS, itemOrder: I.ITEM_ORDER, loot: I.LOOT_TABLES, rolls: I.LOOT_ROLLS, ammoGun: I.AMMO_GUN, kindNames: City.__x.KIND_NAMES, lootNoise: City.__x.LOOT_NOISE,
   weapons, upgrade, traitLevels: W.TRAIT_LEVELS, recipes: W.RECIPES,
   cores: Object.entries(C.CORES).map(([id, c]) => ({ id, name: c.name, color: c.color, desc: range(1, C.CORE_MAX).map(c.desc) })),
-  enemies: E.ENEMIES, skills: E.SKILLS, debuts: E.DEBUTS, puff: E.PUFF, matron: E.MATRON, elites: E.ELITES, eliteDay: E.ELITE_DAY, eliteGold: E.ELITE_GOLD, siege: E.SIEGE, maxLive: E.MAX_LIVE, stageDays: E.STAGE_DAYS, moon: Pl.MOON, days, finaleTotal, bosses,
+  enemies: E.ENEMIES, skills: E.SKILLS, debuts: E.DEBUTS, puff: E.PUFF, matron: E.MATRON, elites: E.ELITES, eliteDay: E.ELITE_DAY, eliteGold: E.ELITE_GOLD, siege: E.SIEGE, maxLive: E.MAX_LIVE, stageDays: E.STAGE_DAYS, moon: Pl.MOON, moonOf, days, finaleTotal, bosses,
   shops: Object.fromEntries(Object.entries(S.SHOPS).map(([k, s]) => [k, { ...s, goods: s.goods.map((g) => ({ ...g, prices: prices(g.price) })) }])),
   serums: Se.SERUM_ORDER.map((id) => ({ id, name: Se.SERUMS[id].name, steps: Se.SERUMS[id].cost.map((c, i) => ({ sap: c.sap, gold: prices(c.gold), desc: Se.serumDesc(id, i + 1) })) })),
   radio, wall, guardMax: Ra.GUARD_MAX, guard: Gu.__x, radioRepair: Ra.__x.REPAIR,

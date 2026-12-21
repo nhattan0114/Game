@@ -350,3 +350,19 @@ Mỗi đợt đều build bằng `npx vite build` (không lỗi) và chạy th�
 - **Đổi giai đoạn**: `updateBoss` tự đổi sang `<tex>2`, `<tex>3` nếu có. Các hình của cùng một boss phải cùng cỡ khung để vùng trúng đòn không lệch.
 - **Bão Hoa**: dải gió và hạt bồ công anh bay vòng (`wind` trong Bosses.js), lúc hút người chơi thì gió rộng và nhanh hơn.
 - **Không đổi**: bán kính trúng đòn (`r`), máu và chiêu.
+
+## Vòng 24 — Hạ nhiệt đêm 10 và đêm trăng rằm ở mức Thường, Khó (21/12/2026)
+- **Nhánh**: `feature/can-bang-thuong-kho`, tách từ `feature/can-bang-kho`.
+- **Đêm 10** (`finale` trong `difficulty.js`): Thường và Khó còn 64 quái (trước 74); máu Mẹ Cây giảm 10% ở Thường, 20% ở Khó. Dễ giữ 74 quái, Sinh tồn giữ 82.
+- **Trăng rằm** (`moon` trong `difficulty.js`, `moonMul` trong `Plant.js`): phần máu, sát thương và tốc độ cộng thêm chỉ còn 50% ở Thường, 35% ở Khó. Vàng thưởng và cú lao vồ giữ nguyên. Dễ và Sinh tồn không đổi.
+- **Cách đo**: người chơi tự động, đêm chạy bằng code thật, ban ngày là mô hình. Bản cũ khoảng 60 ván mỗi ô, bản mới 40 ván. Tỉ lệ thắng ngay lần đầu, cũ → mới:
+
+  | Mức, tay chơi | Đêm 8 | Đêm 10 |
+  |---|---|---|
+  | Thường, giỏi | 82% → 98% | 93% → 100% |
+  | Thường, trung bình | 73% → 93% | 25% → 78% |
+  | Khó, giỏi | 78% → 83% | 38% → 70% |
+  | Khó, trung bình | 30% → 73% | 0% → 5% |
+
+- **Đã thử trong game**: số quái và máu boss đêm 10, hệ số trăng rằm ở cả bốn mức. **Chưa thử**: người chơi thật. Người chơi tự động thường dư gỗ và thuốc hơn, nên người thật có thể thấy khó hơn.
+- **Còn lại**: người trung bình ở mức Khó vẫn gần như thua đêm 10 ở lần đầu.
