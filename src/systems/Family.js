@@ -2,6 +2,7 @@
 // Cấp tăng chỉ số; cấp 3 và cấp 5 mở khả năng đặc biệt.
 import { GS } from './GameState.js';
 import { serumRank } from './Serum.js';
+import { careMul } from '../data/enemies.js';
 
 export const FAM_MAX_LVL = 5;
 export const FAM_BASE_HP = { wife: 70, child: 50, dog: 60 };
@@ -34,7 +35,7 @@ export const FAM_INFO = {
   child: {
     name: 'Con',
     how: 'Nhận KN khi giữ cửa, sửa cửa và rào, bắn súng nước, soi đèn cho cả nhà hạ quái, hoặc trốn kỹ.',
-    stat: (l) => `Giữ cửa -${Math.round(childBrace(l) * 100)}% hư hại, sửa +${10 + 3 * (l - 1)}, súng nước đẩy xa ${waterPush(l)}, trốn kỹ: gượng dậy với ${Math.round(gritHeal(l) * 100)}% máu`,
+    stat: (l) => `Giữ cửa -${Math.round(childBrace(l) * 100)}% hư hại, sửa +${childRepair(l)}, súng nước đẩy xa ${waterPush(l)}, trốn kỹ: gượng dậy với ${Math.round(gritHeal(l) * 100)}% máu`,
     ab3: 'Tiết kiệm: 1 gỗ sửa được 6 lần thay vì 4',
     ab5: `Pháo tự chế: mỗi ${CRACKER.every / 1000}s ném vào đám quái, ${CRACKER.dmg} ST và choáng. Khi trốn: đồng đội cũng gượng dậy được`,
   },
@@ -64,14 +65,15 @@ export function famLvl(key) {
   return ensure(key).lvl;
 }
 
-/** Tính lại máu tối đa theo cấp + áo giáp chó + huyết thanh gia đình; giữ tỷ lệ không đổi khi tăng. */
+/** Tính lại máu tối đa theo cấp + áo giáp chó + huyết thanh gia đình, nhân careMul theo ngày; giữ tỷ lệ không đổi khi tăng. */
 export function refreshFamilyStats() {
   const s = GS.s;
   for (const key of Object.keys(FAM_BASE_HP)) {
     const m = ensure(key);
     let max = FAM_BASE_HP[key] + HP_PER_LVL[key] * (m.lvl - 1) + 10 * serumRank('kin');
     if (key === 'dog' && s.dogGear.armor) max += 50;
-    if (max > m.maxHp) m.hp += max - m.maxHp;
+    max = Math.round(max * careMul(s.day));
+    if (max > m.maxHp && !m.down) m.hp += max - m.maxHp;
     m.maxHp = max;
     m.hp = Math.min(m.hp, max);
   }
@@ -106,7 +108,7 @@ export const wifeDmgMul = () => 1 + 0.1 * (famLvl('wife') - 1);
 export const wifeRateMul = () => 1 - 0.06 * (famLvl('wife') - 1);
 export const wifeCrit = () => famLvl('wife') >= 3 && Math.random() < 0.2;
 export const wifeDouble = () => famLvl('wife') >= 5;
-export const childRepair = () => 10 + 3 * (famLvl('child') - 1);
+export const childRepair = (l = famLvl('child')) => Math.round((10 + 3 * (l - 1)) * careMul(GS.s.day));
 export const childWoodValue = () => (famLvl('child') >= 3 ? 60 : 40);
 export const childWaterDmg = () => 2 + famLvl('child');
 export const childCracker = () => famLvl('child') >= 5;

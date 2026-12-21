@@ -2,6 +2,7 @@
 import { diff, isEndless } from '../data/difficulty.js';
 import Phaser from 'phaser';
 import { GS, OPENING_MAX } from './GameState.js';
+import { careMul } from '../data/enemies.js';
 import { BEAM } from '../art/sprites.js';
 import { NIGHT_MS, HOUSE_X1, OPENINGS } from '../data/night.js';
 import { weaponDmgMul, weaponStats } from '../data/weapons.js';
@@ -541,7 +542,7 @@ export class NightFamily {
     const fam = s.family;
     const heal = (o) => {
       if (!o || o.down || o.hp >= o.maxHp) return;
-      o.hp = Math.min(o.maxHp, o.hp + (o.hp < o.maxHp * 0.4 ? 2 : 1));
+      o.hp = Math.min(o.maxHp, o.hp + (o.hp < o.maxHp * 0.4 ? 2 : 1) * careMul(s.day));
       this.xp.child += 0.3;
     };
     if (!this.scene.player.dead) heal(s.player);

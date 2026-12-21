@@ -157,7 +157,7 @@ function waveMix(day) {
 fresh('survival');
 const days = range(1, LAST).map((day) => {
   const sc = E.dayScale(day);
-  return { day, hp: r2(sc.hp), dmg: r2(sc.dmg), ...waveMix(day), bossHp: E.isBossNight(day) ? r2(E.bossHp(day)) : null, stage: E.isStageNight(day), elite: r2(E.eliteChance(day)), late: r2(E.lateMul(day)), news: E.evolvedOn(day) };
+  return { day, hp: r2(sc.hp), dmg: r2(sc.dmg), ...waveMix(day), bossHp: E.isBossNight(day) ? r2(E.bossHp(day)) : null, stage: E.isStageNight(day), elite: r2(E.eliteChance(day)), late: r2(E.lateMul(day)), care: r2(E.careMul(day)), news: E.evolvedOn(day) };
 });
 
 // đêm cuối của các mức có trực thăng ít quái hơn Sinh tồn, mỗi mức một số

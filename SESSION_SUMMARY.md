@@ -375,3 +375,12 @@ Mỗi đợt đều build bằng `npx vite build` (không lỗi) và chạy th�
 - **Tham khảo**: [Mindustry](https://github.com/Anuken/Mindustry) `SpawnGroup.getShield` (từ một đợt mốc, giáp quái cộng đều theo số đợt; chỉ học ý tưởng, GPL-3).
 - **Đo bằng người chơi tự động** (đêm chạy bằng code thật, ban ngày là mô hình): trung bình 7 ván, thua lần đầu ở đêm 13–44 (giữa: 27), phần lớn kẹt hẳn quanh đêm 48–50; giỏi 3 ván, tới đêm 60, thua lần đầu ở đêm 53 và 58. Đã thử 3% (người trung bình kẹt sớm hơn, có ván từ đêm 25), 5% và 8% (quá gắt).
 - **Đã thử trong game**: ép và gắn lõi, giá tăng dần, máu quái các đêm 10, 15, 16, 30 (lúc thử là 3%). **Chưa thử**: người chơi thật. Sau khi vũ khí đạt cấp 40 vàng vẫn còn dư.
+
+## Vòng 26 — Sinh tồn: gia đình, đồng đội trụ được về sau (21/12/2026)
+- **Nhánh**: `feature/dong-doi-sinh-ton`, tách từ `feature/can-bang-thuong-kho`.
+- **Vì sao**: sau đêm 10 sát thương của họ tăng theo quái, nhưng máu, lượng sửa và lượng hồi đứng yên từ cấp 5.
+- **Luật mới** (`CARE`, `careMul` trong `enemies.js`): máu tối đa của vợ, con, Mực, bác Tư, cô Lan; lượng sửa của con và bác Tư; lượng hồi của cô Lan, của con khi trốn kỹ và lúc bác Tư nghỉ đều tăng bằng 60% mức tăng sát thương quái (đêm 30: ×1,42; đêm 60: ×1,57). Tới đêm 10 luôn là 1 nên Dễ, Thường, Khó không đổi. Băng gạc, thuốc và lính gác giữ nguyên.
+- **Đồng đội**: máu tối đa nay tính lại từ cấp và ngày (`refreshMates`), save cũ tự đúng khi vào màn Nhà. Người đang gục không được cộng máu khi máu tối đa tăng.
+- **Tham khảo**: [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) `DriedRose.updateRose` (tính lại máu đồng minh từ cấp mỗi lần, không cộng dồn; chỉ học ý tưởng, GPL-3).
+- **Đo bằng người chơi tự động trung bình, 50 đêm** (trước 7 ván, sau 6 ván), số người gục mỗi đêm: đêm 21–30 0,53 → 0,42; đêm 31–40 0,79 → 0,77; đêm 41–50 0,70 → 0,82 (thắng lần đầu 70% → 80%). Chênh lệch nhỏ, ít ván nên **chưa chứng minh được là họ ít gục hơn**; chắc chắn là game không dễ đi hẳn. Thử 100% (4 ván) cũng không khác rõ.
+- **Đã thử trong game**: máu, sửa, hồi ở đêm 10, 11, 30, 60 và một đoạn đêm 30. **Chưa thử**: người chơi thật.

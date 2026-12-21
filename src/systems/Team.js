@@ -1,11 +1,12 @@
 // Đồng đội tìm được khi khám phá thành phố + hàng rào ngoài sân do thợ xây dựng.
 import { GS } from './GameState.js';
+import { careMul } from '../data/enemies.js';
 
 export const MATE_MAX_LVL = 5;
 
-export const builderRepair = (l) => 12 + 3 * l;
+export const builderRepair = (l) => Math.round((12 + 3 * l) * careMul(GS.s.day));
 export const builderDmg = (l) => 12 + 4 * l;
-export const nurseHeal = (l) => 5 + l;
+export const nurseHeal = (l) => Math.round((5 + l) * careMul(GS.s.day));
 export const nurseEvery = (l) => 3600 - 200 * l;
 
 export const MATES = {
@@ -36,7 +37,19 @@ export function mate(id) {
 export const hasMate = (id) => mate(id).joined;
 export const teamSize = () => Object.keys(MATES).filter(hasMate).length;
 
+/** Tính lại máu tối đa của đồng đội theo cấp và theo ngày; phần tăng thêm cộng luôn vào máu hiện tại. */
+export function refreshMates() {
+  for (const id of Object.keys(MATES)) {
+    const m = mate(id);
+    const max = Math.round((MATES[id].hp + MATES[id].perLvl * (m.lvl - 1)) * careMul(GS.s.day));
+    if (max > m.maxHp && !m.down) m.hp += max - m.maxHp;
+    m.maxHp = max;
+    m.hp = Math.min(m.hp, max);
+  }
+}
+
 export function joinMate(id) {
+  refreshMates();
   const m = mate(id);
   Object.assign(m, { stage: 2, joined: true, down: false, hp: m.maxHp });
 }
@@ -56,8 +69,7 @@ export function matesAfterNight() {
     if (m.down) { out.push({ text: `${m.name} bị thương nặng — cần thuốc.`, color: '#ff7a9a' }); continue; }
     if (m.lvl >= MATE_MAX_LVL) continue;
     m.lvl++;
-    m.maxHp += MATES[id].perLvl;
-    m.hp = Math.min(m.maxHp, m.hp + MATES[id].perLvl);
+    refreshMates();
     out.push({ text: `★ ${m.name} lên cấp ${m.lvl}!`, color: '#ffcd75' });
   }
   return out;
