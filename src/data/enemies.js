@@ -70,13 +70,17 @@ export function evolvedOn(day) {
   return out;
 }
 
+/** Sinh tồn: từ sau ngày `day`, máu quái và boss nhân thêm `per` mỗi ngày, để vẫn theo kịp vũ khí, lõi và Bản lĩnh cộng dồn. */
+export const HARDEN = { day: 15, per: 0.02 };
+const harden = (day) => 1 + HARDEN.per * Math.max(0, day - HARDEN.day);
+
 /** Mấy đêm đầu tăng chậm, càng về sau càng dốc (đêm 10: máu ×3.4, sát thương ×2.3). */
 export function dayScale(day) {
   const n = Math.min(day, 10) - 1;
-  const late = Math.max(0, day - 10); // Sinh tồn: sau đêm 10 chỉ tăng đều, không dốc lên nữa
+  const late = Math.max(0, day - 10); // Sinh tồn: sau đêm 10 tăng đều, máu thêm harden từ đêm 16
   // máu người chơi gần như có trần, nên sau đêm 30 sát thương chỉ tăng bằng 1/4; máu quái vẫn tăng như cũ
   const dmgLate = 0.08 * Math.min(late, 20) + 0.02 * Math.max(0, late - 20);
-  return { hp: 1 + 0.16 * n + 0.012 * n * n + 0.22 * late, dmg: 1 + 0.1 * n + 0.005 * n * n + dmgLate };
+  return { hp: (1 + 0.16 * n + 0.012 * n * n + 0.22 * late) * harden(day), dmg: 1 + 0.1 * n + 0.005 * n * n + dmgLate };
 }
 /** Quái sau đêm 10 trâu gấp mấy lần đêm 10: bẫy và đồng đội (đã hết cấp để lên) mạnh theo chừng đó để không thành vô dụng. */
 export const lateMul = (day) => dayScale(Math.max(10, day)).hp / dayScale(10).hp;
@@ -90,8 +94,8 @@ export function bossFor(day) {
   if (isStageNight(day)) return ['shroom', 'storm', 'origin'][(day / STAGE_DAYS - 1) % 3];
   return ['elder', 'queen', 'mother'][(day / 5) % 3];
 }
-/** Hệ số máu boss: đêm 5 nhẹ, đêm 10 nặng, Sinh tồn mỗi lần quay lại thêm 1.2. */
-export const bossHp = (day) => (day < 10 ? 0.8 : 2.4 + 0.24 * (day - 10)) * (isStageNight(day) ? 1.5 : 1);
+/** Hệ số máu boss: đêm 5 nhẹ, đêm 10 nặng, Sinh tồn mỗi lần quay lại thêm 1.2 (chưa nhân harden). */
+export const bossHp = (day) => (day < 10 ? 0.8 : 2.4 + 0.24 * (day - 10)) * (isStageNight(day) ? 1.5 : 1) * harden(day);
 
 /** Sinh tồn: mỗi chặng 30 đêm, đêm cuối chặng gặp boss riêng, trâu gấp rưỡi (phần thưởng: systems/Stages.js). */
 export const STAGE_DAYS = 30;

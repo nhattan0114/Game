@@ -6,7 +6,7 @@ import { craftCost } from '../systems/Perks.js';
 import { Sfx } from '../systems/Sfx.js';
 import { txt, button, panel, toast } from './Panel.js';
 import { costButton, hideTip, hoverTip } from './Popup.js';
-import { CORES, coreCount, coreOf } from '../systems/Cores.js';
+import { CORES, canForge, coreCount, coreOf } from '../systems/Cores.js';
 import { openCores } from './CorePanel.js';
 
 /** Vẽ vào vị trí (x, y), khung 470×268. add: hàm thêm vào container; refresh: vẽ lại sau khi chế tạo. */
@@ -28,7 +28,7 @@ export function drawWorkbench(scene, add, x, y, refresh) {
     if (endless) {
       const core = coreOf(id);
       const b = add(button(scene, x + 404, cy, 56, 22, core ? `${CORES[core.id].name.slice(4)} ${core.r}` : 'Lõi', () => openCores(scene, id, refresh), {
-        size: 10, color: 0x24405a, hover: 0x3a6a8a, enabled: !!core || coreCount() > 0, textColor: core ? CORES[core.id].color : '#ffffff',
+        size: 10, color: 0x24405a, hover: 0x3a6a8a, enabled: !!core || coreCount() > 0 || canForge(), textColor: core ? CORES[core.id].color : '#ffffff',
       }));
       if (core) hoverTip(scene, b.bg, [`${CORES[core.id].name} bậc ${core.r}`, CORES[core.id].desc(core.r)]);
     }

@@ -211,6 +211,7 @@ const DATA = {
   built: new Date().toISOString().slice(0, 10), modes: D.DIFFS, maxDays: GSm.MAX_DAYS, last: LAST, start,
   items: I.ITEMS, itemOrder: I.ITEM_ORDER, loot: I.LOOT_TABLES, rolls: I.LOOT_ROLLS, ammoGun: I.AMMO_GUN, kindNames: City.__x.KIND_NAMES, lootNoise: City.__x.LOOT_NOISE,
   weapons, upgrade, traitLevels: W.TRAIT_LEVELS, recipes: W.RECIPES,
+  harden: E.HARDEN, forge: range(0, 5).map((n) => C.forgePrice(n)),
   cores: Object.entries(C.CORES).map(([id, c]) => ({ id, name: c.name, color: c.color, desc: range(1, C.CORE_MAX).map(c.desc) })),
   enemies: E.ENEMIES, skills: E.SKILLS, debuts: E.DEBUTS, puff: E.PUFF, matron: E.MATRON, elites: E.ELITES, eliteDay: E.ELITE_DAY, eliteGold: E.ELITE_GOLD, siege: E.SIEGE, maxLive: E.MAX_LIVE, stageDays: E.STAGE_DAYS, moon: Pl.MOON, days, finaleTotal, bosses,
   shops: Object.fromEntries(Object.entries(S.SHOPS).map(([k, s]) => [k, { ...s, goods: s.goods.map((g) => ({ ...g, prices: prices(g.price) })) }])),
