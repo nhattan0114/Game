@@ -1,5 +1,5 @@
 // Quái cây đột biến (lớp dùng chung cho thành phố và ban đêm).
-import { diff } from '../data/difficulty.js';
+import { diff, finale } from '../data/difficulty.js';
 import Phaser from 'phaser';
 import { ELITES, ELITE_GOLD, ENEMIES, SKILLS, bossHp, dayScale, skillTier } from '../data/enemies.js';
 import { Sfx } from './Sfx.js';
@@ -8,6 +8,8 @@ import { fxPlantDeath, fxThorns } from './PixelFx.js';
 
 // hệ số của cây quái trong đêm trăng rằm (gold: thưởng thêm cho xứng)
 export const MOON = { hp: 1.3, dmg: 1.2, speed: 1.2, dash: 3.2, gold: 1.5, tint: 0xd8a0ff };
+/** Hệ số trăng rằm theo mức độ: Thường và Khó chỉ cộng một phần. */
+export const moonMul = (key) => 1 + (MOON[key] - 1) * (diff().moon ?? 1);
 
 /** Vàng (và KN) nhận được khi hạ một cây. */
 export function goldOf(e) {
@@ -71,12 +73,12 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
     const sc = dayScale(day);
     const df = diff();
     let hp = def.hp * sc.hp;
-    if (def.boss) hp = def.hp * bossHp(day);
+    if (def.boss) hp = def.hp * bossHp(day) * finale(day, 'boss');
     // đêm trăng rằm: cây khỏe, nhanh, đánh đau hơn và biết lao tới vồ (xem NightScene.updateMoon)
     this.moon = !!scene.fullMoon;
-    if (this.moon) hp *= MOON.hp;
+    if (this.moon) hp *= moonMul('hp');
     this.maxHp = this.hp = Math.round(hp * df.hp);
-    this.baseDmgMul = sc.dmg * df.dmg * (this.moon ? MOON.dmg : 1);
+    this.baseDmgMul = sc.dmg * df.dmg * (this.moon ? moonMul('dmg') : 1);
     if (this.moon) this.setTint(MOON.tint);
     this.body.setCircle(def.r, this.width / 2 - def.r, this.height / 2 - def.r);
     this.stunUntil = 0;
@@ -137,7 +139,7 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
 
   speedMul(time) {
     let m = this.elite?.speed || 1;
-    if (this.moon) m *= MOON.speed;
+    if (this.moon) m *= moonMul('speed');
     if (time < this.dashUntil) m *= MOON.dash;
     if (time < this.chillUntil) m *= this.chillMul;
     return m;

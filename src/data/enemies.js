@@ -1,5 +1,5 @@
 // Quái cây đột biến — chỉ hoạt động ban đêm.
-import { isEndless } from './difficulty.js';
+import { finale } from './difficulty.js';
 
 export const ENEMIES = {
   vine: { name: 'Dây leo bò', tex: 'e_vine', hp: 22, speed: 42, dmg: 6, dps: 7, gold: 3, r: 6, aggro: 60 },
@@ -106,9 +106,9 @@ export const MAX_LIVE = 45;
 
 /** Thành phần đợt quái theo ngày. */
 export function nightWaveFor(day) {
-  // đêm 10 có 82 con (ngoài Sinh tồn chỉ 74, vì còn Mẹ Cây gọi thêm); Sinh tồn thêm 2 con mỗi đêm, tối đa 120
+  // đêm 10 có 82 con (ngoài Sinh tồn ít hơn, vì còn Mẹ Cây gọi thêm: finale ở difficulty.js); Sinh tồn thêm 2 con mỗi đêm, tối đa 120
   const full = day <= 10 ? 10 + (day - 1) * 8 : Math.min(120, 82 + (day - 10) * 2);
-  const total = day === 10 && !isEndless() ? Math.round(full * 0.9) : full;
+  const total = Math.round(full * finale(day, 'count'));
   const mix = Math.min(day, 14); // tỉ lệ các loài đứng yên từ đêm 14, kẻo về sau toàn gốc cây
   const weights = [['vine', 5]];
   if (day >= 2) weights.push(['spitter', 2 + mix * 0.4]);

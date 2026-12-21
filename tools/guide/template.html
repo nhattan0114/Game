@@ -122,7 +122,7 @@ const endless = () => !!M().endless;
 const maxDay = () => (endless() ? D.last : D.maxDays);
 const today = () => D.days[S.day - 1];
 const level = () => Math.min(S.lvl, M().weaponMax);
-const hpOf = (e, d = today()) => Math.round(e.hp * (e.boss ? d.bossHp : d.hp) * M().hp);
+const hpOf = (e, d = today()) => Math.round(e.hp * (e.boss ? d.bossHp * (d.day === D.maxDays && M().finale?.boss || 1) : d.hp) * M().hp);
 const dmgOf = (v, d = today()) => v * d.dmg * M().dmg;
 const dpsOf = (s) => (s.dmg * s.pellets * 1000) / s.rate;
 const sustained = (s) => (s.mag ? (s.mag * s.dmg * s.pellets * 1000) / (s.mag * s.rate + s.reload) : dpsOf(s));
@@ -224,7 +224,7 @@ const SECTIONS = [
         return `<article class="card"><header>${plot(forms, 3, e.name)}<div><h4>${e.name}</h4><small>Gốc: ${e.hp} máu, ${e.dmg} sát thương</small>${D.debuts[id] ? `<br><span class="tag s">Sinh tồn, từ ngày ${D.debuts[id].day}</span>` : ''}</div></header>${li(HOW[id] || [])}</article>`;
       }).join('')}</div>
       <h3>Biến thể</h3>${table(['Loại', 'Khi nào', ['Máu', 1], ['Sát thương', 1], ['Tốc độ', 1], ['Vàng', 1], 'Khác'], [
-        ['Trăng rằm', '2 đêm mỗi 10 ngày', `×${num(D.moon.hp, 2)}`, `×${num(D.moon.dmg, 2)}`, `×${num(D.moon.speed, 2)}`, `×${num(D.moon.gold, 2)}`, `Lao tới vồ nhanh gấp ${num(D.moon.dash, 1)}, rơi nhựa 35% thay vì 22%`],
+        ['Trăng rằm', '2 đêm mỗi 10 ngày', `×${num(D.moonOf[S.mode].hp, 2)}`, `×${num(D.moonOf[S.mode].dmg, 2)}`, `×${num(D.moonOf[S.mode].speed, 2)}`, `×${num(D.moon.gold, 2)}`, `Lao tới vồ nhanh gấp ${num(D.moon.dash, 1)}, rơi nhựa 35% thay vì 22%`],
         ...Object.values(D.elites).map((x) => [`Tinh nhuệ: ${x.name} ${ONLY}`, `Từ ngày ${D.eliteDay}, tỉ lệ ở mục Lịch đêm`, `×${num(x.hp, 2)}`, '×1', `×${num(x.speed || 1, 2)}`, `×${num(D.eliteGold, 2)}`, `${x.taken ? `Chỉ nhận ${pct(x.taken)} sát thương. ` : ''}${x.regen ? `Tự hồi ${pct(x.regen)} máu mỗi giây. ` : ''}Rơi thêm 1 nhựa`]),
       ])}`;
   }, 1],
@@ -242,7 +242,7 @@ const SECTIONS = [
     const types = Object.keys(COLORS).filter((t) => endless() || !D.debuts[t]);
     return `<p>Từ đêm 3, một nửa số quái dồn thành các đợt tấn công cùng lúc.${endless() ? ` Tối đa ${D.maxLive} con trên sân, số còn lại chờ tới lượt. Từ đêm ${D.harden.day + 1}, máu quái và boss tăng thêm ${pct(D.harden.per)} mỗi đêm (đã tính trong bảng).` : ''}</p>
       <p class="key">${types.map((t) => `<span><i style="background:${COLORS[t]}"></i>${D.enemies[t].name}</span>`).join('')}</p>
-      ${table([['Đêm', 1], ['Số quái', 1], ['Đợt dồn', 1], 'Thành phần', ['Máu quái', 1], ['Sát thương', 1], ...(endless() ? [['Tinh nhuệ', 1], ['Bẫy, đồng đội', 1]] : []), 'Boss và điều mới'], D.days.slice(0, maxDay()).map((d) => ({ on: d.day === S.day, c: [d.day, !endless() && d.day === D.maxDays ? D.finaleTotal : d.total, d.surges || '–',
+      ${table([['Đêm', 1], ['Số quái', 1], ['Đợt dồn', 1], 'Thành phần', ['Máu quái', 1], ['Sát thương', 1], ...(endless() ? [['Tinh nhuệ', 1], ['Bẫy, đồng đội', 1]] : []), 'Boss và điều mới'], D.days.slice(0, maxDay()).map((d) => ({ on: d.day === S.day, c: [d.day, !endless() && d.day === D.maxDays ? D.finaleTotal[S.mode] : d.total, d.surges || '–',
         `<span class="mix">${types.filter((t) => d.mix[t]).map((t) => `<i style="width:${d.mix[t] * 100}%;background:${COLORS[t]}" title="${D.enemies[t].name} ${pct(d.mix[t])}"></i>`).join('')}</span>`, `×${num(d.hp * M().hp, 2)}`, `×${num(d.dmg * M().dmg, 2)}`, ...(endless() ? [d.elite ? pct(d.elite, 1) : '–', `×${num(d.late, 2)}`] : []),
         [d.boss ? `<span class="tag b">${D.enemies[d.boss].name}</span>` : '', d.stage ? '<span class="tag s">Hết chặng</span>' : '', ...d.news.map((n) => `<small>${n}</small>`)].filter(Boolean).join(' ')] })), 'tall')}
       ${endless() ? '<p><small>Cột “Bẫy, đồng đội”: sát thương của bẫy, Mực, đồng đội, lính gác và con được nhân thêm chừng này. Vợ thì theo cấp súng của bạn.</small></p>' : ''}`;
