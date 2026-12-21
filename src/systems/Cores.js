@@ -25,6 +25,15 @@ export const CORES = {
 
 export const coreCount = () => GS.s.cores || 0;
 export const addCores = (n) => { GS.s.cores = coreCount() + n; };
+/** Giá ép thêm 1 lõi ở nhà: mỗi lần ép lại đắt hơn, để vàng và nhựa dư về sau có chỗ dùng. */
+export const forgePrice = (made = GS.s.coresMade || 0) => ({ gold: 2000 + 1000 * made, sap: 30 + 10 * made });
+export const canForge = () => GS.has(forgePrice());
+export function forgeCore() {
+  if (!GS.pay(forgePrice())) return false;
+  GS.s.coresMade = (GS.s.coresMade || 0) + 1;
+  addCores(1);
+  return true;
+}
 /** Lõi đang gắn: { id, r } hoặc null. */
 export const coreOf = (wid) => (isEndless() && GS.s.weapons[wid]?.core) || null;
 

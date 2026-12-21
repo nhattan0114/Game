@@ -25,11 +25,11 @@ export const weaponDmgMul = (lvl, step = 0.12) => 1 + 0.35 * (Math.min(lvl, 3) -
 
 /**
  * Giá nâng lên cấp lvl ở chế độ Sinh tồn (40 cấp): mỗi cấp rẻ hơn các mức khác nhưng tăng mãi,
- * và từ cấp 6 tốn thêm nhựa cây, thứ kiếm được theo số quái hạ.
+ * và từ cấp 6 tốn thêm nhựa cây, thứ kiếm được theo số quái hạ. Nhựa tăng theo bình phương cấp: cấp 40 tốn 53.
  */
 export function endlessCost(lvl) {
   const cost = { metal: 2 + Math.floor(lvl / 8), parts: 1 + Math.floor(lvl / 15) };
-  if (lvl >= 6) cost.sap = Math.floor(lvl / 4);
+  if (lvl >= 6) cost.sap = Math.floor((lvl * lvl) / 30);
   return cost;
 }
 
