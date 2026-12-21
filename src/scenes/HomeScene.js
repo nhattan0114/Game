@@ -8,7 +8,7 @@ import { ITEMS, ITEM_ORDER } from '../data/items.js';
 import { openRadio } from '../ui/RadioPanel.js';
 import { openNotice } from '../ui/Popup.js';
 import { openTeam } from '../ui/TeamPanel.js';
-import { MATES, hasMate, teamSize, debugTeam } from '../systems/Team.js';
+import { MATES, hasMate, refreshMates, teamSize, debugTeam } from '../systems/Team.js';
 import { drawWorkbench } from '../ui/Workbench.js';
 import { convoyOpen, convoyText, isFullMoon } from '../systems/Schedule.js';
 import { traderToday, itemsText } from '../systems/Trader.js';
@@ -29,6 +29,7 @@ export class HomeScene extends Phaser.Scene {
     this.registry.set('mode', 'home');
     const s = GS.s;
     refreshFamilyStats(); // save cũ chưa có cấp gia đình / tính lại máu tối đa
+    refreshMates();
     let newDay = false;
     if (!s.morningDone) {
       const night = this.registry.get('nightReport') || [];

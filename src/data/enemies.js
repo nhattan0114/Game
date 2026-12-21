@@ -85,6 +85,13 @@ export function dayScale(day) {
 /** Quái sau đêm 10 trâu gấp mấy lần đêm 10: bẫy và đồng đội (đã hết cấp để lên) mạnh theo chừng đó để không thành vô dụng. */
 export const lateMul = (day) => dayScale(Math.max(10, day)).hp / dayScale(10).hp;
 
+/**
+ * Máu tối đa, lượng sửa và lượng hồi của gia đình, đồng đội sau đêm 10 (Sinh tồn): tăng bằng `share` mức tăng sát thương quái.
+ * Thấp hơn 1 để họ vẫn cần được che chở. Tới đêm 10 luôn là 1.
+ */
+export const CARE = { share: 0.6 };
+export const careMul = (day) => 1 + CARE.share * (dayScale(Math.max(10, day)).dmg / dayScale(10).dmg - 1);
+
 /** Boss tới mỗi 5 đêm. */
 export const isBossNight = (day) => day % 5 === 0;
 export const nextBossDay = (day) => Math.ceil(day / 5) * 5;

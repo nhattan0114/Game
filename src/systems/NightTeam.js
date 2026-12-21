@@ -1,6 +1,7 @@
 // Ban đêm: thợ xây giữ hàng rào ngoài sân, y tá chăm người bị thương trong nhà.
 import Phaser from 'phaser';
 import { GS, OPENING_MAX } from './GameState.js';
+import { careMul } from '../data/enemies.js';
 import { mate, hasMate, fences, FENCE_X, FENCE_MAX, FENCE_NAMES, builderRepair, builderDmg, nurseHeal, nurseEvery } from './Team.js';
 import { repairAmount } from './Perks.js';
 import { sturdyMul } from './Growth.js';
@@ -180,7 +181,7 @@ export class NightTeam {
     if (this.bState === 'down') return;
     if (this.bState === 'rest') {
       if (this.walk(REST.x, REST.y, dt)) {
-        m.hp = Math.min(m.maxHp, m.hp + (3 * dt) / 1000);
+        m.hp = Math.min(m.maxHp, m.hp + (3 * careMul(GS.s.day) * dt) / 1000);
         if (m.hp >= m.maxHp * 0.75) { this.bState = 'work'; toast(this.scene, `${m.name} trở lại giữ rào!`, '#a7f070'); }
       }
       return;
