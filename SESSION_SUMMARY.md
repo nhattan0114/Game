@@ -350,3 +350,12 @@ Mỗi đợt đều build bằng `npx vite build` (không lỗi) và chạy th�
 - **Đổi giai đoạn**: `updateBoss` tự đổi sang `<tex>2`, `<tex>3` nếu có. Các hình của cùng một boss phải cùng cỡ khung để vùng trúng đòn không lệch.
 - **Bão Hoa**: dải gió và hạt bồ công anh bay vòng (`wind` trong Bosses.js), lúc hút người chơi thì gió rộng và nhanh hơn.
 - **Không đổi**: bán kính trúng đòn (`r`), máu và chiêu.
+
+## Vòng 25 — Sinh tồn: khó dần về sau, có chỗ dùng đồ dư (21/12/2026)
+- **Nhánh**: `feature/sinh-ton`. Trước đó súng cao su đạt cấp 40 ở đêm 15–20, 16/16 ván của người chơi tự động trung bình tới đêm 60, dư hơn 42 nghìn vàng và 2 nghìn nhựa.
+- **Máu quái và boss** (`HARDEN` trong `enemies.js`): từ đêm 16 nhân thêm 2% mỗi đêm (đêm 30: ×1,3; đêm 60: ×1,9). Bẫy, đồng đội và lính gác tự mạnh theo qua `lateMul`. Sát thương quái giữ nguyên.
+- **Giá nâng vũ khí** (`endlessCost`): nhựa là cấp² / 30 (cấp 20: 13, cấp 40: 53), trước là cấp / 4. Cấp 40 nay tới khoảng đêm 35–37.
+- **Ép lõi** (`forgePrice`, `forgeCore` trong `Cores.js`; nút trong bảng Lõi cây): lần đầu 2000 vàng + 30 nhựa, mỗi lần sau thêm 1000 vàng và 10 nhựa. Số lần đã ép lưu ở `s.coresMade`.
+- **Tham khảo**: [Mindustry](https://github.com/Anuken/Mindustry) `SpawnGroup.getShield` (từ một đợt mốc, giáp quái cộng đều theo số đợt; chỉ học ý tưởng, GPL-3).
+- **Đo bằng người chơi tự động** (đêm chạy bằng code thật, ban ngày là mô hình): trung bình 7 ván, thua lần đầu ở đêm 13–44 (giữa: 27), phần lớn kẹt hẳn quanh đêm 48–50; giỏi 3 ván, tới đêm 60, thua lần đầu ở đêm 53 và 58. Đã thử 3% (người trung bình kẹt sớm hơn, có ván từ đêm 25), 5% và 8% (quá gắt).
+- **Đã thử trong game**: ép và gắn lõi, giá tăng dần, máu quái các đêm 10, 15, 16, 30 (lúc thử là 3%). **Chưa thử**: người chơi thật. Sau khi vũ khí đạt cấp 40 vàng vẫn còn dư.

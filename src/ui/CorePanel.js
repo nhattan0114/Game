@@ -1,7 +1,7 @@
 // Bảng gắn Lõi cây vào một vũ khí (chế độ Sinh tồn). Mở từ bàn chế tạo.
 import { GS } from '../systems/GameState.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CORES, CORE_MAX, coreCount, coreOf, fitCore } from '../systems/Cores.js';
+import { CORES, CORE_MAX, canForge, coreCount, coreOf, fitCore, forgeCore, forgePrice } from '../systems/Cores.js';
 import { Sfx } from '../systems/Sfx.js';
 import { txt, button, panel } from './Panel.js';
 import { hideTip } from './Popup.js';
@@ -44,5 +44,12 @@ export function openCores(scene, wid, onChange, changed = false) {
       openCores(scene, wid, onChange, true);
     }, { size: 13, enabled: !full && coreCount() > 0, color: 0x2a5a6a, hover: 0x3a7a8a }));
   });
-  add(button(scene, 400, 412, 160, 34, 'Xong', close, { size: 14, color: 0x2d6a3a, hover: 0x3d8a4a }));
+  const price = forgePrice();
+  add(button(scene, 190, 412, 330, 34, `Ép 1 lõi: ${price.gold} vàng + ${price.sap} nhựa`, () => {
+    if (!forgeCore()) return;
+    Sfx.dawn();
+    GS.save();
+    openCores(scene, wid, onChange, true);
+  }, { size: 13, enabled: canForge(), color: 0x5a4a1e, hover: 0x7a6a2e }));
+  add(button(scene, 610, 412, 160, 34, 'Xong', close, { size: 14, color: 0x2d6a3a, hover: 0x3d8a4a }));
 }
