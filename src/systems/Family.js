@@ -33,8 +33,8 @@ export const FAM_INFO = {
   },
   child: {
     name: 'Con',
-    how: 'Nhận KN khi giữ/sửa rào, bắn súng nước, soi đèn cho cả nhà hạ quái, hoặc trốn kỹ.',
-    stat: (l) => `Giữ rào -${Math.round(childBrace(l) * 100)}% hư hại, sửa +${10 + 3 * (l - 1)}, súng nước đẩy xa ${waterPush(l)}, trốn kỹ: gượng dậy với ${Math.round(gritHeal(l) * 100)}% máu`,
+    how: 'Nhận KN khi giữ cửa, sửa cửa và rào, bắn súng nước, soi đèn cho cả nhà hạ quái, hoặc trốn kỹ.',
+    stat: (l) => `Giữ cửa -${Math.round(childBrace(l) * 100)}% hư hại, sửa +${10 + 3 * (l - 1)}, súng nước đẩy xa ${waterPush(l)}, trốn kỹ: gượng dậy với ${Math.round(gritHeal(l) * 100)}% máu`,
     ab3: 'Tiết kiệm: 1 gỗ sửa được 6 lần thay vì 4',
     ab5: `Pháo tự chế: mỗi ${CRACKER.every / 1000}s ném vào đám quái, ${CRACKER.dmg} ST và choáng. Khi trốn: đồng đội cũng gượng dậy được`,
   },

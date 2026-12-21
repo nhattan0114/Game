@@ -23,7 +23,7 @@ export const PERKS = {
   packer: { branch: 'survival', name: 'Xếp đồ khéo', max: 2, desc: (r) => `Sức chứa balo +${3 * r}` },
   scavenger: { branch: 'survival', name: 'Mắt tinh', max: 2, desc: (r) => `${25 * r}% cơ hội tìm thêm 1 món khi lục soát` },
   medic: { branch: 'survival', name: 'Sơ cứu', max: 1, desc: () => 'Băng gạc hồi thêm +10 máu, thuốc hồi thêm +20' },
-  carpenter: { branch: 'tech', name: 'Thợ mộc', max: 2, desc: (r) => `Sửa rào (phím F) hồi +${30 + 15 * r} thay vì +30` },
+  carpenter: { branch: 'tech', name: 'Thợ mộc', max: 2, desc: (r) => `Sửa rào (phím F) hồi +${repairBase() + 15 * r} thay vì +${repairBase()}` },
   trapper: { branch: 'tech', name: 'Bẫy thủ', max: 2, desc: (r) => `Bẫy gai & bình gas mạnh hơn ${40 * r}%` },
   tinker: { branch: 'tech', name: 'Khéo tay', max: 2, desc: (r) => `Chế tạo & nâng cấp vũ khí bớt ${r} nguyên liệu mỗi loại (tối thiểu 1)` },
 };
@@ -130,8 +130,10 @@ export function speedMul() {
 export function noiseMul() {
   return 1 - 0.25 * rank('quiet');
 }
+/** Độ bền gốc mỗi lần bạn sửa bằng phím F (1 gỗ). Sinh tồn giữ 30 vì còn nhân thêm Tay thợ và chuyên môn. */
+const repairBase = () => (isEndless() ? 30 : 60);
 export function repairAmount() {
-  return Math.round((30 + 15 * rank('carpenter')) * craftMul() * repairSpecMul());
+  return Math.round((repairBase() + 15 * rank('carpenter')) * craftMul() * repairSpecMul());
 }
 export function trapMul() {
   return (1 + 0.4 * rank('trapper')) * craftMul() * trapSpecMul();

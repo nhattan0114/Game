@@ -17,6 +17,8 @@ import { vineWhip, bruteSlam, WHIP_RANGE } from '../systems/Skills.js';
 import { MATES, mate, joinMate, debugTeam, teamSize } from '../systems/Team.js';
 import { takeItem, countItem } from '../systems/Inventory.js';
 import { convoyOpen, nextConvoy, convoyNotice } from '../systems/Schedule.js';
+import { placeFinds, findRumor } from '../systems/Finds.js';
+import { traderToday } from '../systems/Trader.js';
 import { addXp, noiseMul, rank } from '../systems/Perks.js';
 import { sickMul } from '../systems/Serum.js';
 import { toast, floatText, FONT } from '../ui/Panel.js';
@@ -41,7 +43,8 @@ const SHOP_PROMPT = {
 const TALK = {
   guard: [
     'Ồn ào ngoài phố là tụi cây kéo tới cả bầy đấy.',
-    'Khu phòng thí nghiệm phía đông nguy hiểm nhất. Có shotgun trong đó.',
+    'Khu phòng thí nghiệm phía đông nguy hiểm nhất.',
+    () => findRumor('shotgun', (z) => `Toán tuần tra bảo còn khẩu shotgun ở ${z}.`),
     'Đánh bằng gậy thì êm, nổ súng là cả khu nghe thấy.',
     'Sau 4 giờ chiều đừng la cà, tụi nó thức dậy cả đàn.',
   ],
@@ -49,7 +52,8 @@ const TALK = {
     'Nhà tôi bị phá mất cửa sổ dưới… gia cố đều cả ba lỗ nhé.',
     'Bẫy gas đặt ngay trước cửa là lũ cây nổ tung cả cụm.',
     'Thằng bé nhà tôi xịt súng nước là tụi cây bật lùi, hụt cả đòn.',
-    'Đồn công an phía bắc còn súng lục, nghe nói vậy.',
+    () => findRumor('pistol', (z) => `${z} còn khẩu súng lục, nghe nói vậy.`),
+    () => findRumor('axe', (z) => `Hình như có cây rìu cứu hỏa bỏ lại ở ${z}.`),
     'Lạnh quá… may còn đống lửa này.',
     'Bác thợ xây hay làm ở Khu xưởng, không biết còn sống không…',
     'Cô y tá ở nhà thuốc Khu chợ nhất quyết ở lại với người bệnh đấy.',
@@ -88,6 +92,7 @@ export class CityScene extends Phaser.Scene {
 
     const city = generateZone(s.seed, this.zoneId);
     this.city = city;
+    placeFinds(city.objects, this.zoneId);
     if (this.zoneId === 'avenue' && !convoyOpen()) {
       // hôm nay đoàn xe không tới: trạm chỉ còn một lính gác và người tị nạn
       city.npcs = city.npcs.filter((n) => !['supply', 'medic', 'science'].includes(n.shop))
@@ -200,6 +205,7 @@ export class CityScene extends Phaser.Scene {
     });
     this.setupMate(city);
     this.setupDrop(city);
+    this.setupTrader(city);
     this.barG = this.add.graphics().setDepth(19000);
     this.sporeShots = this.physics.add.group();
 
@@ -269,6 +275,8 @@ export class CityScene extends Phaser.Scene {
       this.carry.started = true;
       resetCd();
       this.game.events.emit('banner', convoyNotice());
+      const trader = traderToday();
+      if (trader) toast(this, `Hôm nay có người buôn dạo ở ${trader.zoneName}. Bấm X ngay ở cổng nhà để lấy đồ mang đi đổi.`, '#ffb84a');
       toast(this, 'Lục soát thùng, tủ, xe (phím E). Về nhà trước 18:00!', '#ffcd75');
       toast(this, 'Đi theo biển chỉ đường để sang khu khác. Tiếng động sẽ thu hút cây săn mồi!', '#c8d8ff');
     } else {
@@ -314,6 +322,23 @@ export class CityScene extends Phaser.Scene {
       if (!best || d < best.d) best = { x: px, y: py, d };
     }
     return best;
+  }
+
+  // ---------- người buôn dạo ----------
+  setupTrader(city) {
+    const today = traderToday();
+    if (today?.zone !== this.zoneId) return;
+    const at = this.freeSpot(city, 21, 15) || this.freeSpot(city, 15, 21) || this.freeSpot(city, 18, 18);
+    if (!at) return;
+    const img = this.solids.create(at.x, at.y, 'trader_0');
+    img.refreshBody();
+    img.setDepth(at.y);
+    this.tweens.add({ targets: img, y: at.y - 1, duration: 700, yoyo: true, repeat: -1 });
+    const t = this.add.text(at.x, at.y - 14, '⇄', { fontFamily: FONT, fontSize: '11px', color: '#ffb84a', stroke: '#000', strokeThickness: 2, resolution: 4 }).setOrigin(0.5).setDepth(20000);
+    this.tweens.add({ targets: t, y: t.y - 3, duration: 500, yoyo: true, repeat: -1 });
+    this.interactables.push({ type: 'trade', img });
+    city.markers.push({ x: at.x, y: at.y, color: 0xffb84a });
+    this.time.delayedCall(1200, () => { if (!this.transit) toast(this, 'Người buôn dạo đang ở khu này (dấu vàng cam trên bản đồ nhỏ).', '#ffb84a'); });
   }
 
   // ---------- thùng hàng gọi qua radio ----------
@@ -722,12 +747,16 @@ export class CityScene extends Phaser.Scene {
     else if (it.type === 'drop') this.takeDrop(it);
     else if (it.type === 'talk') this.talk(it);
     else if (it.type === 'mate') this.talkMate(it);
-    else if (it.type === 'shop') {
-      this.uiBlocking = true;
-      this.player.spr.setVelocity(0, 0);
-      this.scene.pause();
-      this.scene.launch('Shop', { shop: it.shop, bag: this.bag });
-    }
+    else if (it.type === 'trade') this.openOver('Trade', {});
+    else if (it.type === 'shop') this.openOver('Shop', { shop: it.shop });
+  }
+
+  /** Mở một bảng đè lên thành phố, thành phố tạm dừng. */
+  openOver(key, data) {
+    this.uiBlocking = true;
+    this.player.spr.setVelocity(0, 0);
+    this.scene.pause();
+    this.scene.launch(key, { ...data, bag: this.bag });
   }
 
   /** Ở cổng nhà: cất hết đồ trong balo vào kho rồi đi tiếp, mất thời gian theo mức độ. */
@@ -743,10 +772,7 @@ export class CityScene extends Phaser.Scene {
 
   openBag() {
     if (this.ending || this.transit || this.uiBlocking || this.player.dead || justResumed(this)) return;
-    this.uiBlocking = true;
-    this.player.spr.setVelocity(0, 0);
-    this.scene.pause();
-    this.scene.launch('Bag', { bag: this.bag });
+    this.openOver('Bag', { pack: !!traderToday() && this.nearestInteractable()?.type === 'home' });
   }
 
   talk(it) {
@@ -755,7 +781,7 @@ export class CityScene extends Phaser.Scene {
       n ? `Hôm nay đoàn xe không tới. Ngày ${n} quay lại nhé!` : 'Đoàn xe cuối đã rời đi rồi. Từ giờ phải tự lo thôi.',
       'Hết hàng rồi. Muốn có đồ thì đành đi lục soát mấy khu quanh đây.',
     ];
-    const lines = it.talk === 'closed' ? closed : TALK[it.talk] || ['…'];
+    const lines = (it.talk === 'closed' ? closed : TALK[it.talk] || ['…']).map((l) => (typeof l === 'function' ? l() : l)).filter(Boolean);
     const line = lines[Math.floor(Math.random() * lines.length)];
     const t = this.add.text(it.img.x, it.img.y - 14, line, {
       fontFamily: FONT, fontSize: '8px', color: '#1a1c2c', backgroundColor: '#f4f4f4', padding: { x: 3, y: 2 },
@@ -977,8 +1003,9 @@ export class CityScene extends Phaser.Scene {
     let prompt = '';
     if (it?.type === 'loot') prompt = `[E] Lục soát ${KIND_NAMES[it.o.kind]}`;
     else if (it?.type === 'drop') prompt = it.falling ? '' : '[E] Nhặt thùng hàng thả dù (chuyển thẳng về kho)';
-    else if (it?.type === 'home') prompt = `[E] Kết thúc ngày, chuẩn bị cho đêm${this.bag.weight() > 0 ? `     [F] Cất đồ rồi đi tiếp (${diff().stashMin} phút)` : ''}`;
+    else if (it?.type === 'home') prompt = `[E] Kết thúc ngày, chuẩn bị cho đêm${this.bag.weight() > 0 ? `     [F] Cất đồ rồi đi tiếp (${diff().stashMin} phút)` : ''}${traderToday() ? '     [X] Lấy đồ đi đổi' : ''}`;
     else if (it?.type === 'shop') prompt = SHOP_PROMPT[it.shop] || '[E] Mua hàng';
+    else if (it?.type === 'trade') prompt = '[E] Đổi đồ với người buôn dạo';
     else if (it?.type === 'talk') prompt = '[E] Nói chuyện';
     else if (it?.type === 'mate') prompt = this.matePrompt(it);
     this.updateMate();

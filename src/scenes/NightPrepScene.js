@@ -26,7 +26,7 @@ const WIFE_WEAPONS = [
   { id: 'shotgun', name: 'Shotgun', need: 'shotgun', note: 'Chung đạn với bạn. Hết đạn tự đổi súng cao su/chảo.' },
 ];
 const CHILD_ROLES = [
-  { id: 'repair', name: 'Giữ & sửa rào', short: 'Rào bền hơn, tự sửa', note: 'Giữ chặt rào: rào chịu ít hư hại hơn 20%+. Tự sửa rào yếu nhất (tốn gỗ).' },
+  { id: 'repair', name: 'Giữ & sửa rào', short: 'Rào bền hơn, tự sửa', get note() { return isEndless() ? 'Giữ chặt ba cửa: cửa chịu ít hư hại hơn 20%+. Tự sửa cửa yếu nhất (tốn gỗ).' : 'Giữ chặt ba cửa: cửa chịu ít hư hại hơn 20%+. Tự sửa cửa, hàng rào yếu nhất (tốn gỗ); ra sân thì có thể bị thương.'; } },
   { id: 'lamp', name: 'Soi đèn pin', short: 'Làm quái chậm và yếu đi', note: 'Tốn 1 pin/đêm. Tự rọi vào chỗ đông quái: quái bị rọi chậm 40%, nhận +25% sát thương.' },
   { id: 'water', name: 'Súng nước', short: 'Đẩy lùi, ngắt đòn quái', note: 'Không tốn gì. Tia nước xuyên cả hàng quái, tới tận hàng rào: đẩy lùi, ngắt đòn đập đất, ném gỗ, quất roi. Quái ướt không bắt lửa, kỵ súng phun lửa.' },
   { id: 'hide', name: 'Trốn kỹ', short: 'Bạn và vợ gục được cứu', note: 'Con không bị thương. Bạn và vợ mỗi người 1 lần gượng dậy khi gục, không tốn thuốc. Cả đội hồi 1 máu mỗi 2 giây (yếu máu thì hồi gấp đôi).' },

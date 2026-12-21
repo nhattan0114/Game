@@ -1,5 +1,5 @@
 // Ban đêm: vợ và con trong nhà — vợ bắn qua cửa sổ, con sửa rào / súng nước / soi đèn / trốn.
-import { diff } from '../data/difficulty.js';
+import { diff, isEndless } from '../data/difficulty.js';
 import Phaser from 'phaser';
 import { GS, OPENING_MAX } from './GameState.js';
 import { BEAM } from '../art/sprites.js';
@@ -10,6 +10,8 @@ import {
   childCracker, CRACKER, gritHeal, GRIT_PUSH, childBrace, famLvl,
 } from './Family.js';
 import { workMul, paceMul } from './Condition.js';
+import { FENCE_X, FENCE_MAX } from './Team.js';
+import { SEG_Y } from './NightTeam.js';
 import { beamHits } from './NightLamps.js';
 import { interruptCast } from './Skills.js';
 import { Sfx } from './Sfx.js';
@@ -18,6 +20,10 @@ import { toast, floatText } from '../ui/Panel.js';
 
 export const WIFE_POS = { x: 70, y: 104 };
 const CHILD_POS = { x: 40, y: 160 };
+const CHILD_IN_X = 76; // con đứng sau lỗ thủ khi vá cửa
+const CHILD_FENCE_X = FENCE_X - 14; // và sau rào khi sửa rào ngoài sân
+const CHILD_DOOR = { in: 88, out: 104, y: 144 };
+const CHILD_RUN = 75; // px mỗi giây
 const LAMP_POS = { x: 72, y: 146 }; // con cầm đèn pin đứng ngay sau cửa chính
 const LAMP_SRC = { x: 82, y: 149 }; // đầu đèn pin, gốc của luồng sáng
 
@@ -52,7 +58,7 @@ export class NightFamily {
   update(time, delta) {
     this.updateResolve(delta);
     this.updateWife(time);
-    this.updateChild(time);
+    this.updateChild(time, delta);
     this.updateCracker(time);
     this.updateWet(time);
   }
@@ -347,11 +353,13 @@ export class NightFamily {
     const child = GS.s.family.child;
     if (!childCracker() || child.down || child.role === 'hide' || time < this.nextCracker) return;
     const from = this.childPos;
+    // Sinh tồn: tầm ném vẫn tính từ chỗ đứng cũ dù con đang chạy đi vá cửa, để sức phòng thủ không đổi
+    const reach = isEndless() && child.role === 'repair' ? CHILD_POS : from;
     const foes = this.scene.enemies.getChildren().filter((e) => !e.dying && !e.emerging && e.x > HOUSE_X1);
     let best = null;
     let top = 1; // một con quái nhỏ lẻ loi thì để dành pháo
     for (const c of foes) {
-      if (Math.hypot(c.x - from.x, c.y - from.y) > CRACKER.range) continue;
+      if (Math.hypot(c.x - reach.x, c.y - reach.y) > CRACKER.range) continue;
       let score = 0;
       for (const e of foes) if (Math.hypot(e.x - c.x, e.y - c.y) < CRACKER.radius) score += e.def.heavy || e.def.boss ? 2 : 1;
       if (score > top) { top = score; best = c; }
@@ -389,37 +397,106 @@ export class NightFamily {
     }
   }
 
-  updateChild(time) {
+  /** Con có đang chạy ra sân sửa rào không (khi đó quái đánh trúng được). */
+  childOut() { return this.child.x > HOUSE_X1 + 4 && !GS.s.family.child.down; }
+
+  /** Chỗ hỏng nặng nhất con sửa được: cửa thì đứng trong nhà, rào ngoài sân chỉ khi không có quái lọt vào. */
+  childJob() {
+    const child = GS.s.family.child;
+    const { team } = this.scene;
+    const jobs = Object.entries(OPENINGS).map(([key, o]) => {
+      const st = this.scene.openingState(key);
+      return { key, st, max: OPENING_MAX[st.lvl], x: CHILD_IN_X, y: o.y + 2, tx: o.x, ty: o.y - 8, done: () => this.scene.refreshBarricades() };
+    });
+    const yard = !isEndless() && child.hp >= child.maxHp * 0.4
+      && !this.scene.nearestEnemyTo(FENCE_X, 144, 400, (e) => !e.outside && e.x < FENCE_X);
+    if (yard) {
+      team.segs.forEach((st, i) => {
+        if (!team.alive(i)) return; // rào đã đổ thì để bác Tư dựng lại
+        jobs.push({ key: `f${i}`, st, max: FENCE_MAX[st.lvl], x: CHILD_FENCE_X, y: SEG_Y[i] - 10, tx: FENCE_X, ty: SEG_Y[i] - 24, done: () => team.refresh() });
+      });
+    }
+    // đang sửa dở chỗ nào thì làm tiếp, trừ khi chỗ khác hỏng nặng hơn hẳn (đỡ chạy qua chạy lại)
+    const score = (j) => j.st.hp / j.max - (!isEndless() && j.key === this.jobKey ? 0.25 : 0);
+    const best = jobs.filter((j) => j.st.hp < j.max).sort((p, q) => score(p) - score(q))[0];
+    this.jobKey = best?.key;
+    return best;
+  }
+
+  /** Con chạy tới (x, y), ra vào nhà qua cửa chính. Trả về true khi đã tới. */
+  runTo(x, y, delta) {
+    const c = this.child;
+    const inside = c.x < CHILD_DOOR.in;
+    const crossing = inside !== (x < CHILD_DOOR.in);
+    let to = { x, y };
+    if (crossing) to = Math.abs(c.y - CHILD_DOOR.y) > 3 ? { x: inside ? CHILD_IN_X : CHILD_DOOR.out, y: CHILD_DOOR.y } : { x, y: CHILD_DOOR.y };
+    const dx = to.x - c.x;
+    const dy = to.y - c.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 1.5 && !crossing) { c.anims.stop(); c.setTexture('child_0').setFlipX(false); return true; }
+    const step = Math.min(d, (CHILD_RUN * paceMul(GS.s.family.child) * delta) / 1000);
+    c.x += (dx / (d || 1)) * step;
+    c.y += (dy / (d || 1)) * step;
+    if (Math.abs(dx) > 1) c.setFlipX(dx < 0);
+    c.anims.play('child_walk', true);
+    return false;
+  }
+
+  /** Búa trên tay con: giơ sẵn, vung một nhịp mỗi lần sửa. */
+  drawHammer(time) {
+    const c = this.child;
+    if (!this.hammer) this.hammer = this.scene.add.image(c.x, c.y, 'w_hammer').setOrigin(0.15, 0.5).setScale(0.8);
+    const k = Math.min(1, (time - (this.swingAt ?? -1e9)) / 260);
+    const rot = -0.9 + (k < 1 ? Math.sin(k * Math.PI) * 1.9 : 0);
+    const left = c.flipX;
+    c.setDepth(c.y);
+    this.childPos = { x: c.x, y: c.y };
+    this.hammer.setVisible(true).setPosition(c.x + (left ? -3 : 3), c.y + 3).setRotation(left ? Math.PI - rot : rot).setFlipY(left).setDepth(c.y + 0.5);
+  }
+
+  updateRepair(time, delta) {
     const s = GS.s;
     const child = s.family.child;
-    if (child.down || child.role === 'hide') return;
-    if (child.role === 'repair' && time - this.lastAct > 2500 / paceMul(child)) {
-      let worst = null;
-      let wf = 1;
-      for (const k of Object.keys(OPENINGS)) {
-        const st = this.scene.openingState(k);
-        const f = st.hp / OPENING_MAX[st.lvl];
-        if (f < wf) { wf = f; worst = k; }
-      }
-      if (!worst) return;
-      if (this.woodCredit <= 0) {
-        if (s.inv.wood <= 0) return;
-        s.inv.wood--;
-        this.woodCredit += childWoodValue();
-      }
-      this.lastAct = time;
-      const st = this.scene.openingState(worst);
-      const amt = Math.round(childRepair() * workMul(child));
-      st.hp = Math.min(OPENING_MAX[st.lvl], st.hp + amt);
-      this.woodCredit -= 10;
-      this.xp.child += 1;
-      floatText(this.scene, OPENINGS[worst].x, OPENINGS[worst].y - 8, `+${amt}`, '#c8a070');
-      this.scene.tweens.add({ targets: this.child, y: CHILD_POS.y - 3, duration: 100, yoyo: true });
-      this.scene.refreshBarricades();
+    const job = this.childJob();
+    const able = job && (this.woodCredit > 0 || s.inv.wood > 0);
+    const there = able ? this.runTo(job.x, job.y, delta) : this.runTo(CHILD_POS.x, CHILD_POS.y, delta);
+    this.drawHammer(time);
+    // Sinh tồn giữ nhịp sửa cũ: chạy chỉ là hình ảnh, không làm chậm việc
+    if (!able || (!there && !isEndless()) || time - this.lastAct <= 2500 / paceMul(child)) return;
+    if (this.woodCredit <= 0) {
+      s.inv.wood--;
+      this.woodCredit += childWoodValue();
     }
+    this.lastAct = time;
+    this.swingAt = time;
+    const amt = Math.round(childRepair() * workMul(child));
+    job.st.hp = Math.min(job.max, job.st.hp + amt);
+    this.woodCredit -= 10;
+    this.xp.child += 1;
+    Sfx.repair();
+    this.scene.dirtFx.explode(3, job.tx, job.ty + 8);
+    floatText(this.scene, job.tx, job.ty, `+${amt}`, '#c8a070');
+    job.done();
+  }
+
+  updateChild(time, delta) {
+    const child = GS.s.family.child;
+    if (child.down) {
+      this.hammer?.setVisible(false);
+      if (this.childPos.x > HOUSE_X1) this.carryIn();
+      return;
+    }
+    if (child.role === 'repair') this.updateRepair(time, delta);
     if (child.role === 'water' && time - this.lastAct > 2200 / paceMul(child)) {
       if (this.squirt(time)) this.lastAct = time;
     }
+  }
+
+  /** Con gục ngoài sân: được bế vào nhà. */
+  carryIn() {
+    this.childPos = CHILD_POS;
+    this.child.anims.stop();
+    this.scene.tweens.add({ targets: this.child, x: CHILD_POS.x, y: CHILD_POS.y, duration: 900 });
   }
 
   /** Con trốn kỹ: người này còn lượt gượng dậy đêm nay không (cấp 5 mới tính đồng đội). */
@@ -481,7 +558,7 @@ export class NightFamily {
       g.fillStyle(m.down ? 0x666666 : col, 1).fillRect(x - 7.5, y + 0.5, m.down ? 15 : 15 * Math.max(0, m.hp / m.maxHp), 2);
     };
     bar(WIFE_POS.x, WIFE_POS.y - 13, fam.wife, 0xe07ab0);
-    if (fam.child.role !== 'hide') bar(this.childPos.x, this.childPos.y - (this.lampImg ? 14 : 4), fam.child, 0x73eff7);
+    if (fam.child.role !== 'hide') bar(this.childPos.x, this.childPos.y - (this.lampImg || this.hammer ? 14 : 4), fam.child, 0x73eff7);
     if (this.scene.dog.spr.visible) bar(this.scene.dog.x, this.scene.dog.y - 4, fam.dog, 0xa7f070);
   }
 }

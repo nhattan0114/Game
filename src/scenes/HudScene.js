@@ -11,6 +11,7 @@ import { pendingSpec } from '../systems/Growth.js';
 import { playerDebuffs } from '../systems/Condition.js';
 import { cdLeft, cdSec } from '../systems/Cooldown.js';
 import { convoyOpen } from '../systems/Schedule.js';
+import { traderToday } from '../systems/Trader.js';
 
 export class HudScene extends Phaser.Scene {
   constructor() { super('Hud'); }
@@ -222,11 +223,13 @@ export class HudScene extends Phaser.Scene {
         g.lineBetween(a.x + cw / 2, a.y + ch / 2, b.x + cw / 2, b.y + ch / 2);
       }
     }
+    const trader = traderToday();
     for (const c of zm.cells) {
       const p = pos(c);
       const fill = c.id === zm.current ? 0xffcd75 : c.id === 'home' ? 0x38b764 : [0x3a4a66, 0x4a4a3a, 0x5a3a3a, 0x6a2a4a][c.danger || 0];
       g.fillStyle(fill, 1).fillRect(p.x, p.y, cw, ch);
       if (c.id === 'avenue' && convoyOpen()) g.lineStyle(3, 0xa7f070, 1).strokeRect(p.x, p.y, cw, ch);
+      else if (c.id === trader?.zone) g.lineStyle(3, 0xffb84a, 1).strokeRect(p.x, p.y, cw, ch);
       else g.lineStyle(1, 0x0b0d12, 1).strokeRect(p.x, p.y, cw, ch);
     }
     zm.cells.forEach((c, i) => {
@@ -236,7 +239,7 @@ export class HudScene extends Phaser.Scene {
         .setPosition(p.x + cw / 2, p.y + ch / 2).setVisible(true);
     });
     setTxt(this.zoneText, zm.title);
-    setTxt(this.zoneLegend, `${convoyOpen() ? 'Viền xanh sáng: đoàn tiếp tế\n' : ''}Vàng: đang ở · Xanh: nhà\nÔ càng đỏ càng nguy hiểm\n[Tab] ẩn/hiện bản đồ`);
+    setTxt(this.zoneLegend, `${convoyOpen() ? 'Viền xanh sáng: đoàn tiếp tế\n' : trader ? 'Viền cam: người buôn dạo\n' : ''}Vàng: đang ở · Xanh: nhà\nÔ càng đỏ càng nguy hiểm\n[Tab] ẩn/hiện bản đồ`);
   }
 }
 
