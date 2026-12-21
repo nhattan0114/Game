@@ -384,3 +384,9 @@ Mỗi đợt đều build bằng `npx vite build` (không lỗi) và chạy th�
 - **Tham khảo**: [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) `DriedRose.updateRose` (tính lại máu đồng minh từ cấp mỗi lần, không cộng dồn; chỉ học ý tưởng, GPL-3).
 - **Đo bằng người chơi tự động trung bình, 50 đêm** (trước 7 ván, sau 6 ván), số người gục mỗi đêm: đêm 21–30 0,53 → 0,42; đêm 31–40 0,79 → 0,77; đêm 41–50 0,70 → 0,82 (thắng lần đầu 70% → 80%). Chênh lệch nhỏ, ít ván nên **chưa chứng minh được là họ ít gục hơn**; chắc chắn là game không dễ đi hẳn. Thử 100% (4 ván) cũng không khác rõ.
 - **Đã thử trong game**: máu, sửa, hồi ở đêm 10, 11, 30, 60 và một đoạn đêm 30. **Chưa thử**: người chơi thật.
+
+## Vòng 27 — Sinh tồn: có người buôn dạo và vũ khí ngẫu nhiên (21/12/2026)
+- **Nhánh**: `feature/buon-dao-sinh-ton`, tách từ `develop`. Người chơi yêu cầu cho giống các mức khác.
+- **Người buôn dạo** (`Trader.js`): lịch lặp mỗi 10 ngày theo `CYCLE`, `cycleOf` của `Schedule.js`, mỗi chu kỳ 3 chuyến, luôn tránh ngày đoàn tiếp tế. Mỗi chu kỳ gieo riêng nên ngày, khu và hàng khác nhau. 10 ngày đầu giữ nguyên lịch cũ. Ván Sinh tồn đang chơi dở cũng có.
+- **Vũ khí nhặt được**: `randomFinds` nay bật cho mọi ván mới; ván đã lưu từ trước giữ chỗ cố định.
+- **Đã thử**: 400 hạt giống × 100 ngày (đủ 3 chuyến mỗi chu kỳ, không trùng đoàn tiếp tế, đủ 3 món); vũ khí đặt đúng khu; trong game ở ngày 22: thông báo, người buôn đứng ở khu, đổi đồ. **Chưa đo**: ảnh hưởng tới độ khó của Sinh tồn.

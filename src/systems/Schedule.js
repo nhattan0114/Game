@@ -4,8 +4,8 @@ import { GS, MAX_DAYS } from './GameState.js';
 import { isEndless } from '../data/difficulty.js';
 
 // Lịch lặp lại mỗi 10 ngày; các mức Dễ/Thường/Khó chỉ chơi hết chu kỳ đầu.
-const CYCLE = 10;
-const cycleOf = (day) => Math.floor((day - 1) / CYCLE);
+export const CYCLE = 10;
+export const cycleOf = (day) => Math.floor((day - 1) / CYCLE);
 const roll = (salt, k) => rng(((GS.s.seed ^ salt) + k * 7919) >>> 0);
 
 /** Các ngày đoàn xe tiếp tế có mặt ở Đại lộ: 4 ngày mỗi chu kỳ, luôn có một chuyến trước mỗi đêm boss (5 và 10). */

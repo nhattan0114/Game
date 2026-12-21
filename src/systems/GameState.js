@@ -60,8 +60,8 @@ export const GS = {
   muted: false,
 
   newGame(diff = 'easy') {
-    // vũ khí trong thành phố đổi chỗ mỗi ván (systems/Finds.js); Sinh tồn và save cũ giữ chỗ cố định
-    this.s = { ...defaultState(), diff, randomFinds: diff !== 'survival' };
+    // vũ khí trong thành phố đổi chỗ mỗi ván (systems/Finds.js); save cũ giữ chỗ cố định
+    this.s = { ...defaultState(), diff, randomFinds: true };
     this.save();
   },
   hasSave() {

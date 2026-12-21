@@ -250,12 +250,12 @@ const SECTIONS = [
 
   ['su-kien', 'Sự kiện', () => `<h3>Theo lịch</h3>${table(['Sự kiện', 'Khi nào', 'Tác dụng'], [
     ['Đoàn tiếp tế', '4 ngày mỗi 10 ngày: ngày 2 và 4 (hoặc 3 và 5), ngày 7, ngày 9 hoặc 10', 'Trạm mở quầy hậu cần, lều quân y, nhà khoa học'],
-    ...(endless() ? [] : [['Người buôn dạo', D.traderWindows.map(([a, b]) => `một ngày trong ${a}–${b}`).join(', '), `Đứng ở một khu ngẫu nhiên, tránh ngày có đoàn tiếp tế. Mỗi chuyến ${D.offerCount} món, đổi đồ lấy đồ, mỗi món một lần`]]),
+    ['Người buôn dạo', D.traderWindows.map(([a, b]) => `một ngày trong ${a}–${b}`).join(', ') + (endless() ? '; lặp lại mỗi 10 ngày' : ''), `Đứng ở một khu ngẫu nhiên, tránh ngày có đoàn tiếp tế. Mỗi chuyến ${D.offerCount} món, đổi đồ lấy đồ, mỗi món một lần`],
     ['Trăng rằm', 'Đêm 3 hoặc 4, và đêm 7 hoặc 8, mỗi 10 ngày', 'Quái mạnh, nhanh, biết vồ; nhiều vàng và nhựa hơn. Trời luôn quang'],
     ['Đêm boss', 'Mỗi 5 đêm', 'Một boss lúc khoảng 22:42, trời mưa giông'],
     [`Hết chặng ${ONLY}`, `Mỗi ${D.stageDays} đêm`, `Nhận 2 Lõi cây, 200 + 100 × số chặng vàng, ${Object.entries(D.stageItems).map(([k, v]) => `${v} ${itemName(k).toLowerCase()}`).join(', ')}; cả nhà hồi đầy máu`],
     ['Tin đồn về đồng đội', 'Ngày 2 và ngày 3', 'Báo chỗ của Bác Tư, rồi Cô Lan'],
-  ])}${endless() ? '' : `<h3>Người buôn dạo đổi gì</h3>${table(['Đưa', 'Nhận'], D.offers.map((o) => [cost(o.cost), cost(o.give)]))}`}<h3>Ngẫu nhiên</h3>${table(['Sự kiện', 'Tỉ lệ hoặc điều kiện', 'Tác dụng'], [
+  ])}<h3>Người buôn dạo đổi gì</h3>${table(['Đưa', 'Nhận'], D.offers.map((o) => [cost(o.cost), cost(o.give)]))}<h3>Ngẫu nhiên</h3>${table(['Sự kiện', 'Tỉ lệ hoặc điều kiện', 'Tác dụng'], [
     ['Thời tiết đêm', 'Mưa 45%, sương mù 35%, mưa giông 20%', 'Chỉ đổi hình và tiếng, không đổi chỉ số'],
     ['Còi báo động xe', '25% khi lục xe', '+60 tiếng động'],
     ['Bầy săn mồi kéo tới', 'Thanh tiếng động đầy 100', '2–5 cây lao tới, tùy độ nguy hiểm của khu và số ngày'],
@@ -329,10 +329,10 @@ const SECTIONS = [
   }, 1],
 
   ['thanh-pho', 'Thành phố', () => `<p>Bản đồ sinh ngẫu nhiên theo từng ván. Hình dưới là một ván mẫu, số vật chứa là trung bình nhiều ván.</p>
-    ${endless() ? '' : `<h3>Vũ khí nhặt được</h3><p>Mỗi ván xáo một lần khi bắt đầu, mỗi khu tối đa một món, cả ${Object.keys(D.finds).length} món chắc chắn có. Người ở trạm tiếp tế biết chúng ở đâu.</p>${table(['Vũ khí', 'Có thể nằm ở'], Object.entries(D.finds).map(([k, z]) => [weapon(k).name, z.map((q) => D.zones.find((o) => o.id === q).name).join(', ')]))}`}
+    <h3>Vũ khí nhặt được</h3><p>Mỗi ván xáo một lần khi bắt đầu, mỗi khu tối đa một món, cả ${Object.keys(D.finds).length} món chắc chắn có. Người ở trạm tiếp tế biết chúng ở đâu.</p>${table(['Vũ khí', 'Có thể nằm ở'], Object.entries(D.finds).map(([k, z]) => [weapon(k).name, z.map((q) => D.zones.find((o) => o.id === q).name).join(', ')]))}
     <div class="grid wide">${D.zones.map((z) => `<article class="card"><header><div><h4>${z.name}</h4><span class="tag ${z.danger > 1 ? 'b' : z.danger ? 'a' : ''}">Nguy hiểm ${z.danger}/3</span> <small>Sang: ${Object.values(z.exits).map((e) => D.zones.find((q) => q.id === e)?.name || 'Nhà mình').join(', ')}</small></div></header>
       <img src="${z.img}" width="592" height="592" loading="lazy" alt="Bản đồ mẫu ${z.name}" style="height:auto;border-radius:4px">
-      <p>${Object.entries(z.kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${num(v, 1)} ${D.kindNames[k].toLowerCase()}`).join(', ')}. Nụ cây ngủ: ${num(z.buds, 1)}.${z.spores ? ' Có vùng bào tử.' : ''}</p>${endless() && z.specials.length ? `<p><b>Vũ khí</b>: ${z.specials.map((k) => weapon(k)?.name || k).join(', ')}</p>` : ''}</article>`).join('')}</div>
+      <p>${Object.entries(z.kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${num(v, 1)} ${D.kindNames[k].toLowerCase()}`).join(', ')}. Nụ cây ngủ: ${num(z.buds, 1)}.${z.spores ? ' Có vùng bào tử.' : ''}</p></article>`).join('')}</div>
     <h3>Cây săn mồi ban ngày</h3><p>Mỗi ô: tối đa bao nhiêu con cùng lúc, và khoảng bao lâu có thêm một con, khi thanh tiếng động bằng 0.</p>
     ${table(['Độ nguy hiểm', 'Lúc', ...[1, 5, 10, 30].map((d) => `Ngày ${d}`)], D.hunt.flatMap((r, dz) => r.map((c, i) => [dz, ['08:00', '12:00', '15:00', '17:00'][i], ...c.map((x) => (x.max ? `${x.max} con, ${num(x.every, 1)} giây` : 'không có'))])))}
     <h3>Tiếng động</h3>${li(['Đầy 100 thì cả bầy kéo tới. Thanh tự giảm 5 mỗi giây.', 'Súng lục 10 mỗi phát, shotgun 16, súng cao su 2, phun lửa 0,6 mỗi tia.', 'Lục đồ cũng ồn, tùy vật chứa: xem bảng ở mục Vật phẩm.'])}`],
