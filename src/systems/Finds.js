@@ -4,7 +4,7 @@ import { rng } from '../art/PixelArt.js';
 import { GS } from './GameState.js';
 import { ZONES } from './CityMap.js';
 
-/** Chỗ cũ: dùng cho Sinh tồn và những ván lưu trước khi có tính năng này. */
+/** Chỗ cũ: dùng cho những ván lưu trước khi có tính năng này. */
 export const FIXED_FINDS = { bat: 'residential', axe: 'hardware', pistol: 'police', shotgun: 'lab' };
 /** Các khu mỗi món có thể xuất hiện. Súng lục không vào Phòng thí nghiệm vì cả nhà cần nó sớm. */
 export const FIND_POOLS = {

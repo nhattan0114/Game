@@ -1,15 +1,14 @@
-// Người buôn dạo: mỗi ván ghé thành phố 3 ngày, đứng ở một khu ngẫu nhiên, chỉ đổi đồ lấy đồ.
+// Người buôn dạo: ghé thành phố 3 ngày mỗi 10 ngày (Sinh tồn: lặp lại mãi), đứng ở một khu ngẫu nhiên, chỉ đổi đồ lấy đồ.
 // Lịch và hàng suy ra từ hạt giống của save nên tải lại không đổi được. Cách khai báo "giá / phần thưởng"
 // tham khảo người du mục trong A Dark Room (github.com/doublespeakgames/adarkroom).
 import { rng } from '../art/PixelArt.js';
-import { GS, MAX_DAYS } from './GameState.js';
+import { GS } from './GameState.js';
 import { ITEMS } from '../data/items.js';
-import { isEndless } from '../data/difficulty.js';
 import { ZONES } from './CityMap.js';
-import { convoyOpen } from './Schedule.js';
+import { CYCLE, convoyOpen, cycleOf } from './Schedule.js';
 
 export const TRADER_ZONES = ['residential', 'police', 'park', 'market', 'hardware'];
-/** Mỗi khoảng ngày có đúng một chuyến, luôn tránh ngày trạm tiếp tế mở. Chuyến cuối kịp cho đêm 10. */
+/** Mỗi khoảng ngày trong chu kỳ có đúng một chuyến, luôn tránh ngày trạm tiếp tế mở. Chuyến cuối kịp cho đêm boss. */
 export const TRADER_WINDOWS = [[2, 4], [5, 6], [8, 9]];
 export const OFFER_COUNT = 3;
 export const OFFERS = [
@@ -24,23 +23,24 @@ export const OFFERS = [
 /** Những món người buôn có thể hỏi tới: chỉ các món này lấy từ kho nhà ra balo được. */
 export const TRADE_ITEMS = [...new Set(OFFERS.flatMap((o) => Object.keys(o.cost)))];
 
-const roll = (salt) => rng((GS.s.seed ^ salt) >>> 0);
+const roll = (salt, k) => rng(((GS.s.seed ^ salt) + k * 104729) >>> 0);
 
-export function traderDays() {
-  if (isEndless()) return [];
-  const r = roll(0x6b21);
+/** Ba ngày người buôn ghé trong chu kỳ k (0 = ngày 1–10). */
+export function traderDays(k = cycleOf(GS.s.day)) {
+  const r = roll(0x6b21, k);
   return TRADER_WINDOWS.map(([a, b]) => {
     const free = [];
-    for (let d = a; d <= Math.min(b, MAX_DAYS); d++) if (!convoyOpen(d)) free.push(d);
+    for (let d = a + k * CYCLE; d <= b + k * CYCLE; d++) if (!convoyOpen(d)) free.push(d);
     return free[Math.floor(r() * free.length)];
   });
 }
 
 /** Chuyến hôm nay: { zone, zoneName, offers }, hoặc null. Luôn có ít nhất một món ra gỗ hoặc sắt. */
 export function traderToday(day = GS.s.day) {
-  const n = traderDays().indexOf(day);
+  const k = cycleOf(day);
+  const n = traderDays(k).indexOf(day);
   if (n < 0) return null;
-  const r = roll(0x1c9d + n * 7919);
+  const r = roll(0x1c9d + n * 7919, k);
   const zone = TRADER_ZONES[Math.floor(r() * TRADER_ZONES.length)];
   const left = [...OFFERS];
   const take = (ok) => {
