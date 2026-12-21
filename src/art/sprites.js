@@ -318,7 +318,8 @@ export const WEAPON_ART = {
   // ống thép nước gãy khúc: tay cầm quấn băng đỏ, thân sáng phía trên, đầu gập lên
   pipe: ['............KKKK', '............KwDK', '............KwDK', '.KKKKKKKKKKKKwDK', 'KRrRrwWWwwwwwwDK', 'KrRrRDDDDDDDDDK.', '.KKKKKKKKKKKKK..', '................'],
   bat: ['................', '...........KKKK.', '......KKKKKNNNNK', 'KKKKKKNNNNNNNNNK', 'KnnnnnNNNNNNNNNK', 'KKKKKKKKKKKNNNNK', '...........KKKK.', '................'],
-  axe: ['..........KKK...', '.........KwwwK..', 'KKKKKKKKKKwwWwK.', 'KRRRRRRRRKwwwwK.', 'KrrrrrrrrKwwwwK.', 'KKKKKKKKKKwwDwK.', '.........KwwwK..', '..........KKK...'],
+  // rìu cứu hỏa: cán gỗ, đầu sơn đỏ, lưỡi thép xòe xuống dưới, mỏ nhọn phía trên
+  axe: ['............K.....', '...........KwK....', '..........KRRRK...', 'KKKKKKKKKKKRORKKK.', 'KTTTNNNNNNKRORKNNK', 'KnnnnnnnnnKRrRKnnK', 'KKKKKKKKKKKRrRKKK.', '..........KRRRK...', '.........KRRRRRK..', '.......KKwwwwwwwKK', '.......KWWWWWWWWWK', '........KKKKKKKKK.'],
   // súng cao su: chạc gỗ chữ Y, dây cao su đỏ kéo về miếng da
   slingshot: ['........KKKKK..', '.......KTNNNRK.', '......KTNKKKRK.', '.....KTNK..R...', 'KKKKKTNK..R....', 'KTNNNNNKKsS....', 'KKKKKNnK..R....', '.....KNnK..R...', '......KNnKKKRK.', '.......KnnnnRK.', '........KKKKK..'],
   pistol: ['................', '..KKKKKKKKKKKK..', '.KDdddddddddddK.', '.KDDDDDDDDDDDK..', '.KdddK.KKKKKK...', '.KddK...........', '.KddK...........', '..KK............'],
