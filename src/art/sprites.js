@@ -232,6 +232,63 @@ const E_BUD = [
   '.....KKKKK......',
 ];
 
+// quái của chế độ Sinh tồn
+const E_PUFF = [
+  '................',
+  '.....KKKKKK.....',
+  '...KKRRRRRRKK...',
+  '..KRRWWRRRRRRK..',
+  '.KRRRWWRRRWWRRK.',
+  '.KRRRRRRRRWWRRK.',
+  'KRWRRRRYYRRRRRRK',
+  'KRRRRRRYYRRRRWRK',
+  'KrrrrrrrrrrrrrrK',
+  '.KKKKSSSSSSKKKK.',
+  '....KSKSSKSK....',
+  '....KSKSSKSK....',
+  '....KSSSSSSK....',
+  '....KSsKKsSK....',
+  '....KssSSssK....',
+  '.....KKKKKK.....',
+];
+const E_GLIDER = [
+  '..W..W..W..W....',
+  '...W.WW.WW.W....',
+  '.W..WWWWWWW..W..',
+  '..WWwWWWWWwWW...',
+  '.W.WWwWWWwWW.W..',
+  '...WWWwWwWWW....',
+  '....W.WwW.W.....',
+  '.......w........',
+  '.......w........',
+  '.......w........',
+  '......KKK.......',
+  '.....KGGGK......',
+  '.....KRGRK......',
+  '.....KGGGK......',
+  '......KGK.......',
+  '.......K........',
+];
+const E_GLIDER_LAND = E_GLIDER.map((r, i) => (i < 7 ? '................' : i === 7 ? '....W.WwW.W.....' : r));
+const E_MATRON = [
+  '.....KK.KK......',
+  '...KKPPKPPKK....',
+  '..KPPpPPPpPPK...',
+  '.KPPpPKKKPpPPK..',
+  '.KPPKKYYYKKPPK..',
+  'KPPPKYYYYYKPPPK.',
+  'KPpKYKYYYKYKpPK.',
+  'KPPKYYYYYYYKPPK.',
+  '.KPPKYRRRYKPPK..',
+  '.KPPpKKKKKpPPK..',
+  '..KKPPpPpPPKK...',
+  '....KKKGKKK.....',
+  '..KK..KGK..KK...',
+  '.KGGKKKGKKKGGK..',
+  '..KKGGGGGGGKK...',
+  '....KKKKKKK.....',
+];
+
 // ---------- Biểu tượng vật phẩm 8x8 ----------
 export const ICONS = {
   food: ['.KKKKKK.', 'KwwwwwwK', 'KRRRRRRK', 'KRYYYYRK', 'KRYYYYRK', 'KRRRRRRK', 'KwwwwwwK', '.KKKKKK.'],
@@ -604,29 +661,15 @@ export function buildAllTextures(scene) {
   makeTex(scene, 'e_brute', E_BRUTE);
   makeTex(scene, 'e_root', E_ROOT);
   makeTex(scene, 'e_bud', E_BUD);
+  makeTex(scene, 'e_puff', E_PUFF, { R: '#d8482a', r: '#8a2418', W: '#ffe9c0', Y: '#ffcd75', S: '#e8d0a0', s: '#b08a5a' });
+  makeTex(scene, 'e_glider', E_GLIDER, { W: '#f4f4f4', w: '#a8b8c8', G: '#8a6a3a', R: '#ff5a3a' });
+  makeTex(scene, 'e_glider2', E_GLIDER_LAND, { W: '#f4f4f4', w: '#a8b8c8', G: '#8a6a3a', R: '#ff5a3a' });
+  makeTex(scene, 'e_matron', E_MATRON, { P: '#f4d8ea', p: '#e07ab0', Y: '#ffe97a', R: '#b13e53', G: '#38b764' });
   // dạng tiến hóa (khi đã mở kỹ năng bậc cao): xem SKILLS trong data/enemies.js
   makeTex(scene, 'e_vine2', E_VINE, { G: '#9a3a5e', g: '#5a2140', L: '#f08ab8', R: '#ffcd75', Y: '#ffffff' });
   makeTex(scene, 'e_spitter2', E_SPITTER, { p: '#ef8a4a', R: '#7a1a2a', L: '#ffcd75' });
   makeTex(scene, 'e_root2', E_ROOT, { n: '#3d3358', R: '#73eff7', Y: '#ffffff' });
   makeTex(scene, 'e_brute2', E_BRUTE, { N: '#62606e', n: '#403e4c', G: '#c0483a', L: '#ff9a5a', Y: '#ffcd75', R: '#ff5a3a' });
-  makeCanvasTex(scene, 'e_mother', 56, 56, (ctx) => {
-    // "Mẹ Cây": bông hoa thí nghiệm khổng lồ
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      pxCircle(ctx, 28 + Math.round(Math.cos(a) * 18), 28 + Math.round(Math.sin(a) * 18), 9, '#1a1c2c');
-      pxCircle(ctx, 28 + Math.round(Math.cos(a) * 18), 28 + Math.round(Math.sin(a) * 18), 8, i % 2 ? '#b0407a' : '#e07ab0');
-    }
-    pxCircle(ctx, 28, 28, 17, '#1a1c2c');
-    pxCircle(ctx, 28, 28, 16, '#257d4a');
-    pxCircle(ctx, 28, 28, 12, '#38b764');
-    pxCircle(ctx, 28, 30, 8, '#1a1c2c');
-    pxCircle(ctx, 28, 30, 7, '#7a2134');
-    for (let i = -6; i <= 6; i += 3) { px(ctx, 28 + i, 23, 2, 3, '#f4f4f4'); px(ctx, 28 + i, 35, 2, 3, '#f4f4f4'); }
-    for (const [x, y] of [[18, 20], [38, 20], [28, 16], [20, 36], [36, 36]]) {
-      pxCircle(ctx, x, y, 2, '#ffcd75'); px(ctx, x, y, 1, 1, '#b13e53');
-    }
-  });
-
   makeCanvasTex(scene, 'house_night', 112, 256, drawNightHouse);
 
   // tường gia cố (cấp 1 ốp ván, cấp 2 ốp thép, cấp 3 thép có gai), phủ các đoạn tường giữa 3 lỗ thủ

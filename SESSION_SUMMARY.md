@@ -301,3 +301,61 @@ Mỗi đợt đều build bằng `npx vite build` (không lỗi) và chạy th�
 ## Vòng 17 — Đổi tên thành The Last Hedge (20/12/2026)
 - Người chơi chốt tên tiếng Anh **The Last Hedge**; "10 Đêm Xanh" còn là dòng phụ ở màn hình chính. Tìm trên web (20/12/2026) chưa thấy game nào trùng tên, chưa tra nhãn hiệu.
 - Đổi ở màn hình chính, tiêu đề tab, README, `package.json`. Giữ `SAVE_KEY` cũ để không mất ván lưu, giữ tên thư mục `GameForFun`.
+
+## Vòng 18 — Chế độ Sinh tồn (19/12/2026)
+- **Tham khảo** (chỉ học ý tưởng, không chép code):
+  - Đợt quái vô hạn: [Mindustry](https://github.com/Anuken/Mindustry) `SpawnGroup`/`Waves` (số quái tăng tuyến tính có trần, độ trâu tăng riêng, boss theo chu kỳ; GPL-3), [chokepoint](https://github.com/vectorviolet/chokepoint) `wave_manager.py` (giữ đợt cuối rồi cộng dần; MIT), [poke-survivors](https://github.com/giovanneluna/poke-survivors) `SpawnSystem.ts` (trần quái cùng lúc; MIT).
+  - Hiệu ứng vũ khí: [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) (móc `proc` khi trúng đòn; GPL-3), poke-survivors (tiến hóa thành vũ khí khác), [VampireSurvivorsClone](https://github.com/matthiasbroske/VampireSurvivorsClone) (chỉ cộng chỉ số; MIT). Chọn: bảng chỉ số + móc khi vung/trúng/chết.
+- **Chế độ** là mục `survival` trong `DIFFS` với `endless: true`; hỏi bằng `isEndless()`. Kỷ lục ở `systems/Records.js`, khóa lưu riêng. Thua vẫn được "Thử lại đêm nay", số lần thử lại hiện ở màn kết thúc.
+- **Mốc vũ khí** 5/10/15/25/40 theo số người chơi đưa. Dễ/Thường/Khó luôn tier 0, kể cả khi vũ khí cấp 5–7.
+- Sau đêm 10, bẫy và đồng đội (trừ vợ, vốn theo cấp súng) mạnh lên theo máu quái (`lateMul`). Giá Radio sau ngày 10 chỉ tăng 3%/ngày.
+- **Đã thử trong game**: hầu hết mốc của 7 vũ khí (chưa đo riêng mức đẩy lùi của ống thép, gậy, shotgun và choáng của gậy), đêm 40 (tối đa 45 quái), lịch 40 ngày, bình minh sau đêm 10, thua, thử lại, mức Thường vẫn thắng ở đêm 10. **Chưa thử**: chơi trọn một ván dài, nên độ cân bằng sau đêm 10 mới là tính trên công thức.
+
+## Vòng 19 — Sinh tồn, Đợt 1: nâng cấp dài hạn (20/12/2026)
+- **Nhánh**: làm ở `feature/sinh-ton`, xong mới merge vào `develop`.
+- **Định hướng**: giữ vô hạn; 30/60/90 là chặng trong cùng một ván, không phải chế độ riêng.
+- **Bản lĩnh** thay cho 60 vàng khi hết kỹ năng, tăng theo căn bậc hai. Kinh nghiệm mỗi cấp ngừng tăng từ cấp 26 (chỉ Sinh tồn). **Chuyên môn** ở cấp 8/16/24, lưu ở `s.specs`.
+- **Lõi cây** lưu ở `s.cores` và `weapons[id].core = { id, r }`. Hút Máu có trần hồi theo giây để vũ khí bắn nhanh không bất tử; sét không kích hoạt lõi lần nữa.
+- **Chặng**: `STAGE_DAYS = 30`, thưởng 2 lõi, 200 + 100 × số chặng vàng, đồ và hồi đầy cả nhà.
+- **Đã thử**: các bảng chọn, gắn và đổi lõi, 4 lõi đo trong màn đêm, hệ số Bản lĩnh và chuyên môn, boss đêm 30, thưởng chặng sang ngày 31, Độc ở thành phố, mức Thường không đổi. **Chưa thử**: chơi trọn ván dài nên độ cân bằng chưa được kiểm chứng.
+- **Lưu ý khi thử**: khung trình duyệt của app đang ẩn thì game không chạy khung hình nào; đẩy bằng `__game.step(time, delta)`.
+- **Đợt sau**: 2) quái mới (Nấm nổ, Hạt dù, Hoa mẹ, tinh nhuệ); 3) boss luân phiên và boss riêng của chặng; 4) khu mới và xe đạp.
+
+## Vòng 20 — Sinh tồn, Đợt 2: quái mới (20/12/2026)
+- **Tham khảo** (chỉ học ý tưởng, không chép code; cả hai là GPL-3): [Mindustry](https://github.com/Anuken/Mindustry) `SuicideAI` (bị công trình chắn thì nổ tại chỗ), `RepairFieldAbility` (chỉ hồi khi có con bị thương, giới hạn số con), `FlyingAI` (bỏ qua vật cản mặt đất); [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) `ChampionEnemy` (giữ nguyên quái, gắn thêm bộ hệ số và hào quang).
+- **Nấm nổ** (ngày 12): châm ngòi 0,75 giây, ngắt được bằng choáng hoặc súng nước. Bị hạ trước thì nổ nửa sức, vẫn làm quái bên cạnh dính. Không cắn (`noBite`).
+- **Hạt dù** (ngày 16): `e.flying` bỏ qua rào, bẫy và va chạm với quái khác; qua rào 30px thì đáp xuống.
+- **Hoa mẹ** (ngày 20): đứng ở x = 280, mỗi 3 giây hồi 10% máu cho tối đa 5 con trong 90px, trừ MẸ CÂY. Còn một mình thì tự tiến lên.
+- **Tinh nhuệ** (ngày 25): tỉ lệ 8% tăng dần tới 25%. `e.taken` là phần sát thương phải nhận, đòn kết liễu của rìu đã tính tới nó.
+- **Đã thử**: từng loài và từng loại tinh nhuệ đo trong màn đêm, trọn đêm 26 với người chơi bất tử, tỉ lệ các loài đêm 10–40 (đêm 10 không có quái mới). **Chưa thử**: người chơi thật đánh các đêm này, nên độ khó chưa được kiểm chứng.
+
+## Vòng 21 — Sinh tồn, Đợt 3: boss (20/12/2026)
+- **Tham khảo** (chỉ học ý tưởng, không chép code): [overdue](https://github.com/Leonhart999/overdue) `docs/BOSS_API.md` (bảng khai báo, ngưỡng máu, giai đoạn sau phải có chiêu mới, vùng báo không nhỏ hơn vùng trúng; MIT), [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) `Tengu`, `DwarfKing` (đổi chỗ và đổi giai đoạn theo máu; GPL-3), [poke-survivors](https://github.com/giovanneluna/poke-survivors) (danh sách chiêu có hồi chiêu riêng; MIT).
+- **Bosses.js**: mỗi boss là một mục trong `BRAINS` gồm `phases`, `move`, `moves`. Thêm boss: một dòng trong `ENEMIES` (boss: true, tip), một mục trong `BRAINS`, một ảnh trong `src/art/bosses`, một chỗ trong `bossFor`. MẸ CÂY cũng chạy qua đây, số liệu giữ nguyên.
+- **Đã cân lại khi đo**: Rễ Chúa gặm nhà chậm hơn; cầu nấm chỉ nhắm rào và lỗ thủ còn đứng, vỡ hết thì rơi ra sân. Bỏ mặc hoàn toàn (ván gỗ, rào gỗ) thì Cổ Thụ phá sập nhà sau khoảng 72 giây kể từ lúc xuất hiện, Rễ Chúa khoảng 51 giây.
+- **Sát thương về sau** (người chơi yêu cầu): trước đây đòn mạnh của boss ở đêm 90 mất khoảng 209 máu, trong khi máu tối đa thường chỉ 205. Nay sau đêm 30 sát thương quái tăng chậm còn 1/4 (đêm 60: 108, đêm 90: 123) và mỗi đòn không quá 60% máu tối đa của bạn. Chỉ ở Sinh tồn; áp dụng cả lên nhà, rào và đồng đội (riêng trần 60% chỉ cho bạn). Áo giáp cho bạn: để sau. Luật chọn Bản lĩnh và chuyên môn giữ nguyên.
+- **Đã thử**: sáu boss trong màn đêm (di chuyển, chiêu, đổi giai đoạn), thưởng khi hạ, thông báo, mức Thường đêm 10. **Chưa thử**: người chơi thật đánh boss.
+- **Còn lại**: Đợt 4) khu mới và xe đạp.
+
+## Vòng 22 — Cân bằng lõi, Bản lĩnh, chuyên môn (20/12/2026)
+- **Cách đo**: người chơi tự động, đêm 40, vũ khí cấp 15; bù nhìn đứng yên (sát thương, máu hút) và đợt 30–45 quái (12 lượt mỗi loại). Người chơi tự động không biết né, số đo cả đợt dao động nhiều.
+- **Đã chỉnh, chỉ ở Sinh tồn**: Lõi Hút Máu tối đa 1–3 máu/giây (trước 2–6); Lõi Băng chậm 21–41% (trước 26–50%), cận chiến thì lan 45px và làm quái đánh yếu đi 5% mỗi bậc; Nhanh tay 8% (4%); Tay thợ 20% (12%); Xạ thủ +25% (20%); Sói đơn độc +35% (20%); Kỹ sư bẫy +100%, chờ sửa 1,5 giây (+50%, 2 giây); Shotgun +30% từ cấp 5; Súng cao su cấp 40 còn 15% đá nổ (30%).
+- **Plant.dmgMul** nay là getter, vì Lõi Băng giảm sức đánh tạm thời. Quái đã bị xóa vẫn có thể còn khúc gỗ đang bay nên phải chịu được `scene` rỗng.
+- **Kỹ sư và Tay thợ** (lần chỉnh hai, vì nhân đôi sát thương bẫy gần như không có tác dụng): Kỹ sư đặt được gấp đôi số bẫy (12 gai, 6 gas), mỗi lần sửa hồi thêm 50%; Tay thợ giảm hư hại rào, cửa và nhà (`sturdyMul`: cấp 1 7%, cấp 9 19%). Đo với đợt 60 quái có sửa rào: bẫy của Kỹ sư gây khoảng 52 nghìn sát thương, so với 34-38 nghìn khi không chọn.
+
+## Vòng 23 — Hình mới cho sáu boss (20/12/2026)
+- **Hình**: PNG trong `src/art/bosses`, tên file là tên texture, `BootScene` tự nạp. Thu nhỏ từ ảnh mẫu người chơi chọn (Mẹ Cây 1, Cổ Thụ 1, Rễ Chúa 2, Nấm Chúa 3, Bão Hoa 2, Cội Nguồn đủ 3 giai đoạn), ít màu và có viền đen. Hình nhìn sang phải, code tự lật.
+- **Người chơi đã chốt bản này**. Đã thử và bị loại: bản nhiều chi tiết (lệch với quái nhỏ) và bản vẽ lại cả boss lẫn quái nhỏ bằng mảng khối (xấu hơn). Quái nhỏ giữ hình cũ.
+- **Cội Nguồn phase 3** (`e_origin3`): bản thu nhỏ từ ảnh mẫu bị rối quanh mắt, nên người chơi chọn bản ghép: cánh hoa của phase 2, mắt to hơn, nền tím phẳng và xúc tu bao quanh.
+- **Đổi giai đoạn**: `updateBoss` tự đổi sang `<tex>2`, `<tex>3` nếu có. Các hình của cùng một boss phải cùng cỡ khung để vùng trúng đòn không lệch.
+- **Bão Hoa**: dải gió và hạt bồ công anh bay vòng (`wind` trong Bosses.js), lúc hút người chơi thì gió rộng và nhanh hơn.
+- **Không đổi**: bán kính trúng đòn (`r`), máu và chiêu.
+
+## Vòng 25 — Sinh tồn: khó dần về sau, có chỗ dùng đồ dư (21/12/2026)
+- **Nhánh**: `feature/sinh-ton`. Trước đó súng cao su đạt cấp 40 ở đêm 15–20, 16/16 ván của người chơi tự động trung bình tới đêm 60, dư hơn 42 nghìn vàng và 2 nghìn nhựa.
+- **Máu quái và boss** (`HARDEN` trong `enemies.js`): từ đêm 16 nhân thêm 2% mỗi đêm (đêm 30: ×1,3; đêm 60: ×1,9). Bẫy, đồng đội và lính gác tự mạnh theo qua `lateMul`. Sát thương quái giữ nguyên.
+- **Giá nâng vũ khí** (`endlessCost`): nhựa là cấp² / 30 (cấp 20: 13, cấp 40: 53), trước là cấp / 4. Cấp 40 nay tới khoảng đêm 35–37.
+- **Ép lõi** (`forgePrice`, `forgeCore` trong `Cores.js`; nút trong bảng Lõi cây): lần đầu 2000 vàng + 30 nhựa, mỗi lần sau thêm 1000 vàng và 10 nhựa. Số lần đã ép lưu ở `s.coresMade`.
+- **Tham khảo**: [Mindustry](https://github.com/Anuken/Mindustry) `SpawnGroup.getShield` (từ một đợt mốc, giáp quái cộng đều theo số đợt; chỉ học ý tưởng, GPL-3).
+- **Đo bằng người chơi tự động** (đêm chạy bằng code thật, ban ngày là mô hình): trung bình 7 ván, thua lần đầu ở đêm 13–44 (giữa: 27), phần lớn kẹt hẳn quanh đêm 48–50; giỏi 3 ván, tới đêm 60, thua lần đầu ở đêm 53 và 58. Đã thử 3% (người trung bình kẹt sớm hơn, có ván từ đêm 25), 5% và 8% (quá gắt).
+- **Đã thử trong game**: ép và gắn lõi, giá tăng dần, máu quái các đêm 10, 15, 16, 30 (lúc thử là 3%). **Chưa thử**: người chơi thật. Sau khi vũ khí đạt cấp 40 vàng vẫn còn dư.

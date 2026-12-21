@@ -1,5 +1,6 @@
 // Kết thúc: được giải cứu (thắng) hoặc thất bại.
-import { diff } from '../data/difficulty.js';
+import { isEndless, modeText } from '../data/difficulty.js';
+import { bestNights } from '../systems/Records.js';
 import Phaser from 'phaser';
 import { GS } from '../systems/GameState.js';
 import { txt, button } from '../ui/Panel.js';
@@ -48,7 +49,7 @@ export class EndScene extends Phaser.Scene {
 
     txt(this, 480, 40, 'ĐƯỢC GIẢI CỨU!', 54, '#ffffff', { strokeThickness: 10 }).setOrigin(0.5, 0);
     txt(this, 480, 112, 'Sáng ngày thứ 11, trực thăng của chính phủ đáp xuống trước cửa nhà.\nCả gia đình đã cùng nhau sống sót qua 10 đêm kinh hoàng.', 18, '#ffffff', { align: 'center' }).setOrigin(0.5, 0);
-    txt(this, 480, 176, `Mức ${diff().name}   ·   Cây quái đã hạ: ${s.stats.kills}   ·   Vàng kiếm được: ${s.stats.goldEarned}   ·   Lần lục soát: ${s.stats.looted}`, 15, '#ffcd75').setOrigin(0.5, 0);
+    txt(this, 480, 176, `${modeText()}   ·   Cây quái đã hạ: ${s.stats.kills}   ·   Vàng kiếm được: ${s.stats.goldEarned}   ·   Lần lục soát: ${s.stats.looted}`, 15, '#ffcd75').setOrigin(0.5, 0);
     button(this, 380, 210, 200, 40, 'Chơi lại', () => { GS.clear(); this.scene.start('Menu'); }, { size: 16, color: 0x2d6a3a, hover: 0x3d8a4a });
   }
 
@@ -61,13 +62,21 @@ export class EndScene extends Phaser.Scene {
     }
     txt(this, 480, 120, 'THẤT BẠI', 60, '#b13e53', { strokeThickness: 10 }).setOrigin(0.5);
     txt(this, 480, 200, this.reason, 20, '#ffffff', { wordWrap: { width: 760 }, align: 'center' }).setOrigin(0.5);
-    txt(this, 480, 250, `Mức ${diff().name}. Bạn đã trụ được tới ngày ${s.day}. Cây quái đã hạ: ${s.stats.kills}.`, 16, '#c8d8ff').setOrigin(0.5);
+    const nights = s.day - 1;
+    const best = bestNights();
+    const tries = s.retries ? ` Đã thử lại ${s.retries} lần.` : '';
+    txt(this, 480, 250, isEndless()
+      ? `${modeText()}: trụ được ${nights} đêm, ${nights && nights >= best ? 'KỶ LỤC CỦA BẠN!' : `kỷ lục ${best}.`} Cây quái đã hạ: ${s.stats.kills}.${tries}`
+      : `${modeText()}. Bạn đã trụ được tới ngày ${s.day}. Cây quái đã hạ: ${s.stats.kills}.`, 16, '#c8d8ff').setOrigin(0.5);
     const hasSave = GS.hasSave();
     this.saved = s.phase;
     button(this, 280, 300, 190, 42, 'Chơi lại từ đầu', () => { GS.clear(); this.scene.start('Menu'); }, { size: 15 });
     button(this, 490, 300, 190, 42, hasSave ? (this.saved === 'dusk' ? 'Thử lại đêm nay' : 'Tải lại sáng nay') : 'Về menu', () => {
-      if (hasSave && GS.load()) this.scene.start(GS.resumeScene());
-      else this.scene.start('Menu');
+      if (hasSave && GS.load()) {
+        GS.s.retries = (GS.s.retries || 0) + 1;
+        GS.save();
+        this.scene.start(GS.resumeScene());
+      } else this.scene.start('Menu');
     }, { size: 15, color: 0x2d6a3a, hover: 0x3d8a4a });
   }
 }

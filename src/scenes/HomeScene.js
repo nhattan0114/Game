@@ -1,5 +1,6 @@
 // Buổi sáng ở nhà: bữa sáng, chăm sóc gia đình, bàn chế tạo, ra phố.
-import { diff } from '../data/difficulty.js';
+import { dayText, isEndless, modeText } from '../data/difficulty.js';
+import { bestNights } from '../systems/Records.js';
 import Phaser from 'phaser';
 import { GS, MAX_DAYS } from '../systems/GameState.js';
 import { morningRoutine, useBandage, useMedicine } from '../systems/Survival.js';
@@ -14,7 +15,11 @@ import { txt, button, panel, drawBar } from '../ui/Panel.js';
 import { Sfx } from '../systems/Sfx.js';
 import { FAM_INFO, famXpText, famLvl, refreshFamilyStats, dogTex } from '../systems/Family.js';
 import { conditionTags } from '../systems/Condition.js';
-import { PERKS, BRANCHES, perkOffer, choosePerk, perkSummary, rank, xpNeed } from '../systems/Perks.js';
+import { BRANCHES, addXp, perkInfo, perkList, perkOffer, choosePerk, perkSummary, rank, xpNeed } from '../systems/Perks.js';
+import { SPECS, chooseSpec, hasSpec, pendingSpec } from '../systems/Growth.js';
+import { addCores } from '../systems/Cores.js';
+import { stageText } from '../systems/Stages.js';
+import { ENEMIES, bossFor, nextBossDay } from '../data/enemies.js';
 
 export class HomeScene extends Phaser.Scene {
   constructor() { super('Home'); }
@@ -52,6 +57,10 @@ export class HomeScene extends Phaser.Scene {
         { text: `Bạn đang có ${s.gold} vàng.`, color: '#ffcd75' },
       ], { color: '#a7f070', stroke: 0xa7f070, icon: 'truck' });
     }
+    const clear = this.registry.get('stageClear');
+    this.registry.set('stageClear', null);
+    if (clear) openNotice(this, clear.title, clear.lines, { color: '#73eff7', stroke: 0x73eff7 });
+    if (GS.debug && isEndless()) this.input.keyboard.on('keydown-O', () => { addCores(5); addXp(this, xpNeed() - s.xp); this.refresh(); });
     if (GS.debug) this.input.keyboard.on('keydown-G', () => { s.gold += 100; this.refresh(); });
     if (GS.debug) this.input.keyboard.on('keydown-J', () => { debugTeam(); this.refresh(); });
   }
@@ -72,8 +81,10 @@ export class HomeScene extends Phaser.Scene {
     const s = GS.s;
     const add = (o) => { r.add(o); return o; };
 
-    add(txt(this, 20, 14, `BUỔI SÁNG — NGÀY ${s.day}/${MAX_DAYS}`, 20, '#ffcd75'));
-    add(txt(this, 20, 44, `Còn ${MAX_DAYS - s.day + 1} đêm nữa đến khi trực thăng cứu hộ tới.  ·  Mức ${diff().name}`, 14, '#c8d8ff'));
+    add(txt(this, 20, 14, `BUỔI SÁNG — NGÀY ${dayText()}`, 20, '#ffcd75'));
+    add(txt(this, 20, 44, isEndless()
+      ? `${stageText()}  ·  Kỷ lục ${bestNights()}  ·  ${ENEMIES[bossFor(nextBossDay(s.day))].name}: ${s.day % 5 ? `${5 - (s.day % 5)} đêm nữa` : 'ĐÊM NAY'}`
+      : `Còn ${MAX_DAYS - s.day + 1} đêm nữa đến khi trực thăng cứu hộ tới.  ·  ${modeText()}`, 14, '#c8d8ff'));
     add(txt(this, 20, 63, convoyText() + (isFullMoon() ? '   ·   Đêm nay TRĂNG RẰM!' : ''), 13, convoyOpen() ? '#a7f070' : '#94b0c2'));
     this.report.slice(0, 6).forEach((l, i) => add(txt(this, 20, 82 + i * 17, '• ' + l.text, 12, l.color)));
     add(button(this, 372, 12, 92, 28, `Đồng đội (${teamSize()}/${Object.keys(MATES).length})`, () => openTeam(this, () => this.refresh()), { size: 12, color: 0x2a5a6a, hover: 0x3a7a8a }));
@@ -143,9 +154,13 @@ export class HomeScene extends Phaser.Scene {
 
     // ---- cấp độ & kỹ năng ----
     add(txt(this, 146, 476, `Cấp ${s.level || 1} · KN ${s.xp || 0}/${xpNeed()}`, 13, '#ffcd75'));
-    add(txt(this, 146, 494, `Kỹ năng: ${perkSummary()}`, 11, '#c8d8ff', { wordWrap: { width: 326 } }));
-    if ((s.pendingPerks || 0) > 0) {
-      add(button(this, 330, 470, 140, 24, `★ Chọn kỹ năng (${s.pendingPerks})`, () => this.showPerks(), { size: 11, color: 0x6a5a1a, hover: 0x8a7a2a }));
+    const learned = perkList().length;
+    // Sinh tồn học được rất nhiều: danh sách dài thì gom vào một nút
+    if (isEndless() && learned > 5) add(button(this, 146, 496, 176, 24, `Xem ${learned} kỹ năng đã học`, () => this.showLearned(), { size: 11, color: 0x333c57 }));
+    else add(txt(this, 146, 494, `Kỹ năng: ${perkSummary()}`, 11, '#c8d8ff', { wordWrap: { width: 326 } }));
+    const picks = (s.pendingPerks || 0) + (pendingSpec() ? 1 : 0);
+    if (picks > 0) {
+      add(button(this, 330, 470, 140, 24, `★ Chọn kỹ năng (${picks})`, () => this.showPerks(), { size: 11, color: 0x6a5a1a, hover: 0x8a7a2a }));
       if (!this.perkShownOnce) { this.perkShownOnce = true; this.showPerks(); }
     }
   }
@@ -174,11 +189,55 @@ export class HomeScene extends Phaser.Scene {
     this.famTip = c;
   }
 
+  /** Danh sách mọi thứ đã học, xếp hai cột. */
+  showLearned() {
+    const L = this.add.container(0, 0).setDepth(1000);
+    const add = (o) => { L.add(o); return o; };
+    add(this.add.rectangle(0, 0, 960, 540, 0x000000, 0.75).setOrigin(0).setInteractive());
+    add(panel(this, 60, 30, 840, 480));
+    add(txt(this, 480, 42, 'KỸ NĂNG ĐÃ HỌC', 22, '#ffcd75').setOrigin(0.5, 0));
+    const specs = SPECS.flatMap((t) => t.options).filter((o) => hasSpec(o.id)).map((o) => ({ name: `Chuyên môn: ${o.name}`, desc: o.desc, color: '#73eff7' }));
+    [...specs, ...perkList()].forEach((p, i) => {
+      const x = 80 + (i % 2) * 405;
+      const y = 76 + Math.floor(i / 2) * 35;
+      add(txt(this, x, y, p.name, 13, p.color));
+      add(txt(this, x, y + 16, p.desc, 10, '#c8d8ff', { wordWrap: { width: 395 }, lineSpacing: -3 }));
+    });
+    add(button(this, 400, 468, 160, 32, 'Đóng', () => L.destroy(true), { size: 13, color: 0x333c57 }));
+  }
+
+  /** Bảng chọn chuyên môn: 1 trong 2, bỏ hẳn cái kia. */
+  showSpec(spec) {
+    const L = this.add.container(0, 0).setDepth(1000);
+    this.perkLayer = L;
+    const add = (o) => { L.add(o); return o; };
+    add(this.add.rectangle(0, 0, 960, 540, 0x000000, 0.7).setOrigin(0).setInteractive());
+    add(panel(this, 160, 90, 640, 350, 0x10222a, 0.97, 0x73eff7));
+    add(txt(this, 480, 104, `★ CHUYÊN MÔN CẤP ${spec.level}`, 24, '#73eff7').setOrigin(0.5, 0));
+    add(txt(this, 480, 138, 'Chỉ được chọn một, giữ tới hết ván. Cái còn lại mất hẳn.', 13, '#94b0c2').setOrigin(0.5, 0));
+    spec.options.forEach((o, i) => {
+      const x = 180 + i * 310;
+      add(this.add.rectangle(x, 168, 290, 210, 0x24405a, 0.95).setOrigin(0).setStrokeStyle(2, 0x0b0d12));
+      add(txt(this, x + 145, 184, o.name, 24).setOrigin(0.5, 0));
+      add(txt(this, x + 145, 226, o.desc, 14, '#c8d8ff', { wordWrap: { width: 262 }, align: 'center' }).setOrigin(0.5, 0));
+      add(button(this, x + 45, 332, 200, 34, `Chọn ${o.name}`, () => {
+        chooseSpec(spec.level, o.id);
+        Sfx.dawn();
+        GS.save();
+        this.refresh();
+        this.showPerks();
+      }, { size: 15, color: 0x2d6a3a, hover: 0x3d8a4a }));
+    });
+    add(button(this, 400, 392, 160, 34, 'Để sau', () => { this.perkLayer.destroy(true); this.perkLayer = null; }, { size: 13, color: 0x333c57 }));
+  }
+
   /** Bảng chọn 1 trong 3 kỹ năng khi đã lên cấp. */
   showPerks() {
     const s = GS.s;
     this.perkLayer?.destroy(true);
     this.perkLayer = null;
+    const spec = pendingSpec();
+    if (spec) { this.showSpec(spec); return; }
     if ((s.pendingPerks || 0) <= 0) return;
     const L = this.add.container(0, 0).setDepth(1000);
     this.perkLayer = L;
@@ -189,7 +248,7 @@ export class HomeScene extends Phaser.Scene {
     add(txt(this, 480, 116, s.pendingPerks > 1 ? `Còn ${s.pendingPerks} lượt chọn` : 'Kỹ năng có hiệu lực ngay và giữ tới hết ván.', 13, '#94b0c2').setOrigin(0.5, 0));
     const offer = perkOffer();
     offer.forEach((id, i) => {
-      const pk = PERKS[id];
+      const pk = perkInfo(id);
       const br = BRANCHES[pk.branch];
       const r = rank(id);
       const x = 140 + i * 230;
@@ -197,7 +256,7 @@ export class HomeScene extends Phaser.Scene {
       add(this.add.rectangle(x, y, 220, 250, br.fill, 0.95).setOrigin(0).setStrokeStyle(2, 0x0b0d12));
       add(txt(this, x + 110, y + 12, br.name.toUpperCase(), 12, br.color).setOrigin(0.5, 0));
       add(txt(this, x + 110, y + 34, pk.name, 22, '#ffffff').setOrigin(0.5, 0));
-      add(txt(this, x + 110, y + 66, `Cấp ${r} → ${r + 1}  (tối đa ${pk.max})`, 12, '#ffcd75').setOrigin(0.5, 0));
+      add(txt(this, x + 110, y + 66, `Cấp ${r} → ${r + 1}  (${pk.max === Infinity ? 'không giới hạn' : `tối đa ${pk.max}`})`, 12, '#ffcd75').setOrigin(0.5, 0));
       add(txt(this, x + 110, y + 92, pk.desc(r + 1), 14, '#ffffff', { wordWrap: { width: 196 }, align: 'center' }).setOrigin(0.5, 0));
       if (r > 0) add(txt(this, x + 110, y + 168, `Hiện tại: ${pk.desc(r)}`, 11, '#94b0c2', { wordWrap: { width: 196 }, align: 'center' }).setOrigin(0.5, 0));
       add(button(this, x + 20, y + 208, 180, 32, 'Chọn', () => {

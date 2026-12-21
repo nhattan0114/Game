@@ -242,7 +242,7 @@ export class NightFamily {
       // vợ dùng một khẩu cùng loại; mức Thường/Khó được hưởng một phần sát thương nâng cấp của chồng để theo kịp quái
       const st = weaponStats(wpn, 1);
       rate = st.rate * 1.8;
-      dmg = st.dmg * 0.75 * (1 + (weaponDmgMul(s.weapons[wpn]?.lvl || 1) - 1) * diff().wifeShare);
+      dmg = st.dmg * 0.75 * (1 + (weaponDmgMul(s.weapons[wpn]?.lvl || 1, diff().weaponStep) - 1) * diff().wifeShare);
     }
     rate *= wifeRateMul() / paceMul(wife);
     dmg *= wifeDmgMul() * workMul(wife);

@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { GS, OPENING_MAX } from './GameState.js';
 import { mate, hasMate, fences, FENCE_X, FENCE_MAX, FENCE_NAMES, builderRepair, builderDmg, nurseHeal, nurseEvery } from './Team.js';
 import { repairAmount } from './Perks.js';
+import { sturdyMul } from './Growth.js';
 import { workMul, healTakenMul } from './Condition.js';
 import { Sfx } from './Sfx.js';
 import { fxCollect, fxMeleeHit } from './PixelFx.js';
@@ -65,6 +66,7 @@ export class NightTeam {
 
   /** Giữ quái ở ngoài rào kể cả khi bị xô đẩy hay lấy đà lao tới. */
   hold(e) {
+    if (e.flying || e.kind === 'queen') { e.outside = false; return; } // đang bay hoặc chui đất: rào không chắn được
     if (e.outside == null) e.outside = e.x > FENCE_X;
     if (e.x < FENCE_X - 4) e.outside = false;
     else if (e.x > FENCE_X + 30) e.outside = true;
@@ -74,6 +76,7 @@ export class NightTeam {
 
   hitFence(i, amount, big = false) {
     if (!this.alive(i)) return;
+    amount *= sturdyMul();
     const f = this.segs[i];
     f.hp = Math.max(0, f.hp - amount);
     if (big) {
@@ -388,7 +391,7 @@ export class NightTeam {
       if (e.dying || e.emerging) continue;
       this.hold(e);
       // quái lọt vào trong cắn thợ xây
-      if (this.exposed() && e.kind !== 'root' && time - (e.lastMateHit || 0) > 900 && dist(e.x, e.y, this.bSpr.x, this.bSpr.y) < e.def.r + 8) {
+      if (this.exposed() && !e.def.noBite && time - (e.lastMateHit || 0) > 900 && dist(e.x, e.y, this.bSpr.x, this.bSpr.y) < e.def.r + 8) {
         e.lastMateHit = time;
         this.hurtBuilder(e.def.dmg * e.dmgMul * 0.6);
       }

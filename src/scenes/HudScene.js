@@ -1,11 +1,13 @@
 // Lớp giao diện luôn nằm trên cùng khi đang chơi (thành phố / ban đêm).
 import Phaser from 'phaser';
-import { GS, MAX_DAYS } from '../systems/GameState.js';
-import { weaponStats } from '../data/weapons.js';
+import { GS } from '../systems/GameState.js';
+import { dayText } from '../data/difficulty.js';
+import { heldStats } from '../systems/WeaponTraits.js';
 import { countItem } from '../systems/Inventory.js';
 import { ITEM_ORDER } from '../data/items.js';
 import { txt, setTxt, drawBar, panel } from '../ui/Panel.js';
 import { xpNeed } from '../systems/Perks.js';
+import { pendingSpec } from '../systems/Growth.js';
 import { playerDebuffs } from '../systems/Condition.js';
 import { cdLeft, cdSec } from '../systems/Cooldown.js';
 import { convoyOpen } from '../systems/Schedule.js';
@@ -117,7 +119,7 @@ export class HudScene extends Phaser.Scene {
     const clock = this.registry.get('clock') || '';
     const night = mode === 'night';
     const moon = night && this.registry.get('fullMoon');
-    setTxt(this.dayText, `${moon ? '● ĐÊM TRĂNG RẰM' : night ? '☾ ĐÊM' : '☀ NGÀY'} ${s.day}/${MAX_DAYS}   ${clock}`);
+    setTxt(this.dayText, `${moon ? '● ĐÊM TRĂNG RẰM' : night ? '☾ ĐÊM' : '☀ NGÀY'} ${dayText()}   ${clock}`);
     const g = this.g;
     g.clear();
     g.fillStyle(0x0b0d12, 0.5).fillRect(8, 4, 300, 58).fillRect(652, 4, 300, 58);
@@ -131,7 +133,7 @@ export class HudScene extends Phaser.Scene {
     const resolve = night && this.registry.get('resolve');
     setTxt(this.statusText, st.join(' · ') || (resolve || ''), st.length ? '#ff7a9a' : '#a7f070');
     setTxt(this.debuffText, playerDebuffs().join('\n'));
-    setTxt(this.lvlText, `Cấp ${s.level || 1}${s.pendingPerks ? ' ★' : ''}`);
+    setTxt(this.lvlText, `Cấp ${s.level || 1}${s.pendingPerks || pendingSpec() ? ' ★' : ''}`);
     const scene = this.scene.get(night ? 'Night' : 'City');
     const slots = [['bandage', ' [Q]'], ['medicine', ' [Z]'], ...(night ? [['wood', ' [F]'], ...(s.weapons.pistol ? [['ammo', '']] : []), ...(s.weapons.shotgun ? [['shell', '']] : [])] : [])];
     this.supplies.forEach(({ img, t }, i) => {
@@ -149,7 +151,7 @@ export class HudScene extends Phaser.Scene {
     });
 
     setTxt(this.goldText, `${s.gold} vàng`);
-    const ws = weaponStats(s.current, s.weapons[s.current]?.lvl || 1);
+    const ws = heldStats();
     let ammo = '';
     if (ws.ammo) {
       const reserve = countItem(scene, ws.ammo);

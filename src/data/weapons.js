@@ -21,14 +21,38 @@ export const UPGRADE_COST = {
 };
 
 /** Hệ số sát thương theo cấp: cấp 2-3 mỗi cấp +35%, từ cấp 4 mỗi cấp +12% sát thương gốc. */
-export const weaponDmgMul = (lvl) => 1 + 0.35 * (Math.min(lvl, 3) - 1) + 0.12 * Math.max(0, lvl - 3);
+export const weaponDmgMul = (lvl, step = 0.12) => 1 + 0.35 * (Math.min(lvl, 3) - 1) + step * Math.max(0, lvl - 3);
+
+/**
+ * Giá nâng lên cấp lvl ở chế độ Sinh tồn (40 cấp): mỗi cấp rẻ hơn các mức khác nhưng tăng mãi,
+ * và từ cấp 6 tốn thêm nhựa cây, thứ kiếm được theo số quái hạ. Nhựa tăng theo bình phương cấp: cấp 40 tốn 53.
+ */
+export function endlessCost(lvl) {
+  const cost = { metal: 2 + Math.floor(lvl / 8), parts: 1 + Math.floor(lvl / 15) };
+  if (lvl >= 6) cost.sap = Math.floor((lvl * lvl) / 30);
+  return cost;
+}
+
+/** Các cấp mở hiệu ứng đặc biệt ở chế độ Sinh tồn. Cách hoạt động: systems/WeaponTraits.js. */
+export const TRAIT_LEVELS = [5, 10, 15, 25, 40];
+export const TRAITS = {
+  pipe: ['30% làm choáng 0,5 giây', 'Đánh rộng và xa hơn', 'Đòn thứ ba mạnh gấp đôi', 'Đòn thứ ba hất văng cả nhóm', 'Đòn thứ ba tạo sóng chấn động quanh người'],
+  bat: ['Đẩy lùi xa hơn 60%', 'Vung trúng bào tử thì đánh tan nó', 'Quái bị đánh bật va vào nhau mất máu', '35% làm choáng 0,9 giây', 'Bào tử bị đánh bật lại và phát nổ'],
+  axe: ['Gây chảy máu 2 giây', '+30% sát thương lên quái to và boss', 'Kết liễu quái còn dưới 15% máu (trừ boss)', 'Mỗi quái hạ được hồi 2 máu', 'Cứ bốn đòn có một đòn chém xoáy quanh người'],
+  slingshot: ['Đá nảy sang 1 quái nữa', 'Làm chậm 40% trong 1,5 giây', 'Bắn 2 viên một lúc', 'Đá nảy tới 3 lần', '15% đá phát nổ'],
+  pistol: ['Đạn xuyên 1 quái', 'Nạp đạn nhanh hơn 35%', '+15% chí mạng', 'Đạn xuyên 3 quái', 'Hạ quái được hoàn 1 viên vào băng'],
+  shotgun: ['+30% sát thương, đẩy lùi mạnh hơn', 'Thêm 2 viên mỗi phát', 'Thêm 2 viên vào băng', 'Bắn gần làm choáng', 'Đạn lửa thiêu cháy quái'],
+  flamer: ['Cháy lâu gần gấp đôi', 'Bình to hơn 50%, đỡ tốn xăng', 'Lửa lan sang quái đứng cạnh', 'Để lại vệt lửa trên đất', 'Quái đang cháy chết thì nổ'],
+};
+/** Số mốc đã mở ở cấp này (0-5). */
+export const traitTier = (lvl) => TRAIT_LEVELS.filter((l) => lvl >= l).length;
 
 /** Chỉ số thực tế theo cấp nâng cấp. Tốc độ đánh và băng đạn chỉ tăng tới cấp 3. */
-export function weaponStats(id, lvl = 1) {
+export function weaponStats(id, lvl = 1, step = 0.12) {
   const w = WEAPONS[id];
   const s = { ...w, lvl };
   const n = Math.min(lvl, 3) - 1;
-  s.dmg = w.dmg * weaponDmgMul(lvl);
+  s.dmg = w.dmg * weaponDmgMul(lvl, step);
   s.rate = w.rate * (1 - 0.12 * n);
   if (w.mag && !w.tank) s.mag = w.mag + Math.floor(w.mag * 0.5 * n);
   if (w.tank) s.mag = w.mag + 10 * n;

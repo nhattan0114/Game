@@ -2,16 +2,21 @@
 // Nhóm quái (scene.enemies) và scene.damageEnemy() vẫn ở scene vì người chơi, Mực, đồng đội cùng dùng.
 import Phaser from 'phaser';
 import { GS, OPENING_NAMES } from './GameState.js';
-import { Plant, hitPlant, rootStrike, sporeTouches } from './Plant.js';
-import { nightWaveFor, SIEGE } from '../data/enemies.js';
+import { Plant, hitPlant, killPlant, rootStrike, sporeTouches } from './Plant.js';
+import { ENEMIES, nightWaveFor, eliteChance, ELITES, MATRON, MAX_LIVE, PUFF, SIEGE } from '../data/enemies.js';
+import { isEndless } from '../data/difficulty.js';
+import { tickDots } from './WeaponTraits.js';
+import { plantsNear } from './Cores.js';
+import { sturdyMul } from './Growth.js';
+import { bossUnder, startBoss, updateBoss } from './Bosses.js';
 import { NIGHT_MS, W, LANE_TOP, LANE_BOT, HOUSE_X1, OPENINGS } from '../data/night.js';
-import { vineWhip, drawLash, bruteSlam, bruteThrow, WHIP_RANGE } from './Skills.js';
+import { vineWhip, drawLash, bruteSlam, bruteThrow, puffFuse, WHIP_RANGE } from './Skills.js';
 import { WIFE_POS } from './NightFamily.js';
 import { FENCE_X, FENCE_GNAW, STEEL_THORN } from './Team.js';
 import { wallMul } from './Radio.js';
 import { FLOOD_SLOW } from './NightLamps.js';
 import { Sfx } from './Sfx.js';
-import { fxAcid, fxThorns } from './PixelFx.js';
+import { fxAcid, fxExplosion, fxThorns } from './PixelFx.js';
 import { toast, floatText } from '../ui/Panel.js';
 
 const FRONT = { x: 88, y: 144 };
@@ -35,13 +40,23 @@ export class NightEnemies {
     const wave = nightWaveFor(GS.s.day);
     this.wave = wave;
     this.queue = wave.list.map((type, i) => ({ type, at: spawnTime(i, wave, GS.s.day) }));
-    if (wave.boss) this.queue.push({ type: 'mother', at: NIGHT_MS * 0.3 });
+    if (wave.boss) this.queue.push({ type: wave.boss, at: NIGHT_MS * 0.3 });
     this.queue.sort((a, b) => a.at - b.at);
   }
 
   /** Thả những con đã tới giờ xuất hiện. */
   spawnDue() {
-    while (this.queue.length && this.queue[0].at <= this.scene.elapsed && !this.scene.ending) this.spawn(this.queue.shift().type);
+    if (this.scene.ending) return;
+    for (let i = 0; i < this.queue.length && this.queue[i].at <= this.scene.elapsed;) {
+      // sân đã đông: cây thường chờ tới lượt, boss thì cứ tới
+      if (!ENEMIES[this.queue[i].type].boss && this.crowded()) i++;
+      else this.spawn(this.queue.splice(i, 1)[0].type);
+    }
+  }
+
+  /** Sinh tồn: sân đã đủ quái, chưa thả thêm. */
+  crowded() {
+    return isEndless() && this.scene.enemies.getChildren().filter((e) => !e.dying).length >= MAX_LIVE;
   }
 
   /** Sân đang trống và đợt kế còn xa: nên tua nhanh. Giữ lại khoảng nghỉ ngắn sau mỗi đợt. */
@@ -59,26 +74,123 @@ export class NightEnemies {
     const s = GS.s;
     let y = LANE_TOP + 8 + Math.random() * (LANE_BOT - LANE_TOP - 16);
     const x = type === 'root' ? 170 + Math.random() * 250 : W + 14;
-    if (type === 'mother') y = FRONT.y;
+    const { boss } = ENEMIES[type];
+    if (boss) y = FRONT.y;
     const e = new Plant(this.scene, x, y, type, s.day);
     this.scene.enemies.add(e);
     e.retargetAt = 0;
     e.lastDogHit = 0;
     e.famTimer = 0;
     e.nextBurn = 0;
+    if (!boss && isEndless() && Math.random() < eliteChance(s.day)) e.makeElite(Phaser.Utils.Array.GetRandom(Object.keys(ELITES)));
+    if (type === 'puff') {
+      e.burst = () => this.puffBlow(e);
+      e.nextSkill = 0;
+    }
+    if (type === 'glider' || type === 'storm') this.takeOff(e);
     if (type === 'root') {
       e.emerging = true;
       e.setAlpha(0).setScale(0.3);
       this.scene.dirtFx.explode(10, x, y);
       this.scene.tweens.add({ targets: e, alpha: 1, scale: 1, duration: 700, onComplete: () => { e.emerging = false; } });
     }
-    if (type === 'mother') {
-      e.nextSummon = this.scene.time.now + 4000;
-      e.nextBurst = this.scene.time.now + 2500;
-      this.scene.cameras.main.shake(800, 0.01);
-      Sfx.explode();
-    }
+    if (boss) startBoss(this, e);
     return e;
+  }
+
+  // ---------- quái của Sinh tồn ----------
+  /** Nấm nổ: chạm rào, lỗ thủ hoặc người ngoài sân thì châm ngòi. */
+  tryPuff(e, time, t, dist, fi) {
+    if (time < e.nextSkill) return false;
+    const atWall = fi >= 0 ? e.x - FENCE_X < e.def.r + 10 : t.kind === 'open' && dist < 10;
+    if (!atWall && !this.victimsNear(e, 22).length) return false;
+    puffFuse(this.scene, e, PUFF.r, () => {
+      e.primed = true;
+      killPlant(this.scene, e); // gọi puffBlow qua e.burst; tự nổ thì không có thưởng
+    });
+    return true;
+  }
+
+  /** Vùng trúng đòn tròn: người ngoài sân, hàng rào và lỗ thủ ở gần. siege: sát thương lên công trình. */
+  blast(x, y, r, dmg, siege, quiet = false) {
+    const { scene } = this;
+    if (!quiet) {
+      Sfx.explode();
+      scene.boomFx.explode(8, x, y);
+      fxExplosion(scene, x, y);
+      scene.flash = { x, y, until: scene.time.now + 200 };
+    }
+    if (siege) {
+      if (Math.abs(x - FENCE_X) < r) scene.team.hitFence(scene.team.segOf(y), siege, true);
+      for (const [key, o] of Object.entries(OPENINGS)) {
+        if (Phaser.Math.Distance.Between(x, y, o.ax, o.ay) > r) continue;
+        const alive = scene.openingState(key).hp > 0;
+        if (alive) floatText(scene, o.x, o.y - 12, `-${Math.round(siege)}`, '#ef7d57');
+        this.hitOpening(key, alive ? siege : siege * 0.35, null, 0);
+      }
+    }
+    for (const v of this.victimsNear({ x, y }, r)) v.hurt(dmg);
+  }
+
+  /** Vụ nổ của nấm: trúng rào, lỗ thủ, người và cả quái đứng gần. */
+  puffBlow(e) {
+    const { scene } = this;
+    if (scene.ending) return;
+    const { x, y } = e;
+    const k = e.primed ? 1 : PUFF.weak;
+    scene.cameras.main.shake(180, 0.006 * k);
+    this.blast(x, y, PUFF.r, e.def.dmg * e.dmgMul * k, PUFF.siege * e.dmgMul * k);
+    // nổ lan chậm một nhịp để thấy được phản ứng dây chuyền
+    scene.time.delayedCall(90, () => {
+      if (scene.ending) return;
+      for (const o of plantsNear(scene, x, y, PUFF.r)) scene.damageEnemy(o, PUFF.plants, Math.atan2(o.y - y, o.x - x), 120, 'trap');
+    });
+  }
+
+  /** Hạt dù cất cánh: bóng dưới đất cho biết nó đang ở trên không. */
+  takeOff(e) {
+    e.flying = true;
+    e.openSway = Math.random() * 6;
+    const shadow = e.shadow = this.scene.add.ellipse(e.x, e.y + e.def.r + 11, e.def.r * 2, e.def.r * 0.8, 0x000000, 0.4).setDepth(3);
+    e.once('destroy', () => shadow.destroy());
+  }
+
+  /** Bay thẳng tới lỗ thủ, lắc lư theo gió; qua rào một đoạn thì đáp xuống và đánh như quái thường. */
+  fly(e, time, tx, ty, speed) {
+    this.moveTo(e, tx, ty, speed);
+    e.body.velocity.y += Math.sin(time / 350 + e.openSway) * 16;
+    e.setDepth(9100);
+    if (e.x > FENCE_X - 30) return;
+    e.flying = false;
+    e.shadow.destroy();
+    e.shadow = null;
+    e.setTexture('e_glider2');
+    this.scene.dirtFx.explode(5, e.x, e.y + 5);
+  }
+
+  /** Hoa mẹ: đứng phía sau, đều đặn hồi máu cho những con bị thương nặng nhất ở gần. Trả về false khi chỉ còn một mình. */
+  tendMatron(e, time, speed) {
+    const others = this.scene.enemies.getChildren().filter((o) => !o.dying && !o.emerging && o.kind !== 'matron');
+    if (!others.length) return false;
+    if (e.x > MATRON.x + 2) this.moveTo(e, MATRON.x, e.y, speed);
+    else e.setVelocity(0, 0);
+    if (time < e.nextSkill) return true;
+    const hurt = plantsNear(this.scene, e.x, e.y, MATRON.range, e)
+      .filter((o) => !o.def.boss && o.kind !== 'matron' && o.hp < o.maxHp)
+      .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, MATRON.max);
+    if (!hurt.length) { e.nextSkill = time + 300; return true; }
+    e.nextSkill = time + MATRON.every;
+    const g = this.scene.add.graphics().setDepth(9200);
+    g.lineStyle(1, 0xa7f070, 0.9);
+    for (const o of hurt) {
+      o.hp = Math.min(o.maxHp, o.hp + o.maxHp * MATRON.heal);
+      g.lineBetween(e.x, e.y - 4, o.x, o.y);
+      floatText(this.scene, o.x, o.y - 10, '+', '#a7f070');
+    }
+    const ring = this.scene.add.circle(e.x, e.y, MATRON.range, 0xa7f070, 0.1).setStrokeStyle(1, 0xa7f070, 0.7).setDepth(3).setScale(0.2);
+    this.scene.tweens.add({ targets: ring, scale: 1, alpha: 0, duration: 500, onComplete: () => ring.destroy() });
+    this.scene.tweens.add({ targets: g, alpha: 0, duration: 400, onComplete: () => g.destroy() });
+    return true;
   }
 
   /** Rễ ngầm đâm gai vào bạn hoặc Mực khi ở gần. Trả về true nếu vừa ra đòn. */
@@ -239,6 +351,7 @@ export class NightEnemies {
   }
 
   hitOpening(k, amount, e, dtSec) {
+    amount *= sturdyMul();
     const s = GS.s;
     const st = this.scene.openingState(k);
     // tường gia cố đỡ bớt cho cả rào ở 3 lỗ thủ lẫn độ bền nhà
@@ -270,18 +383,19 @@ export class NightEnemies {
 
   updateEnemy(e, time, dt) {
     const s = GS.s;
+    if (!e.dying && bossUnder(this, e, time)) return;
     if (e.dying || e.emerging) { if (e.emerging) e.setVelocity(0, 0); return; }
     e.setDepth(e.y);
     const def = e.def;
     const dtSec = dt / 1000;
     // cháy
-    if (time < e.burnUntil) {
-      if (time > e.nextBurn) {
-        e.nextBurn = time + 300;
-        this.scene.boomFx.explode(1, e.x, e.y - 4);
-        if (hitPlant(this.scene, e, 2.5, 0, 0, 'fire')) { this.scene.enemyKilled(e); return; }
-      }
-    }
+    tickDots(e, time, (dmg, src) => {
+      if (src === 'fire') this.scene.boomFx.explode(1, e.x, e.y - 4);
+      if (hitPlant(this.scene, e, dmg, 0, 0, src)) this.scene.enemyKilled(e);
+    });
+    if (e.dying) return;
+    if (e.elite) e.updateElite(time, dtSec);
+    e.shadow?.setPosition(e.x, e.y + (e.def.boss ? e.height / 2 + 4 : e.def.r + 11));
     if (time < e.stunUntil) return;
     if (time < e.castUntil) { e.setVelocity(0, 0); return; }
     if (e.kind === 'root' && this.tryRootStrike(e, time)) return;
@@ -291,30 +405,9 @@ export class NightEnemies {
     if (this.scene.lamps.covers(e)) speed *= FLOOD_SLOW;
 
     // boss
-    if (def.boss) {
-      if (e.x > 260) this.moveTo(e, 250, FRONT.y, speed);
-      else e.setVelocity(0, 0);
-      if (time > e.nextSummon) {
-        e.nextSummon = time + 6500;
-        for (let i = 0; i < 3; i++) {
-          const v = this.spawn('vine');
-          v.setPosition(e.x + (Math.random() - 0.5) * 50, e.y + (Math.random() - 0.5) * 50);
-        }
-      }
-      if (time > e.nextBurst) {
-        e.nextBurst = time + (s.day >= 10 ? 3500 : 4500);
-        const base = Math.random() * Math.PI;
-        for (let i = 0; i < 10; i++) {
-          const a = base + (i / 10) * Math.PI * 2;
-          this.shootSpore(e, e.x + Math.cos(a) * 100, e.y + Math.sin(a) * 100);
-        }
-      }
-      if (!this.scene.player.dead && Phaser.Math.Distance.Between(e.x, e.y, this.scene.player.x, this.scene.player.y) < def.r + 8 && time - e.lastHit > 900) {
-        e.lastHit = time;
-        this.scene.player.hurt(def.dmg * e.dmgMul, { bleed: 0.3 });
-      }
-      return;
-    }
+    if (def.boss) { updateBoss(this, e, time, dtSec, speed); return; }
+
+    if (e.kind === 'matron' && this.tendMatron(e, time, speed)) return;
 
     if (time > e.retargetAt) {
       e.retargetAt = time + 400;
@@ -329,6 +422,8 @@ export class NightEnemies {
     else if (t.kind === 'wife') { tx = WIFE_POS.x; ty = WIFE_POS.y; }
     else { tx = OPENINGS[t.key].ax; ty = OPENINGS[t.key].ay; }
     const dist = Phaser.Math.Distance.Between(e.x, e.y, tx, ty);
+
+    if (e.flying) { this.fly(e, time, tx, ty, speed); return; }
 
     const fi = this.scene.team.blocks(e, tx); // đoạn hàng rào đang chắn đường (-1: không có)
 
@@ -361,6 +456,7 @@ export class NightEnemies {
     }
     if (e.kind === 'vine' && this.tryWhip(e, time)) return;
     if (e.kind === 'brute' && this.tryBrute(e, time, t, dist, fi)) return;
+    if (e.kind === 'puff' && this.tryPuff(e, time, t, dist, fi)) return;
 
     if (fi >= 0) this.attackFence(e, fi, dtSec, speed, time);
     else if (t.kind === 'wife') { this.moveTo(e, tx, ty, speed); return; }
@@ -391,12 +487,12 @@ export class NightEnemies {
     const p = this.scene.player;
     const touching = Phaser.Math.Distance.Between(e.x, e.y, p.x, p.y + 3) < def.r + 9;
     const atDoor = t.kind === 'open' && dist < 8 && Phaser.Math.Distance.Between(p.x, p.y, OPENINGS[t.key].x, OPENINGS[t.key].y) < 20;
-    if (e.kind !== 'root' && !p.dead && (touching || atDoor) && time - e.lastHit > 850) {
+    if (!def.noBite && !p.dead && (touching || atDoor) && time - e.lastHit > 850) {
       e.lastHit = time;
       this.scene.player.hurt(def.dmg * e.dmgMul, { bleed: e.kind === 'brute' ? 0.35 : 0.06 });
     }
     // cắn chó
-    if (e.kind !== 'root' && this.scene.dog.targetable() && Phaser.Math.Distance.Between(e.x, e.y, this.scene.dog.x, this.scene.dog.y) < def.r + 8 && time - e.lastDogHit > 900) {
+    if (!def.noBite && this.scene.dog.targetable() && Phaser.Math.Distance.Between(e.x, e.y, this.scene.dog.x, this.scene.dog.y) < def.r + 8 && time - e.lastDogHit > 900) {
       e.lastDogHit = time;
       this.scene.dog.hurt(def.dmg * e.dmgMul * 0.7);
       // vòng cổ gai: kẻ nào ngoạm Mực thì tự bị đâm

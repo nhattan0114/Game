@@ -4,7 +4,14 @@ import { GS, OPENING_MAX, OPENING_NAMES, MAX_DAYS } from '../systems/GameState.j
 import { T, TS, SOLID_TILES } from '../art/sprites.js';
 import { Player, updateProjectiles } from '../systems/Player.js';
 import { hitPlant, killPlant, drawPlantBars, goldOf } from '../systems/Plant.js';
-import { evolvedOn } from '../data/enemies.js';
+import { ENEMIES, bossFor, evolvedOn, lateMul, nextBossDay } from '../data/enemies.js';
+import { drawBossBar } from '../systems/Bosses.js';
+import { isEndless } from '../data/difficulty.js';
+import { recordNights } from '../systems/Records.js';
+import { bulletHit } from '../systems/WeaponTraits.js';
+import { allyMul, hasSpec, repairWait } from '../systems/Growth.js';
+import { addCores } from '../systems/Cores.js';
+import { clearStage } from '../systems/Stages.js';
 import { NIGHT_MS, W, H, LANE_TOP, LANE_BOT, HOUSE_X1, OPENINGS } from '../data/night.js';
 import { NightTeam } from '../systems/NightTeam.js';
 import { NightDog } from '../systems/NightDog.js';
@@ -14,7 +21,7 @@ import { NightLamps, FLOOD_DMG } from '../systems/NightLamps.js';
 import { NightEnemies } from '../systems/NightEnemies.js';
 import { matesAfterNight, debugTeam } from '../systems/Team.js';
 import { Sfx } from '../systems/Sfx.js';
-import { fxBulletHit, fxExplosion, fxWeather } from '../systems/PixelFx.js';
+import { fxExplosion, fxWeather } from '../systems/PixelFx.js';
 import { isFullMoon } from '../systems/Schedule.js';
 
 const WEATHER_NAMES = { rain: 'Trời đổ mưa', fog: 'Sương mù giăng kín', storm: 'Mưa giông, sương mù dày đặc' };
@@ -132,20 +139,14 @@ export class NightScene extends Phaser.Scene {
     this.physics.add.collider(this.player.spr, this.layer);
     this.physics.add.collider(this.enemies, this.layer);
     this.physics.add.collider(this.enemies, this.barricades);
-    this.physics.add.collider(this.enemies, this.enemies);
+    const grounded = (a, b) => !a.flying && !b.flying; // Hạt dù bay trên đầu bầy quái
+    this.physics.add.collider(this.enemies, this.enemies, null, grounded);
     this.physics.add.collider(this.dog.spr, this.layer);
     this.physics.add.collider(this.dog.spr, this.barricades);
     this.physics.add.collider(this.player.spr, this.enemies);
     this.physics.add.collider(this.bullets, this.layer, (b) => b.destroy());
     // đạn của người chơi bay qua rào chắn (bắn từ trong nhà ra được)
-    const onShot = (src) => (b, e) => {
-      if (!b.active || e.dying || e.emerging) return;
-      const a = Math.atan2(b.body.velocity.y, b.body.velocity.x);
-      if (b.fire && this.time.now > e.wetUntil) e.burnUntil = this.time.now + 1500;
-      if (!b.fire) fxBulletHit(this, b.x, b.y, a, b.crit);
-      b.destroy();
-      this.damageEnemy(e, b.dmg, a, b.fire ? 0 : 40, b.crit ? 'crit' : src, b.owner);
-    };
+    const onShot = (src) => (b, e) => bulletHit(this, b, e, { src, burns: true });
     this.physics.add.overlap(this.bullets, this.enemies, onShot('player'));
     this.physics.add.overlap(this.allyShots, this.enemies, onShot('ally'));
     // bào tử: va chạm xử lý chung ở NightEnemies.sporeHits
@@ -178,8 +179,14 @@ export class NightScene extends Phaser.Scene {
       kb.on('keydown-N', () => { this.elapsed = NIGHT_MS; });
       kb.on('keydown-G', () => GS.addGold(100));
       kb.on('keydown-H', () => Object.assign(s.player, { hp: s.player.maxHp, sick: false, bleeding: false, hungry: 0, thirsty: 0 }));
-      kb.on('keydown-K', () => { s.day = MAX_DAYS; toast(this, 'DEBUG: ngày 10'); });
-      kb.on('keydown-B', () => this.foes.spawn('mother'));
+      kb.on('keydown-K', () => { s.day = isEndless() ? s.day + 10 : MAX_DAYS; toast(this, `DEBUG: ngày ${s.day}`); });
+      // mỗi lần bấm ra boss kế tiếp theo lịch (Sinh tồn), không thì MẸ CÂY
+      let bossDay = nextBossDay(s.day);
+      kb.on('keydown-B', () => {
+        this.foes.spawn(isEndless() ? bossFor(bossDay) : 'mother');
+        bossDay += 5;
+      });
+      kb.on('keydown-X', () => ['puff', 'glider', 'matron'].forEach((t) => this.foes.spawn(t)));
       kb.on('keydown-J', () => { debugTeam(); this.scene.restart(); });
       kb.on('keydown-U', () => { s.forceMoon = s.forceMoon === s.day ? 0 : s.day; this.scene.restart(); });
       kb.on('keydown-Y', () => {
@@ -206,6 +213,7 @@ export class NightScene extends Phaser.Scene {
     toast(this, 'Lũ cây tràn tới từ bên phải. Giữ 3 lỗ thủ: cửa sổ trên, cửa chính, cửa sổ dưới.', '#94b0c2');
     toast(this, 'F: sửa rào chắn gần bạn (tốn 1 gỗ). Hạ hết quái thì trời sẽ sáng sớm.', '#94b0c2');
     for (const t of evolvedOn(s.day)) toast(this, `Tiến hóa! ${t}.`, '#ff9a6a');
+    this.bossUi = null;
     this.bossWarned = !wave.boss;
     this.skipping = false;
     const weak = household().filter(({ m }) => !m.down && (m.hungry || m.thirsty)).map(({ name }) => name);
@@ -246,7 +254,9 @@ export class NightScene extends Phaser.Scene {
   }
 
   damageEnemy(e, dmg, angle, knock, src = 'player', owner = null) {
-    if (owner === 'wife') e.wifeHit = true;
+    if (owner === 'wife') e.wifeHit = true; // vợ không nhân thêm: đã mạnh theo cấp súng của bạn
+    else if (src === 'ally' || src === 'trap') dmg *= lateMul(GS.s.day);
+    if (owner === 'wife' || src === 'ally') dmg *= allyMul();
     const lit = this.family.inLamp(e);
     if (lit) dmg *= 1 + 0.25 * workMul(GS.s.family.child); // đèn soi lộ điểm yếu
     if (this.lamps.covers(e)) dmg *= FLOOD_DMG;
@@ -273,12 +283,20 @@ export class NightScene extends Phaser.Scene {
       s.inv.sap += n;
       floatText(this, e.x, e.y + 2, `+${n} nhựa cây`, '#a7f070');
     }
+    if (e.elite) {
+      s.inv.sap++;
+      floatText(this, e.x, e.y + 18, `${e.elite.name}: +1 nhựa cây`, '#73eff7');
+    }
     if (e.kind === 'brute') {
       s.inv.wood++;
       floatText(this, e.x, e.y + 10, '+1 gỗ', '#c8a070');
     }
     if (e.def.boss) {
-      toast(this, 'Bạn đã hạ gục MẸ CÂY!', '#a7f070');
+      toast(this, `Bạn đã hạ gục ${e.def.name}!`, '#a7f070');
+      if (isEndless()) {
+        addCores(1);
+        toast(this, '★ Nhận 1 Lõi cây! Gắn vào vũ khí ở bàn chế tạo.', '#73eff7');
+      }
       this.cameras.main.shake(600, 0.015);
     }
   }
@@ -291,7 +309,7 @@ export class NightScene extends Phaser.Scene {
       if (s.inv.wood <= 0) { Sfx.deny(); toast(this, 'Hết gỗ để sửa!', '#ef7d57'); return; }
       if (onCd('repair', this, this.player, ev)) return;
       s.inv.wood--;
-      startCd('repair', COOLDOWN.repair);
+      startCd('repair', repairWait(COOLDOWN.repair));
       Sfx.repair();
       this.team.repairByPlayer(fi);
       return;
@@ -306,7 +324,7 @@ export class NightScene extends Phaser.Scene {
     s.inv.wood--;
     const amt = repairAmount();
     st.hp = Math.min(max, st.hp + amt);
-    startCd('repair', COOLDOWN.repair);
+    startCd('repair', repairWait(COOLDOWN.repair));
     Sfx.repair();
     floatText(this, OPENINGS[k].x, OPENINGS[k].y - 10, `+${amt}`, '#c8a070');
     this.refreshBarricades();
@@ -363,11 +381,13 @@ export class NightScene extends Phaser.Scene {
     this.time.delayedCall(3500, () => {
       this.cameras.main.fadeOut(800, 255, 230, 180);
       this.cameras.main.once('camerafadeoutcomplete', () => {
+        if (isEndless() && recordNights(s.day) && s.day > 1) lines.push({ text: `Kỷ lục mới: trụ được ${s.day} đêm!`, color: '#73eff7' });
+        if (isEndless()) this.registry.set('stageClear', clearStage(s.day));
         s.day++;
         s.morningDone = false;
         s.phase = 'morning';
         s.player.hp = Math.max(1, s.player.hp);
-        if (s.day > MAX_DAYS) {
+        if (s.day > MAX_DAYS && !isEndless()) {
           GS.clear();
           this.scene.start('End', { win: true });
         } else {
@@ -450,7 +470,7 @@ export class NightScene extends Phaser.Scene {
       if (tr.kind === 'spike') {
         if (time < tr.next) continue;
         for (const e of this.enemies.getChildren()) {
-          if (e.dying || e.emerging || e.def.boss) continue;
+          if (e.dying || e.emerging || e.def.boss || e.flying) continue;
           if (Phaser.Math.Distance.Between(e.x, e.y, tr.spr.x, tr.spr.y) < 10) {
             tr.next = time + 400;
             this.damageEnemy(e, 8 * trapMul(), 0, 0, 'trap');
@@ -463,7 +483,7 @@ export class NightScene extends Phaser.Scene {
           }
         }
       } else if (tr.kind === 'gas' && tr.armed) {
-        const e = this.nearestEnemyTo(tr.spr.x, tr.spr.y, 18);
+        const e = this.nearestEnemyTo(tr.spr.x, tr.spr.y, 18, (o) => !o.flying);
         if (e) {
           tr.armed = false;
           this.tweens.add({ targets: tr.spr, scale: 1.4, duration: 100, yoyo: true, repeat: 1 });
@@ -533,7 +553,7 @@ export class NightScene extends Phaser.Scene {
       }
       if (!this.bossWarned && this.elapsed > NIGHT_MS * 0.3 - 3000) {
         this.bossWarned = true;
-        toast(this, 'Mặt đất rung chuyển… MẸ CÂY đang đến!', '#ff7a9a');
+        toast(this, `Mặt đất rung chuyển… ${ENEMIES[this.foes.wave.boss].name} đang đến!`, '#ff7a9a');
       }
     }
     const frac = Math.min(1, this.elapsed / NIGHT_MS);
@@ -549,6 +569,8 @@ export class NightScene extends Phaser.Scene {
     this.foes.spawnDue();
 
     this.player.update(time, delta);
+    // chuyên môn Thầy thuốc: tự hồi 1 máu mỗi 3 giây
+    if (!this.ending && s.player.hp > 0 && hasSpec('doctor')) s.player.hp = Math.min(s.player.maxHp, s.player.hp + delta / 3000);
     updateProjectiles(this.bullets, time);
     updateProjectiles(this.allyShots, time);
     this.foes.updateSpores(time);
@@ -565,6 +587,7 @@ export class NightScene extends Phaser.Scene {
     }
     if (this.fullMoon) this.updateMoon(time);
     drawPlantBars(this.barG, this.enemies);
+    if (isEndless()) drawBossBar(this);
     this.family.drawBars();
     this.team.drawBars();
     // thanh máu rào chắn
