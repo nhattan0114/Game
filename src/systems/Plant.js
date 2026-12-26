@@ -16,6 +16,8 @@ export function goldOf(e) {
   return Math.round(e.def.gold * (e.moon ? MOON.gold : 1) * (e.elite ? ELITE_GOLD : 1));
 }
 
+const CHILL_TINT = 0x66b8ff;
+
 // màu số sát thương theo nguồn gây ra
 const DMG_STYLE = {
   player: { color: '#ffffff', size: 8 },
@@ -116,6 +118,31 @@ export class Plant extends Phaser.Physics.Arcade.Sprite {
     if (weak < 1) { this.weakUntil = until; this.weakMul = weak; }
     this.chillMul = this.scene.time.now < this.chillUntil ? Math.min(this.chillMul, mul) : mul;
     this.chillUntil = until;
+    this.updateChill(this.scene.time.now);
+  }
+
+  /** Màu của cây khi không chớp trúng đòn: đang chậm thì xanh lam, đêm trăng rằm thì tím. */
+  restTint() {
+    if (this.chillMark) this.setTint(CHILL_TINT);
+    else if (this.moon) this.setTint(MOON.tint);
+    else this.clearTint();
+  }
+
+  /** Gọi mỗi khung hình: quái đang bị làm chậm có màu xanh và vũng băng dưới chân, hết chậm thì gỡ. */
+  updateChill(time) {
+    if (time < this.chillUntil && !this.dying) {
+      if (!this.chillMark) {
+        const mark = this.chillMark = this.scene.add.ellipse(this.x, this.y, this.def.r * 2.6, this.def.r * 1.1, 0x73d8ff, 0.45)
+          .setStrokeStyle(1, 0xd8f4ff, 0.9).setDepth(3);
+        this.once('destroy', () => mark.destroy());
+        this.setTint(CHILL_TINT);
+      }
+      this.chillMark.setPosition(this.x, this.y + this.def.r);
+    } else if (this.chillMark) {
+      this.chillMark.destroy();
+      this.chillMark = null;
+      if (!this.dying) this.restTint();
+    }
   }
 
   /** Biến thành quái tinh nhuệ: thêm hệ số và hào quang, hành vi giữ nguyên. */
@@ -156,7 +183,7 @@ export function hitPlant(scene, e, dmg, angle, knock = 0, src = 'player') {
   e.hurtAt = scene.time.now;
   showDamage(scene, e, dmg, src);
   e.setTintFill(0xffffff);
-  scene.time.delayedCall(60, () => e.active && !e.dying && (e.moon ? e.setTint(MOON.tint) : e.clearTint()));
+  scene.time.delayedCall(60, () => e.active && !e.dying && e.restTint());
   if (knock && !e.def.heavy) {
     e.setVelocity(Math.cos(angle) * knock, Math.sin(angle) * knock);
     e.stunUntil = scene.time.now + 140;
@@ -213,6 +240,7 @@ export function killPlant(scene, e, wither = false) {
     e.burst?.(); // Nấm nổ
   }
   e.eliteGlow?.setVisible(false);
+  e.chillMark?.setVisible(false);
   e.wob?.stop();
   if (!wither) {
     Sfx.kill();

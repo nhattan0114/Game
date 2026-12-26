@@ -667,6 +667,7 @@ export class CityScene extends Phaser.Scene {
       floatText(this, e.x, e.y - 12, '!', '#ef7d57');
     }
     if (e.alert && d > 320 && time > e.alertUntil) e.alert = false;
+    e.updateChill(time);
     const speed = def.speed * e.speedMul(time) * 1.1;
     if (!e.alert) {
       if (time > e.wanderAt) {
@@ -772,7 +773,7 @@ export class CityScene extends Phaser.Scene {
 
   openBag() {
     if (this.ending || this.transit || this.uiBlocking || this.player.dead || justResumed(this)) return;
-    this.openOver('Bag', { pack: !!traderToday() && this.nearestInteractable()?.type === 'home' });
+    this.openOver('Bag', {});
   }
 
   talk(it) {

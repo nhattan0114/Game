@@ -41,7 +41,7 @@ export const FAM_INFO = {
   },
   dog: {
     name: 'Chó Mực',
-    how: 'Nhận KN khi cắn hạ quái.',
+    how: 'Nhận KN khi hạ được quái mình đã cắn trúng, ai kết liễu cũng tính. Không với tới quái đang bay.',
     stat: (l) => `Cắn +${20 * (l - 1)}%, chạy nhanh hơn ${5 * (l - 1)}%`,
     ab3: 'Cắn choáng: quái bị cắn khựng lại 0.5s',
     ab5: 'Đầu đàn: canh cả sân, mỗi đêm 1 lần gượng dậy',

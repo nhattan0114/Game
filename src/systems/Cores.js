@@ -20,7 +20,7 @@ export const CORES = {
   frost: { name: 'Lõi Băng', color: '#9ad8ff', desc: (r) => `Chậm ${pct(slow(r))} trong 1,5 giây. Cận chiến: lan rộng, quái đánh yếu đi ${pct(weaken(r))}` },
   venom: { name: 'Lõi Độc', color: '#b8f05a', desc: (r) => `Gây thêm ${pct(venom(r))} sát thương dưới dạng độc ngấm dần` },
   leech: { name: 'Lõi Hút Máu', color: '#ff7a9a', desc: (r) => `Hồi 3% sát thương gây ra, tối đa ${String(leech(r)).replace('.', ',')} máu mỗi giây` },
-  spark: { name: 'Lõi Sét', color: '#ffe97a', desc: (r) => `25% phóng sét sang ${arcs(r)} quái gần đó, ${pct(arcDmg(r))} sát thương` },
+  spark: { name: 'Lõi Sét', color: '#ffe97a', desc: (r) => `25% phóng sét truyền nối tiếp qua ${arcs(r)} quái gần nhau, ${pct(arcDmg(r))} sát thương` },
 };
 
 export const coreCount = () => GS.s.cores || 0;
@@ -65,10 +65,17 @@ export function applyCore(scene, e, dmg, core, melee = false) {
     if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + heal);
   } else if (id === 'spark') {
     if (Math.random() >= 0.25) return;
-    const gap = (o) => dist(e.x, e.y, o.x, o.y);
-    for (const o of plantsNear(scene, e.x, e.y, 60, e).sort((a, b) => gap(a) - gap(b)).slice(0, arcs(r))) {
-      drawArc(scene, e, o);
+    // sét truyền nối tiếp: từ con vừa trúng sang con gần nhất, rồi từ con đó nhảy tiếp
+    const hit = new Set([e]);
+    let from = e;
+    for (let i = 0; i < arcs(r); i++) {
+      const gap = (o) => dist(from.x, from.y, o.x, o.y);
+      const o = plantsNear(scene, from.x, from.y, 60, from).filter((p) => !hit.has(p)).sort((a, b) => gap(a) - gap(b))[0];
+      if (!o) break;
+      hit.add(o);
+      drawArc(scene, from, o, i * 60);
       scene.damageEnemy(o, dmg * arcDmg(r), 0, 0, 'player');
+      from = o;
     }
   } else if (id === 'frost') {
     // plantsNear chỉ trả về quái còn sống, gồm cả con vừa trúng
@@ -86,11 +93,38 @@ export function venomTick(e, time) {
   return d;
 }
 
-function drawArc(scene, a, b) {
-  const g = scene.add.graphics().setDepth(9500);
-  const jitter = (i) => (i % 4 ? (Math.random() - 0.5) * 12 : 0);
-  const pts = [0, 1, 2, 3, 4].map((i) => ({ x: a.x + ((b.x - a.x) * i) / 4 + jitter(i), y: a.y + ((b.y - a.y) * i) / 4 + jitter(i) }));
-  g.lineStyle(3, 0x3a5a9a, 0.8).strokePoints(pts);
-  g.lineStyle(1, 0xffe97a, 1).strokePoints(pts);
-  scene.tweens.add({ targets: g, alpha: 0, duration: 180, onComplete: () => g.destroy() });
+/** Một tia sét từ a tới b: quầng xanh, lõi trắng, nhánh rẽ, gấp khúc đổi liên tục và chớp sáng ở đích. */
+function drawArc(scene, a, b, delay = 0) {
+  // nhớ tọa độ ngay: quái có thể chết và biến mất trước khi tia vẽ xong
+  const x1 = a.x;
+  const y1 = a.y;
+  const x2 = b.x;
+  const y2 = b.y;
+  const g = scene.add.graphics().setDepth(19500).setBlendMode('ADD');
+  const rand = (k) => (Math.random() - 0.5) * k;
+  const draw = () => {
+    if (!g.active) return;
+    const pts = [0, 1, 2, 3, 4, 5, 6].map((i) => {
+      const j = i % 6 ? 14 : 0;
+      return { x: x1 + ((x2 - x1) * i) / 6 + rand(j), y: y1 + ((y2 - y1) * i) / 6 + rand(j) };
+    });
+    g.clear();
+    g.lineStyle(5, 0x2a5aff, 0.3).strokePoints(pts);
+    g.lineStyle(2.5, 0x73d8ff, 0.9).strokePoints(pts);
+    g.lineStyle(1, 0xffffff, 1).strokePoints(pts);
+    for (const p of [pts[2], pts[4]]) g.lineStyle(1, 0xfff6a0, 0.9).lineBetween(p.x, p.y, p.x + rand(16), p.y + rand(16));
+    g.fillStyle(0x73d8ff, 0.5).fillCircle(x2, y2, 5);
+    g.fillStyle(0xffffff, 0.95).fillCircle(x2, y2, 2);
+    for (let i = 0; i < 6; i++) {
+      const t = Math.random() * Math.PI * 2;
+      g.lineStyle(1, 0xffe97a, 1).lineBetween(x2 + Math.cos(t) * 4, y2 + Math.sin(t) * 4, x2 + Math.cos(t) * 9, y2 + Math.sin(t) * 9);
+    }
+  };
+  g.setVisible(false);
+  scene.time.delayedCall(delay, () => {
+    g.setVisible(true);
+    draw();
+    for (const t of [60, 120]) scene.time.delayedCall(t, draw);
+    scene.tweens.add({ targets: g, alpha: 0, delay: 140, duration: 160, onComplete: () => g.destroy() });
+  });
 }

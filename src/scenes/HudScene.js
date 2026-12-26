@@ -36,6 +36,9 @@ export class HudScene extends Phaser.Scene {
       return { k, x, y, img: this.add.image(x + 9, y + 11, `i_${k}`), bag: txt(this, x + 21, y + 2, '', 13), home: txt(this, x + 38, y + 4, '', 11, '#ffcd75') };
     });
     this.itemsHint = txt(this, 946, 119, '[V] ẩn bảng', 11, '#94b0c2').setOrigin(1, 0);
+    // ban đêm: số nhựa cây đang có, ô riêng dưới khung máu
+    this.sapImg = this.add.image(21, 74, 'i_sap').setScale(1.5);
+    this.sapText = txt(this, 31, 66, '', 11, '#a7f070');
     this.debuffText = txt(this, 14, 66, '', 11, '#ff9ab0');
     this.weaponText = txt(this, 658, 6, '', 13, '#c8d8ff');
     this.goldText = txt(this, 946, 5, '', 15, '#ffcd75').setOrigin(1, 0);
@@ -133,6 +136,13 @@ export class HudScene extends Phaser.Scene {
     if (s.player.bleeding) st.push('CHẢY MÁU');
     const resolve = night && this.registry.get('resolve');
     setTxt(this.statusText, st.join(' · ') || (resolve || ''), st.length ? '#ff7a9a' : '#a7f070');
+    this.sapImg.setVisible(night);
+    this.sapText.setVisible(night);
+    if (night) {
+      setTxt(this.sapText, `Nhựa cây: ${s.inv.sap}`);
+      g.fillStyle(0x0b0d12, 0.5).fillRect(8, 64, this.sapText.width + 30, 20);
+    }
+    this.debuffText.setY(night ? 88 : 66);
     setTxt(this.debuffText, playerDebuffs().join('\n'));
     setTxt(this.lvlText, `Cấp ${s.level || 1}${s.pendingPerks || pendingSpec() ? ' ★' : ''}`);
     const scene = this.scene.get(night ? 'Night' : 'City');

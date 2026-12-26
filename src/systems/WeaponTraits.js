@@ -16,7 +16,9 @@ const STAT = {
   bat(st) { st.knock *= 1.6; },
   slingshot(st, t) {
     st.bounce = t >= 4 ? 3 : 1;
-    if (t >= 3) { st.pellets = 2; st.spread = 0.12; }
+    // đá không tốn đạn nên mỗi lần nảy yếu đi, và hai viên thì mỗi viên chỉ còn 70% sức
+    st.bounceFall = 0.6;
+    if (t >= 3) { st.pellets = 2; st.spread = 0.12; st.dmg *= 0.7; }
   },
   pistol(st, t) {
     st.pierce = t >= 4 ? 3 : 1;
@@ -196,6 +198,7 @@ export function bulletHit(scene, b, e, { src = 'player', burns = false } = {}) {
     const next = others(scene, e.x, e.y, 90, e).filter((o) => !b.hits?.has(o)).sort((p, q) => gap(p) - gap(q))[0];
     if (next) {
       b.bounce--;
+      b.dmg = dmg * (st.bounceFall ?? 1);
       flies = true;
       const na = Math.atan2(next.y - y, next.x - x);
       b.setRotation(na).setVelocity(Math.cos(na) * st.speed, Math.sin(na) * st.speed);

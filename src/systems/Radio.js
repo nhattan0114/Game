@@ -10,6 +10,11 @@ const REPAIR = 25; // % độ bền nhà mỗi lần gọi thợ
 /** Giá tăng 15% mỗi ngày, vì vàng kiếm được mỗi đêm cũng tăng dần. Sau ngày 10 (Sinh tồn) số quái tăng chậm nên giá chỉ thêm 3%. */
 const byDay = (base) => Math.round((base * diff().price * (1 + 0.15 * (Math.min(GS.s.day, 10) - 1) + 0.03 * Math.max(0, GS.s.day - 10))) / 5) * 5;
 
+/** Sinh tồn: từ ngày này mỗi ngày chỉ còn một chuyến thả dù, phải chọn một loại; muốn đủ đồ thì phải ra phố. */
+export const LEAN_DAY = 15;
+export const leanDrops = () => !!diff().endless && GS.s.day >= LEAN_DAY;
+const dropUsed = () => ['food', 'build', 'med'].some((id) => stockLeft('radio', { label: id, stock: 1 }) <= 0);
+
 export const guardsTonight = () => (GS.s.guards?.day === GS.s.day ? GS.s.guards.n : 0);
 /** Phần sát thương mà rào ở các lỗ thủ và nhà còn phải chịu sau khi gia cố tường. */
 export const wallMul = () => 1 - 0.15 * (GS.s.house.wall || 0);
@@ -17,6 +22,7 @@ export const wallMul = () => 1 - 0.15 * (GS.s.house.wall || 0);
 const drop = (id, name, icon, base, give, desc) => ({
   id, name, icon, price: () => byDay(base),
   give,
+  full() { return leanDrops() ? dropUsed() : stockLeft('radio', stockKey(this)) <= 0; },
   get desc() { return `${desc}  ·  ${soldOut(this) ? 'mai gọi lại được' : GS.s.phase === 'dusk' ? 'rơi ngay trước nhà' : 'rơi ở Phố nhà mình, ra nhặt'}`; },
   // buổi sáng: thùng rơi ngoài phố, phải ra nhặt; chạng vạng: rơi trước nhà, vào kho ngay
   buy: () => {
