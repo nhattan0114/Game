@@ -388,6 +388,7 @@ export class NightEnemies {
     if (!e.dying && bossUnder(this, e, time)) return;
     if (e.dying || e.emerging) { if (e.emerging) e.setVelocity(0, 0); return; }
     e.setDepth(e.y);
+    e.updateChill(time);
     const def = e.def;
     const dtSec = dt / 1000;
     // cháy

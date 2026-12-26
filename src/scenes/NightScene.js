@@ -256,6 +256,7 @@ export class NightScene extends Phaser.Scene {
   damageEnemy(e, dmg, angle, knock, src = 'player', owner = null) {
     if (owner === 'wife') e.wifeHit = true; // vợ không nhân thêm: đã mạnh theo cấp súng của bạn
     else if (src === 'ally' || src === 'trap') dmg *= lateMul(GS.s.day);
+    if (owner === 'dog') e.dogHit = true;
     if (owner === 'wife' || src === 'ally') dmg *= allyMul();
     const lit = this.family.inLamp(e);
     if (lit) dmg *= 1 + 0.25 * workMul(GS.s.family.child); // đèn soi lộ điểm yếu
@@ -269,6 +270,7 @@ export class NightScene extends Phaser.Scene {
     const kx = famKillXp(e);
     if (owner) this.family.xp[owner] += kx;
     if (owner !== 'wife' && e.wifeHit) this.family.xp.wife += kx / 2; // vợ bắn trúng, người khác kết liễu
+    if (owner !== 'dog' && e.dogHit) this.family.xp.dog += kx; // Mực có cắn trúng là được tính, không cần kết liễu
     if (lit) this.family.xp.child += kx;
     const gold = goldOf(e);
     GS.addGold(gold);
@@ -287,7 +289,8 @@ export class NightScene extends Phaser.Scene {
       s.inv.sap++;
       floatText(this, e.x, e.y + 18, `${e.elite.name}: +1 nhựa cây`, '#73eff7');
     }
-    if (e.kind === 'brute') {
+    // Sinh tồn về sau có hàng chục Gốc cây mỗi đêm: chỉ một phần rơi gỗ, kẻo gỗ chất đống
+    if (e.kind === 'brute' && (!isEndless() || Math.random() < 0.3)) {
       s.inv.wood++;
       floatText(this, e.x, e.y + 10, '+1 gỗ', '#c8a070');
     }

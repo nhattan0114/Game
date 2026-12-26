@@ -11,7 +11,7 @@ import { openTeam } from '../ui/TeamPanel.js';
 import { MATES, hasMate, refreshMates, teamSize, debugTeam } from '../systems/Team.js';
 import { drawWorkbench } from '../ui/Workbench.js';
 import { convoyOpen, convoyText, isFullMoon } from '../systems/Schedule.js';
-import { traderToday, itemsText } from '../systems/Trader.js';
+import { traderToday } from '../systems/Trader.js';
 import { txt, button, panel, drawBar } from '../ui/Panel.js';
 import { Sfx } from '../systems/Sfx.js';
 import { FAM_INFO, famXpText, famLvl, refreshFamilyStats, dogTex } from '../systems/Family.js';
@@ -63,8 +63,8 @@ export class HomeScene extends Phaser.Scene {
     if (newDay && trader) {
       openNotice(this, 'CÓ NGƯỜI BUÔN DẠO!', [
         { text: `Radio: hôm nay anh ta đứng ở ${trader.zoneName}, mai đi chỗ khác.`, color: '#ffb84a' },
-        ...trader.offers.map((o) => ({ text: `Đổi ${itemsText(o.cost)} lấy ${itemsText(o.give)}` })),
-        { text: 'Ra tới cổng thì bấm X để lấy đồ trong kho ra balo. Mỗi món đổi được một lần.', color: '#94b0c2' },
+        { text: 'Đồ gì cũng đổi được lấy đồ khác (kể cả nhựa cây), anh ta lấy lời một phần tư.' },
+        { text: 'Không phải vác theo: trả bằng đồ trong kho cũng được.', color: '#94b0c2' },
       ], { color: '#ffb84a', stroke: 0xffb84a, icon: 'trader_0' });
     }
     const clear = this.registry.get('stageClear');
@@ -95,7 +95,7 @@ export class HomeScene extends Phaser.Scene {
     add(txt(this, 20, 44, isEndless()
       ? `${stageText()}  ·  Kỷ lục ${bestNights()}  ·  ${ENEMIES[bossFor(nextBossDay(s.day))].name}: ${s.day % 5 ? `${5 - (s.day % 5)} đêm nữa` : 'ĐÊM NAY'}`
       : `Còn ${MAX_DAYS - s.day + 1} đêm nữa đến khi trực thăng cứu hộ tới.  ·  ${modeText()}`, 14, '#c8d8ff'));
-    add(txt(this, 20, 63, convoyText() + (traderToday() ? `   ·   Người buôn dạo: ${traderToday().zoneName}` : '') + (isFullMoon() ? '   ·   Đêm nay TRĂNG RẰM!' : ''), 13, convoyOpen() ? '#a7f070' : '#94b0c2'));
+    add(txt(this, 20, 63, convoyText() + (traderToday() ? `  ·  Người buôn: ${traderToday().zoneName}` : '') + (isFullMoon() ? '  ·  TRĂNG RẰM!' : ''), 13, convoyOpen() ? '#a7f070' : '#94b0c2'));
     this.report.slice(0, 6).forEach((l, i) => add(txt(this, 20, 82 + i * 17, '• ' + l.text, 12, l.color)));
     add(button(this, 372, 12, 92, 28, `Đồng đội (${teamSize()}/${Object.keys(MATES).length})`, () => openTeam(this, () => this.refresh()), { size: 12, color: 0x2a5a6a, hover: 0x3a7a8a }));
     add(button(this, 290, 12, 76, 28, 'Radio', () => openRadio(this, () => this.refresh()), { size: 12, color: 0x6a5a1a, hover: 0x8a7a2a }));

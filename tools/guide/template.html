@@ -132,7 +132,7 @@ const COLORS = { vine: '#4ba35a', spitter: '#d77aa8', root: '#8a6238', brute: '#
 const HOW = {
   vine: ['Chạy tới lỗ thủ hoặc hàng rào rồi cắn phá.', 'Từ ngày 2 biết quất roi: tầm 36, mỗi roi bằng 50% sát thương, hồi khoảng 2,6 giây, với qua được hàng rào.', 'Từ ngày 6 quất hai roi, roi sau làm bạn chậm trong 0,7 giây.'],
   spitter: ['Đứng xa 110 bắn bào tử mỗi 2,3 giây (5 sát thương gốc, 25% làm ốm).', '45% số con nhắm thẳng vào cửa sổ chỗ vợ đứng.', 'Từ ngày 5 bắn thêm chùm ba bào tử.'],
-  brute: ['To, bị đẩy lùi rất ít. Hạ được rơi 1 gỗ.', `Đập đất: báo trước rồi nện bán kính 34, gây 90% sát thương và ${D.siege.slam} lên công trình, hồi 4,6 giây.`, `Từ ngày 7 ném khúc gỗ từ xa: ${D.siege.log} lên công trình, hồi 7,5 giây.`],
+  brute: ['To, bị đẩy lùi rất ít. Hạ được rơi 1 gỗ (Sinh tồn: 30% số con).', `Đập đất: báo trước rồi nện bán kính 34, gây 90% sát thương và ${D.siege.slam} lên công trình, hồi 4,6 giây.`, `Từ ngày 7 ném khúc gỗ từ xa: ${D.siege.log} lên công trình, hồi 7,5 giây.`],
   root: ['Trồi thẳng lên giữa sân, không cắn.', 'Đâm gai khi bạn ở trong tầm 62: báo trước 0,5 giây, gây 130% sát thương.', 'Từ ngày 8 đâm lần hai, đuổi theo bạn.'],
   bud: ['Chỉ có ban ngày, nằm im trong các khu. Lại gần là bị đớp.'],
   puff: [`Chạm rào, cửa hoặc người thì châm ngòi 0,75 giây rồi nổ bán kính ${D.puff.r}: ${D.puff.siege} lên công trình, ${D.puff.plants} lên quái khác.`, `Bị hạ trước thì vụ nổ chỉ còn ${pct(D.puff.weak)} sức với người và công trình.`],
@@ -250,12 +250,12 @@ const SECTIONS = [
 
   ['su-kien', 'Sự kiện', () => `<h3>Theo lịch</h3>${table(['Sự kiện', 'Khi nào', 'Tác dụng'], [
     ['Đoàn tiếp tế', '4 ngày mỗi 10 ngày: ngày 2 và 4 (hoặc 3 và 5), ngày 7, ngày 9 hoặc 10', 'Trạm mở quầy hậu cần, lều quân y, nhà khoa học'],
-    ['Người buôn dạo', D.traderWindows.map(([a, b]) => `một ngày trong ${a}–${b}`).join(', ') + (endless() ? '; lặp lại mỗi 10 ngày' : ''), `Đứng ở một khu ngẫu nhiên, tránh ngày có đoàn tiếp tế. Mỗi chuyến ${D.offerCount} món, đổi đồ lấy đồ, mỗi món một lần`],
+    ['Người buôn dạo', D.traderWindows.map(([a, b]) => `một ngày trong ${a}–${b}`).join(', ') + (endless() ? '; lặp lại mỗi 10 ngày' : ''), `Đứng ở một khu ngẫu nhiên, tránh ngày có đoàn tiếp tế. Đổi bất kỳ món nào lấy món khác`],
     ['Trăng rằm', 'Đêm 3 hoặc 4, và đêm 7 hoặc 8, mỗi 10 ngày', 'Quái mạnh, nhanh, biết vồ; nhiều vàng và nhựa hơn. Trời luôn quang'],
     ['Đêm boss', 'Mỗi 5 đêm', 'Một boss lúc khoảng 22:42, trời mưa giông'],
     [`Hết chặng ${ONLY}`, `Mỗi ${D.stageDays} đêm`, `Nhận 2 Lõi cây, 200 + 100 × số chặng vàng, ${Object.entries(D.stageItems).map(([k, v]) => `${v} ${itemName(k).toLowerCase()}`).join(', ')}; cả nhà hồi đầy máu`],
     ['Tin đồn về đồng đội', 'Ngày 2 và ngày 3', 'Báo chỗ của Bác Tư, rồi Cô Lan'],
-  ])}<h3>Người buôn dạo đổi gì</h3>${table(['Đưa', 'Nhận'], D.offers.map((o) => [cost(o.cost), cost(o.give)]))}<h3>Ngẫu nhiên</h3>${table(['Sự kiện', 'Tỉ lệ hoặc điều kiện', 'Tác dụng'], [
+  ])}<h3>Người buôn dạo đổi thế nào</h3><p>Số món phải đưa = giá trị lô muốn nhận × ${num(D.barter.markup, 2)} ÷ giá trị món đưa, làm tròn lên.</p>${table(['Món', ['Giá trị', 1], ['Một lô', 1], ['Mỗi chuyến', 1]], D.itemOrder.map((k) => [itemName(k), D.barter.value[k], D.barter.lot[k] || 1, D.barter.stock[k]]))}<h3>Ngẫu nhiên</h3>${table(['Sự kiện', 'Tỉ lệ hoặc điều kiện', 'Tác dụng'], [
     ['Thời tiết đêm', 'Mưa 45%, sương mù 35%, mưa giông 20%', 'Chỉ đổi hình và tiếng, không đổi chỉ số'],
     ['Còi báo động xe', '25% khi lục xe', '+60 tiếng động'],
     ['Bầy săn mồi kéo tới', 'Thanh tiếng động đầy 100', '2–5 cây lao tới, tùy độ nguy hiểm của khu và số ngày'],

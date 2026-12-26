@@ -226,7 +226,7 @@ const DATA = {
   house: { openingMax: GSm.OPENING_MAX, openings: GSm.OPENING_NAMES, upgrade: Pre.__x.UPGRADE, spike: Pre.__x.SPIKE_COST, gas: Pre.__x.GAS_COST, kennel: Pre.__x.KENNEL_COST, flood: La.FLOOD_COST, floodMax: La.FLOOD_MAX, floodBattery: La.FLOOD_BATTERY, floodSlow: La.FLOOD_SLOW, floodDmg: La.FLOOD_DMG, wallMax: Ra.WALL_MAX },
   fence: { max: Te.FENCE_MAX, names: Te.FENCE_LVL, cost: Te.FENCE_COST, gnaw: Te.FENCE_GNAW, thorn: Te.STEEL_THORN, ...NT.__x },
   stageItems: St.__x.ITEMS, nightMs: N.NIGHT_MS, dayMs: City.__x.DAY_MS,
-  finds: Fi.FIND_POOLS, offers: Td.OFFERS, offerCount: Td.OFFER_COUNT, traderZones: Td.TRADER_ZONES, traderWindows: Td.TRADER_WINDOWS,
+  finds: Fi.FIND_POOLS, barter: { value: Td.VALUE, markup: Td.MARKUP, lot: Td.LOT, stock: Td.STOCK }, traderZones: Td.TRADER_ZONES, traderWindows: Td.TRADER_WINDOWS,
   zones, hunt, yard: yardImage(), images,
 };
 
@@ -249,7 +249,7 @@ check('Mọi boss trong lịch đều có bộ chiêu', [...new Set(days.map((d)
 check('Mọi vũ khí đều có cách kiếm được', W.WEAPON_ORDER.filter((k) => !GS.s.weapons[k] && !W.RECIPES[k] && !zones.some((z) => z.specials.includes(k)) && !Object.values(S.SHOPS).some((s) => s.goods.some((g) => g.weapon === k))));
 check('Vũ khí lên cấp thì sát thương mỗi giây không bao giờ giảm', weapons.flatMap((w) => MODES.flatMap((m) => w.levels[m].flatMap((s, i, a) => (i && (s.dmg * s.pellets) / s.rate < (a[i - 1].dmg * a[i - 1].pellets) / a[i - 1].rate - 1e-6 ? [`${w.name} ${m} cấp ${i + 1}`] : [])))));
 check('Các khu nối nhau hai chiều', Object.entries(CM.ZONES).flatMap(([id, z]) => Object.entries(z.exits).filter(([side, to]) => to !== 'home' && CM.ZONES[to].exits[CM.OPPOSITE[side]] !== id).map(([, to]) => `${id} → ${to}`)));
-check('Người buôn dạo chỉ đổi vật phẩm có thật', Td.OFFERS.flatMap((o) => [...Object.keys(o.cost), ...Object.keys(o.give)]).filter((k) => !I.ITEMS[k]));
+check('Người buôn dạo chỉ đổi vật phẩm có thật', [...Object.keys(Td.VALUE).filter((k) => !I.ITEMS[k]), ...I.ITEM_ORDER.filter((k) => !(Td.VALUE[k] > 0 && Td.STOCK[k] > 0))]);
 check('Khu giấu vũ khí và khu người buôn đều có thật', [...Object.values(Fi.FIND_POOLS).flat(), ...Td.TRADER_ZONES].filter((z) => !CM.ZONES[z]));
 DATA.checks = checks;
 

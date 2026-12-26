@@ -16,8 +16,13 @@ export function drawWorkbench(scene, add, x, y, refresh) {
   hideTip(scene);
   add(panel(scene, x, y, 470, 268));
   add(txt(scene, x + 14, y + 8, 'BÀN CHẾ TẠO — nâng cấp vũ khí', 18, '#ffcd75'));
-  if (endless) add(txt(scene, x + 456, y + 13, `Rê lên tên: xem mốc  ·  Lõi cây: ${coreCount()}`, 11, coreCount() ? '#73eff7' : '#94b0c2').setOrigin(1, 0));
-  let cy = y + 38;
+  if (endless) add(txt(scene, x + 456, y + 5, `Rê tên: xem mốc  ·  Lõi: ${coreCount()}`, 11, coreCount() ? '#73eff7' : '#94b0c2').setOrigin(1, 0));
+  // nhựa cây là thứ quyết định việc nâng cấp nên luôn hiện số đang có ngay trên bàn
+  if (endless) {
+    const n = add(txt(scene, x + 456, y + 20, `Nhựa: ${s.inv.sap}`, 13, '#a7f070').setOrigin(1, 0));
+    add(scene.add.image(n.x - n.width - 10, y + 28, 'i_sap').setScale(1.5));
+  }
+  let cy = y + 40;
   for (const id of WEAPON_ORDER) {
     const w = s.weapons[id];
     if (!w) continue;
@@ -34,7 +39,7 @@ export function drawWorkbench(scene, add, x, y, refresh) {
     }
     if (endless && w.lvl < diff().weaponMax) {
       const cost = craftCost(endlessCost(w.lvl + 1));
-      add(costButton(scene, x + 240, cy, 160, 22, `Lv${w.lvl + 1}`, cost, () => {
+      add(costButton(scene, x + 230, cy, 170, 22, `Lv${w.lvl + 1}`, cost, () => {
         if (!GS.pay(cost)) return;
         w.lvl++;
         Sfx.repair();

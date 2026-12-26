@@ -163,7 +163,7 @@ export class NightDog {
     let target = null;
     let bd = Infinity;
     for (const e of this.scene.enemies.getChildren()) {
-      if (e.dying || e.emerging) continue;
+      if (e.dying || e.emerging || e.flying || e.kind === 'storm') continue; // quái bay: Mực không với tới
       if (back) {
         // giữ cửa: chỉ cắn quái sát mặt tiền
         if (Phaser.Math.Distance.Between(e.x, e.y, DOG_HOME.x, DOG_HOME.y) > 50) continue;

@@ -95,7 +95,7 @@ export class NightPrepScene extends Phaser.Scene {
     ].forEach(([label, fn, color, hover, enabled], i) => add(button(this, 290 + i * 166, 10, 158, 32, label, fn, { size: 13, color, hover, enabled })));
 
     // ---- kho: biểu tượng + số, rê chuột để xem tên ----
-    ITEM_ORDER.filter((k) => k !== 'sap' && (!AMMO_GUN[k] || s.inv[k] || GS.ownsWeapon(AMMO_GUN[k]))).forEach((k, i) => {
+    ITEM_ORDER.filter((k) => (!AMMO_GUN[k] || s.inv[k] || GS.ownsWeapon(AMMO_GUN[k]))).forEach((k, i) => {
       const x = 16 + i * 50;
       const hit = add(this.add.rectangle(x, 54, 48, 24, 0x1a2234).setOrigin(0));
       hoverTip(this, hit, [ITEMS[k].name, ITEMS[k].desc]);

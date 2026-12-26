@@ -1,6 +1,6 @@
 // Bảng radio: đặt hàng thả dù, thuê lính gác, sửa và gia cố nhà bằng vàng. Mở từ màn Nhà và màn Chuẩn bị đêm.
 import { GS } from '../systems/GameState.js';
-import { RADIO, radioBuy, soldOut } from '../systems/Radio.js';
+import { RADIO, radioBuy, soldOut, leanDrops } from '../systems/Radio.js';
 import { ITEMS } from '../data/items.js';
 import { Sfx } from '../systems/Sfx.js';
 import { txt, button, panel } from './Panel.js';
@@ -16,7 +16,8 @@ export function openRadio(scene, onChange) {
   add(panel(scene, 180, 50, 600, 440));
   add(txt(scene, 200, 64, 'RADIO CỨU TRỢ', 22, '#ffcd75'));
   add(txt(scene, 760, 66, `${gold} vàng`, 18, '#ffcd75').setOrigin(1, 0));
-  add(txt(scene, 200, 94, GS.s.phase === 'dusk' ? 'Mỗi loại thả dù gọi được 1 lần mỗi ngày. Gọi lúc này thì hàng vào thẳng kho.' : 'Mỗi loại thả dù gọi được 1 lần mỗi ngày. Gọi buổi sáng thì ra Phố nhà mình nhặt thùng.', 13, '#ffcd75'));
+  const rule = leanDrops() ? 'Máy bay cạn hàng: mỗi ngày chỉ còn 1 chuyến thả dù.' : 'Mỗi loại thả dù gọi được 1 lần mỗi ngày.';
+  add(txt(scene, 200, 94, `${rule} ${GS.s.phase === 'dusk' ? 'Gọi lúc này thì hàng vào thẳng kho.' : 'Gọi buổi sáng thì ra Phố nhà mình nhặt thùng.'}`, 13, '#ffcd75'));
   RADIO.forEach((g, i) => {
     const y = 122 + i * 52;
     add(scene.add.rectangle(200, y, 560, 46, 0x1e2738).setOrigin(0));
